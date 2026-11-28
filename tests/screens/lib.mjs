@@ -313,7 +313,7 @@ export const onPage = (title) => `document.querySelector('.screen-title')?.textC
 /** What is wrong with how the screen fits, or ''. The books list may scroll inside itself; the page may not. */
 export const fitProblem = () => evaluate(`(() => {
   if (document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth) return 'the page scrolls';
-  const buttons = [...document.querySelectorAll('button, a.book-open')].filter((node) => node.offsetParent !== null && !node.matches('.tray-sticker')); // the tray scrolls inside itself, checked below
+  const buttons = [...document.querySelectorAll('button, a.book-open')].filter((node) => node.offsetParent !== null && !node.matches('.tray-sticker, .tray-scene')); // the tray scrolls inside itself, checked below
   const tray = document.querySelector('.sticker-tray');
   if (tray && tray.getBoundingClientRect().bottom > innerHeight + 0.5) return 'the sticker tray is off the bottom of the screen';
   const short = buttons.filter((node) => node.offsetHeight < 48);

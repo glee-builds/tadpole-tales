@@ -13,7 +13,7 @@
 // This file only says which checks run, and in what order. The checks are in tests/screens/:
 //   lib.mjs                          the web server, Chrome, and the helpers every check shares
 //   shelf-and-books.mjs              the bookshelf, making and finishing a book, reading, Read to me, Refresh
-//   page-keyboard-pictures.mjs       the page screen: keyboard, pictures, and "every screen fits"
+//   page-keyboard-pictures.mjs       the page screen: keyboard, pictures, scenes and the tray's tabs, and "every screen fits"
 //   grownup-backup-security.mjs      saving, the grown-up page, backup, damaged books, the server lock, offline
 //   finish-lessons.mjs               after the cover: hear your book, the self-check, the job, the kind message
 //   page-fit.mjs                     the page screen fits in every mix of lesson row, Tell it, Ideas and put-back bar
@@ -24,7 +24,7 @@
 
 import { PHONE, TABLETS, page, problems, checked, checkScreen, checkWith, shutDown, withoutLessons } from './screens/lib.mjs';
 import { tryBooks, tryNewer, tryFinish, tryBackFromFinish, tryReadAloud } from './screens/shelf-and-books.mjs';
-import { tryKeyboard, tryStickers, tryFits } from './screens/page-keyboard-pictures.mjs';
+import { tryKeyboard, tryStickers, tryScenes, tryFits } from './screens/page-keyboard-pictures.mjs';
 import { tryLessons, tryLessonPaths, tryLessonFits, tryPlanAfterLessons, tryNoLessons } from './screens/lessons.mjs';
 import {
   trySaving, tryGrownup, tryBackup, tryHostile, tryServerLock, checkOffline, removeDownloads,
@@ -66,6 +66,7 @@ try {
   await checkWith('After the last lesson: pick a lesson (card, planning) or None (planning) (phone)', tryPlanAfterLessons);
   await checkWith('No lesson files: no card, no planning, no second shelf, no errors (phone)', tryNoLessons);
   await checkWith('Picture mode: add, drag, two-tap move, bigger, remove, 12 limit, save, reorder pages (phone)', tryStickers);
+  await checkWith('Scenes and tray tabs: pick a scene, shelf cover, Write mode, reading view, No scene (phone)', tryScenes);
   await checkWith('Tell it: switch, record, stop, limit, play, again, microphone off, delete with page and book, not in backups, refused, no recorder (phone)', tryTellIt);
   await checkWith('Device check: Record 3 seconds and Play it back use Tell it\'s own recorder, microphone off at once (phone)', tryDeviceCheckRecord);
   await checkWith('Tell it fits: keys never move; full page, put-back bar, lesson row (phone)', tryTellItFits);
@@ -79,6 +80,7 @@ try {
     await checkScreen(`Home (${tablet})`, '');
     await checkWith(`Keyboard (${tablet})`, withoutLessons(tryKeyboard));
     await checkWith(`Picture mode (${tablet})`, tryStickers);
+    await checkWith(`Scenes and tray tabs (${tablet})`, tryScenes);
     await checkWith(`Every screen fits (${tablet})`, withoutLessons(tryFits));
     await checkWith(`Tell it fits (${tablet})`, tryTellItFits);
     await checkWith(`Page screen fits in every mix (${tablet})`, () => tryPageFits(tablet));

@@ -86,8 +86,8 @@ export function showReading(root, book, { onClose, action } = {}) {
     index = Math.min(Math.max(to, 0), book.pages.length - 1);
     picture?.remove();
     picture = null;
-    const stickers = book.pages[index].stickers; // no stickers field (an older page): no picture, no fuss
-    if (stickers?.length) picture = mountPicture(art, { stickers });
+    const { stickers, scene } = book.pages[index]; // no stickers field (an older page): no picture, no fuss
+    if (stickers?.length || scene) picture = mountPicture(art, { stickers: stickers ?? [], scene });
     art.style.height = '';
     drawWords();
     fit();

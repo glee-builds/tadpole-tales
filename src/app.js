@@ -12,7 +12,7 @@
 import { make, button, saveMark, plural } from './ui.js';
 import { mountWriter } from './keyboard.js';
 import { LIMIT, isFull } from './typing.js';
-import { newBook, newId, addPage, removePage, putBackPage, movePage, setPageText, setPageStickers, canAddPage, isBlank, isNewer, bookTitle } from './book.js';
+import { newBook, newId, addPage, removePage, putBackPage, movePage, setPageText, setPageStickers, setPageScene, canAddPage, isBlank, isNewer, bookTitle } from './book.js';
 import { loadBooks, saveSoon, saveNow, onSaveState, getSetting, setSetting, deleteRecordings } from './store.js';
 import { holdToOpen, showGrownup, isInstalled, INSTALL_NOTE } from './grownup.js';
 import { mountPicture } from './stickers.js';
@@ -60,7 +60,7 @@ function bookCard(book) {
   const color = [...book.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4;
   const cover = open.appendChild(make('div', `cover cover-${color}`));
   cover.append(make('span', 'cover-title', bookTitle(book, 50) || 'A new book'));
-  if (book.cover?.stickers.length) mountPicture(cover, { stickers: book.cover.stickers }); // read-only
+  if (book.cover?.stickers.length || book.cover?.scene) mountPicture(cover, { stickers: book.cover.stickers, scene: book.cover.scene }); // read-only
   const info = open.appendChild(make('div', 'card-info'));
   info.append(book.finished
     ? make('span', 'card-status', '✓ Finished')
@@ -291,12 +291,12 @@ function drawPageTools(book, index, chip) {
     putBack.disabled = !canAddPage(book);
   }
   // On the last page, Next makes a new page (as "+ Add page" does), so keeping going never meets a dead button.
-  // From a page with no words and no stickers it only wiggles, so a row of empty pages can't pile up.
+  // From a page with no words, stickers or scene it only wiggles, so a row of empty pages can't pile up.
   const last = index === book.pages.length - 1;
   const next = tools.appendChild(button('pill', 'Next ›', () => {
     if (!last) { go(index + 1); return; }
     const page = open.book.pages[index];
-    if (!page.text.trim() && !page.stickers?.length) { wiggle(next); return; }
+    if (!page.text.trim() && !page.stickers?.length && !page.scene) { wiggle(next); return; }
     changed(addPage(open.book, index, Date.now()));
     go(index + 1);
   }));
@@ -319,7 +319,7 @@ function drawWriteMode(book, index, title, lessons, tellOn) {
   slot.addEventListener('click', openPictures);
   // Under 24px tall the picture is a useless sliver: hide it (the slot stays, so the layout doesn't move).
   new ResizeObserver(() => slot.classList.toggle('slot-tiny', slot.clientHeight < 24)).observe(slot);
-  picture = mountPicture(slot, { stickers: book.pages[index].stickers });
+  picture = mountPicture(slot, { stickers: book.pages[index].stickers, scene: book.pages[index].scene });
   picture.node.setAttribute('role', 'button'); // the whole picture is a button to Picture mode
   picture.node.setAttribute('tabindex', '0');
   picture.node.setAttribute('aria-label', 'Add stickers to this page');
@@ -375,8 +375,10 @@ function drawPictureMode(book, index, title) {
   head.append(earlier, title, later);
   picture = mountPicture(screen, {
     stickers: book.pages[index].stickers,
+    scene: book.pages[index].scene,
     editable: true,
     onChange: (stickers) => changed(setPageStickers(open.book, index, stickers, Date.now())),
+    onScene: (scene) => changed(setPageScene(open.book, index, scene, Date.now())),
   });
   drawPageTools(book, index);
 }

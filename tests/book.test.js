@@ -113,12 +113,15 @@ test('setPageText changes one page and not the input', () => {
   assert.equal(book.pages[1].text, 'b');
 });
 
-test('isBlank: no words and no stickers on any page', () => {
+test('isBlank: no words, stickers or scene on any page', () => {
   assert.equal(isBlank(newBook('b-1', 1000)), true);
   assert.equal(isBlank(setPageText(newBook('b-1', 1000), 0, 'x', 1)), false);
   const withSticker = newBook('b-1', 1000);
   withSticker.pages[0].stickers.push({ id: 'frog', x: 0.5, y: 0.5, size: 1 });
   assert.equal(isBlank(withSticker), false);
+  const withScene = newBook('b-1', 1000);
+  withScene.pages[0].scene = 'beach';
+  assert.equal(isBlank(withScene), false, 'a page with only a scene is not blank');
 });
 
 test('upgradeBook keeps a good book as it is, and does not change the record', () => {

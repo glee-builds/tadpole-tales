@@ -60,25 +60,159 @@
 /* One friendly line at the 12 limit (the tray stays as it is). */
 .sticker-full { flex: none; margin: 0; text-align: center; font-size: 0.95rem; font-weight: 700; }
 
-/* The tray: its own box, every sticker inside, scrolling inside itself. It takes the room the other rows leave and never sits under them. */
+/* The tray: its own box. A row of tabs (Scenes, then each sticker group) that scrolls sideways, and under it the chosen tab's tiles,
+   which scroll inside themselves. It takes the room the other rows leave and never sits under them. */
 .sticker-tray {
   flex: 1 1 0;
-  min-height: 76px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 124px; /* the tabs and one row of stickers */
+  overflow: hidden;
   padding: 4px;
   border: 2px solid var(--border);
   border-radius: 16px;
   background: var(--tint);
 }
 
-.tray-group + .tray-group { margin-top: 6px; }
-.tray-heading { margin: 0 0 4px 4px; font-size: 0.9rem; font-weight: 800; color: var(--muted); }
-.tray-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.tray-tabs {
+  position: relative; /* so a tab's offsetLeft counts from the row (stickers.js scrolls a chosen tab into sight) */
+  flex: none;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px; /* room for the tabs' shadow line */
+}
+.tray-tabs::-webkit-scrollbar { display: none; }
+.tray-tab { flex: none; gap: 4px; padding: 0 10px; border-radius: 12px; font-size: 0.9rem; }
+.tray-tab .tool-icon { font-size: 1.2rem; }
+.tray-tab[aria-pressed="true"] { border-color: var(--words-ink); background: var(--surface); box-shadow: 0 2px 0 var(--words-ink); font-weight: 800; }
+
+.tray-body { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.tray-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 2px 0 4px; }
 
 .tray-sticker { flex: none; width: 64px; height: 64px; padding: 0; border-radius: 12px; }
 .tray-sticker .emoji { font-size: 40px; }
 
+/* A scene's tile: a small 4:3 copy of the scene and its name. The chosen one has a thick purple ring and a check. */
+.tray-scene {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 78px;
+  padding: 3px;
+  border: 2px solid var(--edge);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.scene-preview { position: relative; display: block; width: 68px; height: 51px; overflow: hidden; border-radius: 6px; background: var(--water); }
+.scene-name { min-height: 1.1em; }
+.tray-scene[aria-pressed="true"] { border-color: var(--words-ink); box-shadow: 0 0 0 2px var(--words-ink); }
+.tray-scene[aria-pressed="true"]::after { content: "✓"; position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--words-ink); color: var(--surface); font-size: 0.85rem; line-height: 22px; text-align: center; }
+
 .wiggle { animation: wiggle 0.4s; }
 @keyframes wiggle { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .wiggle { animation: none; } }
+
+/* ---------- Scenes: a background behind the stickers (drawn by src/scenes.js; colors are variables at the top of styles.css) ---------- */
+
+/* The scene fills the picture under the stickers. Its sky is the box's gradient; the rest is SVG on a 400 x 300 box, so it scales with the picture. */
+.scene { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene svg { display: block; width: 100%; height: 100%; }
+
+.scene-forest,
+.scene-beach,
+.scene-city,
+.scene-farm,
+.scene-castle { background: linear-gradient(var(--scene-sky-top), var(--scene-sky) 75%); }
+.scene-sea { background: linear-gradient(var(--water), var(--scene-sea) 45%, var(--scene-deep)); }
+.scene-space { background: linear-gradient(var(--scene-space-top), var(--scene-space)); }
+.scene-night { background: linear-gradient(var(--scene-night-top), var(--scene-night)); }
+.scene-snow { background: linear-gradient(var(--scene-snow-sky), var(--surface) 80%); }
+.scene-desert { background: linear-gradient(var(--scene-desert-sky), var(--bg) 80%); }
+.scene-school { background: var(--scene-school-wall); }
+.scene-home { background: var(--scene-home-wall); }
+
+.sc-sun { fill: var(--scene-sun); }
+.sc-cloud { fill: var(--scene-cloud); }
+.sc-hill-far { fill: var(--scene-hill); }
+.sc-grass { fill: var(--scene-grass); }
+.sc-leaf { fill: var(--scene-leaf); }
+.sc-leaf-light { fill: var(--scene-leaf-light); }
+.sc-leaf-dark { fill: var(--scene-leaf-dark); }
+.sc-trunk { fill: var(--scene-trunk); }
+.sc-wood { fill: var(--scene-wood); }
+.sc-water { fill: var(--scene-sea); }
+.sc-sand { fill: var(--scene-sand); }
+.sc-sand-dark { fill: var(--scene-sand-dark); }
+.sc-stone { fill: var(--scene-stone); }
+.sc-stone-dark { fill: var(--scene-stone-dark); }
+.sc-ray { fill: var(--surface); opacity: 0.22; }
+.sc-star { fill: var(--scene-star); }
+.sc-planet { fill: var(--scene-planet); }
+.sc-planet-small { fill: var(--scene-building-c); }
+.sc-moon-ground { fill: var(--scene-moon-ground); }
+.sc-crater { fill: var(--scene-crater); }
+.sc-moon { fill: var(--scene-moon); }
+.sc-moon-glow { fill: var(--scene-moon); opacity: 0.25; }
+.sc-crater-light { fill: var(--scene-sun); opacity: 0.6; }
+.sc-night-hill { fill: var(--scene-night-hill); }
+.sc-night-ground { fill: var(--scene-night-ground); }
+.sc-night-tree { fill: var(--scene-night-tree); }
+.sc-building-a { fill: var(--scene-building-a); }
+.sc-building-b { fill: var(--scene-building-b); }
+.sc-building-c { fill: var(--scene-building-c); }
+.sc-window { fill: var(--scene-window); }
+.sc-pavement { fill: var(--scene-pavement); }
+.sc-road { fill: var(--scene-road); }
+.sc-road-line { fill: var(--bg); }
+.sc-barn { fill: var(--scene-barn); }
+.sc-roof { fill: var(--scene-roof); }
+.sc-barn-door { fill: var(--scene-roof); }
+.sc-snow { fill: var(--scene-snow); }
+.sc-snow-shade { fill: var(--scene-snow-shade); }
+.sc-flake { fill: var(--scene-snow); }
+.sc-mesa { fill: var(--scene-mesa); }
+.sc-dune { fill: var(--scene-dune); }
+.sc-dune-dark { fill: var(--scene-dune-dark); }
+.sc-cactus { fill: var(--scene-cactus); }
+.sc-floor { fill: var(--scene-floor); }
+.sc-floor-line { fill: var(--scene-floor-line); }
+.sc-board { fill: var(--scene-board); }
+.sc-frame,
+.sc-clock { fill: var(--surface); }
+.sc-pane { fill: var(--scene-sky-top); }
+.sc-art { fill: var(--scene-sky); }
+.sc-curtain { fill: var(--scene-curtain); }
+.sc-rug { fill: var(--scene-rug); }
+.sc-door { fill: var(--scene-trunk); }
+.sc-window-dark { fill: var(--muted); }
+.sc-flag { fill: var(--go); }
+
+/* Lines, not shapes. Their widths are in the scene's 400 x 300 units, so they scale too. */
+.sc-wave,
+.sc-bubble,
+.sc-weed,
+.sc-ring,
+.sc-barn-line,
+.sc-chalk,
+.sc-hand,
+.sc-pole { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sc-wave { stroke: var(--surface); stroke-width: 3; opacity: 0.8; }
+.sc-bubble { stroke: var(--surface); stroke-width: 2; opacity: 0.8; }
+.sc-weed { stroke: var(--scene-weed); stroke-width: 9; }
+.sc-ring { stroke: var(--scene-ring); stroke-width: 5; }
+.sc-barn-line { stroke: var(--surface); stroke-width: 4; }
+.sc-chalk { stroke: var(--surface); stroke-width: 3; opacity: 0.85; }
+.sc-hand { stroke: var(--text); stroke-width: 3; }
+.sc-pole { stroke: var(--muted); stroke-width: 3; }
