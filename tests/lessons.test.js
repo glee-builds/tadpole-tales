@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   currentLesson, openLessonAfterFinish, openedLessons, selfCheckFor, tipFor, jobFor, praiseFor, sentencesOf, checkFind, pickOptions, withPickedLesson,
+  lessonPath, openNextLesson, openAllLessons,
 } from '../src/lessons.js';
 import { readBackup, makeBackup } from '../src/book.js';
 
@@ -194,4 +195,55 @@ test('picker: the choice becomes book.lesson, None leaves it off, an unknown id 
   assert.equal('lesson' in withPickedLesson(blank, 'nope', options), false);
   assert.equal(withPickedLesson(blank, options[0].id, options).id, 'b');
   assert.equal(blank.lesson, undefined); // the book passed in is not changed
+});
+
+const states = (progress) => lessonPath(progress, lessons).map((step) => step.state[0]).join('');
+
+test('path: every lesson is on it, in order; lesson 1 is current and the rest are locked at the start', () => {
+  const path = lessonPath({}, lessons);
+  assert.deepEqual(path.map((step) => step.lesson.number), lessons.map((l) => l.number));
+  assert.equal(states({}), 'c' + 'l'.repeat(lessons.length - 1));
+  assert.equal(states({ lessonsOpened: 'odd' }), states({}));
+});
+
+test('path: a finished book marks its lesson done and makes the next one current', () => {
+  const progress = openLessonAfterFinish({}, lessons, 'book-1');
+  assert.equal(states(progress), 'dc' + 'l'.repeat(lessons.length - 2));
+  assert.equal(lessonPath(progress, lessons).find((step) => step.state === 'current').lesson, currentLesson(progress, lessons));
+});
+
+test('path: after the last lesson every one is done, none current or locked', () => {
+  assert.equal(states({ lessonsOpened: lessons.length + 1 }), 'd'.repeat(lessons.length));
+  assert.equal(states({ lessonsOpened: 99 }), 'd'.repeat(lessons.length));
+});
+
+test('grown-up: Open the next lesson opens one, stops with the last one current, and never closes one', () => {
+  let progress = { lastFinished: 5 };
+  for (let n = 2; n <= lessons.length; n++) {
+    progress = openNextLesson(progress, lessons);
+    assert.equal(progress.lessonsOpened, n);
+    assert.equal(currentLesson(progress, lessons).number, n);
+  }
+  assert.equal(openNextLesson(progress, lessons).lessonsOpened, lessons.length); // already the last: stays
+  const done = { lessonsOpened: lessons.length + 1 };
+  assert.equal(openNextLesson(done, lessons).lessonsOpened, lessons.length + 1); // all done stays all done
+  assert.equal(progress.lastFinished, 5);
+});
+
+test('grown-up: Open all lessons opens every lesson with the last current, and keeps the other entries', () => {
+  const before = { lessonsOpened: 2, lastFinished: 9 };
+  const after = openAllLessons(before, lessons);
+  assert.deepEqual(after, { lessonsOpened: lessons.length, lastFinished: 9 });
+  assert.deepEqual(before, { lessonsOpened: 2, lastFinished: 9 }); // not changed in place
+  assert.equal(states(after), 'd'.repeat(lessons.length - 1) + 'c');
+  assert.deepEqual(ids(openedLessons(after, lessons)), lessons.map((l) => l.number));
+  assert.equal(openAllLessons({ lessonsOpened: lessons.length + 1 }, lessons).lessonsOpened, lessons.length + 1);
+  // A book finished afterwards ends the path as usual.
+  assert.equal(currentLesson(openLessonAfterFinish(after, lessons, 'x'), lessons), null);
+});
+
+test('grown-up: what it saves passes the backup rules for progress', () => {
+  const progress = openAllLessons({}, lessons);
+  const back = readBackup(JSON.stringify(makeBackup({ books: [], progress }, 1000)));
+  assert.deepEqual(back.progress, progress);
 });

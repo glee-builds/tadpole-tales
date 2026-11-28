@@ -19,6 +19,7 @@ import { mountPicture } from './stickers.js';
 import { showReading } from './reading.js';
 import { showFinish, startFinish } from './finish.js';
 import { loadLessonData, drawLessonRoute, lessonBar, tadpoleBooks } from './lesson-screens.js';
+import { lessonPathNodes } from './lesson-path.js';
 import { currentLesson, pickOptions, withPickedLesson } from './lessons.js';
 import { planOf, setPlanAnswer, ideaCards } from './plan.js';
 import { tellItOn, mountTellIt } from './record.js';
@@ -98,8 +99,9 @@ async function showShelf(token) {
     return;
   }
   try { author = await getSetting('author'); } catch { /* the heading just says "Your books" */ }
-  const lessons = await loadLessonData(); // null without lessons: no second shelf
-  const second = lessons ? tadpoleBooks(lessons, await getProgress()) : [];
+  const lessons = await loadLessonData(); // null without lessons: no lesson path, no second shelf
+  const progress = lessons && await getProgress();
+  const second = lessons ? [...lessonPathNodes(lessons, progress), ...tadpoleBooks(lessons, progress)] : [];
   if (token !== shown) return;
   shelf.querySelector('h1').textContent = author ? `Books by ${author}` : 'Your books';
   // Unfinished books first, then the most recently changed.

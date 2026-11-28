@@ -177,6 +177,17 @@ Tell it records the writer telling a page out loud. It is off until a grown-up t
 11. On the grown-up page, tap **Back up all books** and open the file in **Files**: it is a short text file. It holds the books' words, not the recordings.
 12. To see what a refusal looks like (optional): in **Settings → Safari → Microphone**, choose **Deny**, then tap **🎙 Tell it**. A short note says a grown-up can allow the microphone; typing still works. Set it back to **Ask** afterwards.
 
+## 20. The lesson path
+
+The bookshelf shows all 8 lessons under **📖 Lessons**, after your books. Do this on both devices.
+
+1. On the bookshelf, scroll the books down to **📖 Lessons**. All 8 lessons are there, two across. The lesson for the next book has an orange edge, a **★** and "· Next". Lessons already open have a teal **✓**. The rest are grey with a dashed edge and a **🔒**, with "🔒 Finish a book to open the next lesson." under them.
+2. Tap a **🔒** lesson. It wiggles a little and nothing opens.
+3. Tap the **★** lesson. Its lesson card opens; tap **✓ Done** to go back to the shelf.
+4. Press and hold **For grown-ups**. Under **Lessons** it says how many are open and which lesson the next new book teaches. Tap **Open the next lesson**: the count goes up by one. Tap **←**: on the shelf the old **★** lesson now has a **✓**, and the next one has the **★**.
+5. Optional (it can only be undone with **Start over**): on the grown-up page tap **Open all lessons…**, then **Yes, open all**. On the shelf all 8 are open; lesson 8 has the **★**.
+6. Nothing on the shelf scrolls the whole page; only the books list scrolls.
+
 ## Results
 
 Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: ______
@@ -233,4 +244,6 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Tell it: record again replaces it; stops by itself at 2 minutes (Phase 4) | | | |
 | Tell it: microphone dot goes off after Stop, Next, Home Screen (Phase 4) | | | |
 | Tell it: still there after leaving the book (Phase 4) | | | |
+| Lesson path: all 8 lessons on the shelf, ✓ ★ 🔒; 🔒 only wiggles | | | |
+| Lesson path: Open the next lesson on the grown-up page | | | |
 </content>
