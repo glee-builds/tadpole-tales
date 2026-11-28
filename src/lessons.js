@@ -51,6 +51,32 @@ export function mergeProgress(device = {}, backup = {}) {
 export const openedLessons = (progress, lessons) => lessons.slice(0, opened(progress, lessons));
 
 /**
+ * Every lesson, in order, as { lesson, state } for the path on the shelf. state is
+ * 'done' (opened, and a later one is open too), 'current' (the lesson for the next
+ * book) or 'locked' (not open yet). After the last lesson every one is 'done'.
+ */
+export function lessonPath(progress, lessons) {
+  const count = opened(progress, lessons);
+  return lessons.map((lesson, i) => ({ lesson, state: i < count - 1 ? 'done' : i === count - 1 ? 'current' : 'locked' }));
+}
+
+/**
+ * For the grown-up page: the progress with lessons opened up to `count` (at most every
+ * lesson, so the last one is still current; finishing its book ends the path as usual).
+ * It never closes a lesson and keeps lastFinished.
+ */
+function openUpTo(progress, lessons, count) {
+  const now = opened(progress, lessons);
+  return { ...progress, lessonsOpened: Math.max(now, Math.min(count, lessons.length)) };
+}
+
+/** The progress with one more lesson open (the grown-up page's "Open the next lesson"). */
+export const openNextLesson = (progress, lessons) => openUpTo(progress, lessons, opened(progress, lessons) + 1);
+
+/** The progress with every lesson open, the last one current (the grown-up page's "Open all lessons"). */
+export const openAllLessons = (progress, lessons) => openUpTo(progress, lessons, lessons.length);
+
+/**
  * After the last lesson (every lesson opened, none current) a new book first asks which
  * lesson to keep in mind: the opened lessons to choose from, or [] when no pick is asked for.
  */
