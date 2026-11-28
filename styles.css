@@ -215,6 +215,37 @@ button { font-family: inherit; }
   .screen { zoom: var(--zoom); }
 }
 
+/* Held sideways (wide but not tall), zooming can't help: the height is what runs out. So the column gets wider
+   instead, the keys get wider with it, and Picture mode puts the sticker tray beside the picture. */
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 899px) {
+  .shelf,
+  .screen { max-width: 760px; }
+  .key { max-width: 62px; font-size: 1.5rem; }
+  .key-shift,
+  .key-backspace { max-width: 84px; }
+  .key-row:nth-child(4) .key { max-width: 96px; }
+  .key-space,
+  .key-enter { max-width: none; font-size: 1.1rem; }
+  .screen .writing { font-size: 21px; }
+
+  .picture-mode {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+  .picture-mode > .screen-top,
+  .picture-mode > .page-head,
+  .picture-mode > .page-tools { grid-column: 1 / -1; }
+  .picture-mode > .picture { grid-column: 1; grid-row: 3 / 6; align-self: start; }
+  .picture-mode > .sticker-bar { grid-column: 2; grid-row: 3; }
+  .picture-mode > .sticker-full { grid-column: 2; grid-row: 4; }
+  .picture-mode > .sticker-tray { grid-column: 2; grid-row: 5; min-height: 0; }
+  .picture-mode > .page-tools { grid-row: 6; }
+  .picture-mode .sticker-tool { padding: 0 4px; }
+  .screen .find-pages { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* the example's page tiles, 4 across */
+}
+
 /* "Not saved": shown only while a save has failed (src/ui.js saveMark). */
 .save-mark {
   margin: 0 0 0 auto;
