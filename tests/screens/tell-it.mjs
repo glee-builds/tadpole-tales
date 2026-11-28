@@ -152,7 +152,7 @@ export async function tryTellIt() {
     if (await micOn()) return 'the microphone is on in Picture mode';
     if (await evaluate(`${bar} !== null`)) return 'Tell it shows in Picture mode';
     // Move page 2 (with its recording) to the front: the recording goes with it.
-    await tapButton('Earlier');
+    await tapButton('◀ Move');
     await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 1 of 2'`, 3);
     await tapButton('Write');
     if (!await waitFor(hearSays('▶ Hear it'), 3)) return 'the recording did not move with its page';
