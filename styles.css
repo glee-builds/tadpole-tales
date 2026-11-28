@@ -394,6 +394,8 @@ button { font-family: inherit; }
 .page-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 4px; }
 .page-head .page-label { flex: 1; }
 .page-head .pill { flex: none; min-width: 96px; padding: 0 10px; font-size: 0.95rem; }
+/* Moving a page looks different from going to another page (Prev and Next): tinted, with a dashed edge. */
+.page-head .move-page { border-style: dashed; background: var(--tint); }
 
 /* After a Remove: an arrow button in the page tools brings the page back; its words are for screen readers. */
 .page-tools .put-back { flex: none; width: 48px; padding: 0; }

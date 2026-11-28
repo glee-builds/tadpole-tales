@@ -348,8 +348,9 @@ function drawPictureMode(book, index, title) {
   screen.classList.add('picture-mode'); // an iPad held sideways puts the tray beside the picture (styles.css)
   const head = screen.appendChild(make('div', 'page-head'));
   title.classList.add('page-label');
-  const [earlier, later] = [['◀ Earlier', 'Move this page earlier', -1], ['Later ▶', 'Move this page later', 1]].map(([words, label, step]) => {
-    const moveButton = button('pill', words, () => {
+  // "Move" buttons, tinted, so they are not read as Prev and Next (which only go to another page).
+  const [earlier, later] = [['◀ Move', 'Move this page earlier', -1], ['Move ▶', 'Move this page later', 1]].map(([words, label, step]) => {
+    const moveButton = button('pill move-page', words, () => {
       changed(movePage(open.book, index, index + step, Date.now()));
       go(index + step);
     });
