@@ -329,6 +329,13 @@ function drawWriteMode(book, index, title, lessons, tellOn) {
   writer = mountWriter(screen, {
     text: book.pages[index].text,
     label: `Words for page ${index + 1}`,
+    fullNote: canAddPage(book) ? '✋ Page full! Tap + Add page.' : '✋ This page is full.',
+    onFull: () => {
+      if (add.disabled) return;
+      add.classList.remove('wiggle');
+      void add.offsetWidth; // restart the wiggle if it is still going
+      add.classList.add('wiggle');
+    },
     onChange: (text) => {
       changed(setPageText(open.book, index, text, Date.now()));
       showFull(text);
