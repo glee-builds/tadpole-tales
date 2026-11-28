@@ -95,6 +95,9 @@ export async function tryKeyboard() {
     }
   })()`);
   if ((await typed()).length !== 300) return `the 300 limit let ${(await typed()).length} characters in`;
+  // A key pressed on the full page says so, instead of doing nothing.
+  const fullNote = await evaluate(`(() => { const note = document.querySelector('.full-note'); return note && !note.hidden ? note.textContent : ''; })()`);
+  if (!/full/i.test(fullNote)) return 'a key on a full page showed no "page full" line';
   // Tap the left edge of letter 150, in the middle of the page: the cursor goes before it.
   const mid = await evaluate(`(() => { const box = document.querySelectorAll('.writing .ch')[150].getBoundingClientRect(); return { x: box.left + 1, y: box.top + box.height / 2 }; })()`);
   await touch(mid.x, mid.y);

@@ -8,9 +8,11 @@
 // Use it from any screen:
 //   const writer = mountWriter(box, { text: page.text, onChange: (text) => ... });
 //   writer.getText(); writer.setText('...'); writer.remove();
+// With `fullNote`, a key pressed on a full page shows that line for a few seconds
+// (over the bottom of the writing area) and calls `onFull`, so typing never just stops.
 
 import { make, button, tapScale } from './ui.js';
-import { LIMIT, startTyping, typeKey, backspace, toggleShift, moveCursor, newLine } from './typing.js';
+import { LIMIT, isFull, startTyping, typeKey, backspace, toggleShift, moveCursor, newLine } from './typing.js';
 
 const ROWS = [
   'qwertyuiop'.split(''),
@@ -36,9 +38,10 @@ const KEYS = {
 
 const HOLD_WAIT = 500; // ms before a held backspace starts repeating
 const HOLD_EVERY = 90; // ms between deletes while it is held
+const NOTE_FOR = 3000; // ms the "page is full" line stays
 
 /** Add a writing area and keyboard to `parent` (a flex column). See the top of this file. */
-export function mountWriter(parent, { text = '', limit = LIMIT, label = 'Your words', onChange } = {}) {
+export function mountWriter(parent, { text = '', limit = LIMIT, label = 'Your words', onChange, fullNote, onFull } = {}) {
   let state = startTyping(text, limit);
 
   const area = make('div', 'writing');
@@ -91,7 +94,23 @@ export function mountWriter(parent, { text = '', limit = LIMIT, label = 'Your wo
     shiftKey.setAttribute('aria-pressed', String(state.shift));
   }
 
+  let note;
+  let noteTimer;
+  /** A key that adds a character was pressed on a full page: say so, instead of doing nothing. */
+  function full() {
+    if (!fullNote) return;
+    if (!note) {
+      note = keyboard.appendChild(make('p', 'full-note', fullNote));
+      note.setAttribute('role', 'status');
+    }
+    note.hidden = false;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { note.hidden = true; }, NOTE_FOR);
+    onFull?.();
+  }
+
   function press(key) {
+    if (!['backspace', 'shift'].includes(key) && isFull(state)) full();
     if (key === 'backspace') change(backspace(state));
     else if (key === 'shift') change(toggleShift(state));
     else if (key === 'space') change(typeKey(state, ' '));
@@ -138,7 +157,7 @@ export function mountWriter(parent, { text = '', limit = LIMIT, label = 'Your wo
   return {
     getText: () => state.text,
     setText(newText) { change(startTyping(newText, limit)); },
-    remove() { stopHold(); area.remove(); keyboard.remove(); },
+    remove() { stopHold(); clearTimeout(noteTimer); area.remove(); keyboard.remove(); },
   };
 }
 
