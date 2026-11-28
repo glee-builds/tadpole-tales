@@ -20,6 +20,7 @@
 //   tell-it.mjs                      Tell it: recording a page out loud, with a pretend microphone
 //   polish.mjs                       the spelling check before the kind message
 //   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with both shelves, finish and Edit, the lesson row
+//   teach.mjs                        Watch Tadpole (I do) and Let's write together (we do), and the lesson files without them
 // To find a check, look for its label below, then for the function it runs.
 
 import { PHONE, TABLETS, page, problems, checked, checkScreen, checkWith, shutDown, withoutLessons } from './screens/lib.mjs';
@@ -36,6 +37,7 @@ import { tryTellIt, tryTellItFits, tryDeviceCheckRecord } from './screens/tell-i
 import { tryPolish, tryPolishNoLists, tryPolishThrows } from './screens/polish.mjs';
 import { tryPageFits } from './screens/page-fit.mjs';
 import { tryLessonBook, tryShelfFits, tryFinishAndEdit, tryTapWithLessonRow } from './screens/real-lessons.mjs';
+import { tryTeachSkips, tryTeachFits, tryTeachMissing } from './screens/teach.mjs';
 
 try {
   await checkWith('Test server: nothing outside the repo', tryServerLock);
@@ -65,6 +67,9 @@ try {
   await checkWith('Lessons: every lesson screen fits (phone)', tryLessonFits);
   await checkWith('After the last lesson: pick a lesson (card, planning) or None (planning) (phone)', tryPlanAfterLessons);
   await checkWith('No lesson files: no card, no planning, no second shelf, no errors (phone)', tryNoLessons);
+  await checkWith('I do, we do: Skip on each step, from the shelf ends with Done, an unknown step shows the card (phone)', tryTeachSkips);
+  await checkWith('I do, we do: every lesson\'s pages and every part fit, with the real wording (phone)', tryTeachFits);
+  await checkWith('Lesson files without I do and we do: the card as before (phone)', tryTeachMissing);
   await checkWith('Picture mode: add, drag, two-tap move, bigger, remove, 12 limit, save, reorder pages (phone)', tryStickers);
   await checkWith('Tell it: switch, record, stop, limit, play, again, microphone off, delete with page and book, not in backups, refused, no recorder (phone)', tryTellIt);
   await checkWith('Device check: Record 3 seconds and Play it back use Tell it\'s own recorder, microphone off at once (phone)', tryDeviceCheckRecord);
@@ -84,6 +89,7 @@ try {
     await checkWith(`Page screen fits in every mix (${tablet})`, () => tryPageFits(tablet));
     await checkWith(`Finish (${tablet})`, withoutLessons(tryFinish));
     await checkWith(`Lesson screens fit (${tablet})`, tryLessonFits);
+    await checkWith(`I do, we do fit (${tablet})`, tryTeachFits);
     await checkWith(`Finish with lessons (${tablet})`, tryLessonSteps);
     await checkWith(`Finish with lessons: two pages, not yet (${tablet})`, tryNotYet);
     await checkWith(`Polish (${tablet})`, tryPolish);

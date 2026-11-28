@@ -129,3 +129,58 @@
 .example-card .card-status { color: var(--words-ink); }
 
 .pick-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
+
+/* ---------- The lesson card's steps: watch, together, your book ---------- */
+
+.lesson-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lesson-step { padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--tint); font-size: 0.9rem; font-weight: 700; }
+
+/* ---------- Watch Tadpole and Let's write together (src/teach-screens.js) ---------- */
+
+.teach-skip { flex: none; padding: 0 12px; font-size: 0.95rem; }
+.teach-top-end .screen-title { margin-right: 56px; } /* no Skip on the last part: the title stays in the middle */
+
+/* Tadpole's speech bubble: the tadpole, the words, and 🔊 */
+.teach-say { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 2px solid #b9dfd5; border-radius: 16px; background: #e6f4f0; }
+.teach-say.say-now { box-shadow: 0 0 0 3px var(--words-ink); }
+.teach-face { flex: none; width: 40px; height: auto; }
+.say-words { flex: 1 1 auto; min-width: 0; }
+.say-main { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
+.say-small { margin: 2px 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.25; }
+.teach-voice { flex: none; width: 48px; padding: 0; font-size: 1.2rem; }
+
+/* Watch Tadpole: the picture takes the room the words leave (src/teach-screens.js sets its width). */
+.teach-page { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; overflow-y: auto; border: 2px solid var(--border); border-radius: 20px; background: var(--surface); }
+.teach-art { flex: 1 1 0; min-height: 0; display: flex; justify-content: center; overflow: hidden; }
+.teach-art[hidden] { display: none; }
+.teach-art .picture { position: relative; flex: none; align-self: flex-start; background: #fff; }
+.teach-art-tiny { visibility: hidden; }
+.teach-text { flex: none; margin: 0; font-size: 20px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: break-word; }
+/* Tadpole points at a sentence: a warm mark and an underline (not color alone), with a hand before it. */
+.think-mark { padding: 1px 2px; border-radius: 4px; background: #fff3d6; text-decoration: underline; text-decoration-color: var(--go); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.think-mark::before { content: '👉 '; }
+.teach-say-row { flex: none; display: flex; flex-direction: column; }
+.teach-say-row[hidden] { display: none; }
+.teach-nav .pill { min-width: 0; padding: 0 12px; }
+.teach-nav .read-count { font-size: 0.95rem; }
+
+/* Let's write together */
+.teach-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.teach-story { flex: 0 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px 12px; list-style: none; border: 2px solid var(--border); border-radius: 16px; background: var(--surface); }
+.story-line { font-size: 1.15rem; line-height: 1.35; }
+.line-gap { padding: 4px 8px; border: 2px dashed var(--words-ink); border-radius: 10px; color: var(--words-ink); font-weight: 800; }
+.line-picked,
+.line-own { padding: 2px 6px; border-radius: 8px; background: #fff3d6; }
+.line-picked::before { content: '✨ '; }
+.line-own::before { content: '⭐ '; }
+.teach-story-small { flex: 1 1 0; padding: 6px 10px; gap: 2px; }
+.teach-story-small .story-line { font-size: 1rem; line-height: 1.3; }
+.teach-choices { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.teach-choice { min-height: 52px; justify-content: flex-start; padding: 6px 14px; text-align: left; white-space: normal; font-size: 1.05rem; line-height: 1.25; }
+.teach-actions { flex: none; display: flex; }
+.teach-actions .pill { flex: 1 1 auto; min-height: 52px; font-size: 1.1rem; }
+.teach-body .writing { flex: none; min-height: 0; height: 88px; font-size: 18px; }
+.teach-writing .teach-face { display: none; }
+.teach-writing .teach-say { padding: 4px 8px; }
+.teach-writing .say-main { font-size: 1rem; }
+.teach-writing .say-small { font-size: 0.9rem; }
