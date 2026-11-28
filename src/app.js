@@ -252,6 +252,13 @@ function drawTopRow() {
   finish.setAttribute('aria-label', 'Finish the book');
 }
 
+/** A short side-to-side wiggle (styles in src/stickers.css), restarted if it is still going. */
+function wiggle(node) {
+  node.classList.remove('wiggle');
+  void node.offsetWidth;
+  node.classList.add('wiggle');
+}
+
 /** Prev, Add page, Remove, (after a Remove) put back, Next. Returns the "Add page" button so Write mode can light it up. */
 function drawPageTools(book, index, chip) {
   const tools = screen.appendChild(make('div', 'page-tools'));
@@ -283,9 +290,18 @@ function drawPageTools(book, index, chip) {
     putBack.setAttribute('aria-label', 'Put page back');
     putBack.disabled = !canAddPage(book);
   }
-  const next = tools.appendChild(button('pill', 'Next ›', () => go(index + 1)));
-  next.setAttribute('aria-label', 'Next page');
-  next.disabled = index === book.pages.length - 1;
+  // On the last page, Next makes a new page (as "+ Add page" does), so keeping going never meets a dead button.
+  // From a page with no words and no stickers it only wiggles, so a row of empty pages can't pile up.
+  const last = index === book.pages.length - 1;
+  const next = tools.appendChild(button('pill', 'Next ›', () => {
+    if (!last) { go(index + 1); return; }
+    const page = open.book.pages[index];
+    if (!page.text.trim() && !page.stickers?.length) { wiggle(next); return; }
+    changed(addPage(open.book, index, Date.now()));
+    go(index + 1);
+  }));
+  next.setAttribute('aria-label', last ? 'Next page (a new one)' : 'Next page');
+  next.disabled = last && !canAddPage(book);
   return add;
 }
 
@@ -332,9 +348,7 @@ function drawWriteMode(book, index, title, lessons, tellOn) {
     fullNote: canAddPage(book) ? '✋ Page full! Tap + Add page.' : '✋ This page is full.',
     onFull: () => {
       if (add.disabled) return;
-      add.classList.remove('wiggle');
-      void add.offsetWidth; // restart the wiggle if it is still going
-      add.classList.add('wiggle');
+      wiggle(add);
     },
     onChange: (text) => {
       changed(setPageText(open.book, index, text, Date.now()));

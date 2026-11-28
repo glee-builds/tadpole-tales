@@ -133,7 +133,8 @@ Open a book with at least three pages.
 1. Tap **🖼 Picture** at the top.
 2. On page 2, tap **Move ▶** (the tinted button at the top). The page moves to the next place, and its number at the top changes to match. Its words and stickers move with it.
 3. Tap **◀ Move** to move it back. On the first page **◀ Move** can't be tapped; on the last page, **Move ▶** can't be. The **‹ Prev** and **Next ›** buttons at the bottom only go to another page; they never move one.
-4. Tap **✏️ Write** at the top to go back to the words.
+4. Go to the last page and tap **Next ›** at the bottom. A new empty page opens, as **+ Add page** would. On that empty page, **Next ›** only wiggles.
+5. Tap **✏️ Write** at the top to go back to the words.
 
 ## 17. Reading stops (from Phase 2)
 
@@ -213,6 +214,7 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Spelling check: works in Airplane Mode | | | |
 | Kind message: the right line, then ✓ Done puts it on the shelf | | | |
 | Moving a page: ◀ Move and Move ▶ (Phase 2) | | | |
+| Next › on the last page makes a new page; on an empty page it only wiggles | | | |
 | Reading stops: Next, Close, or leaving the app (Phase 2) | | | |
 | Stickers: same place after backup and restore (Phase 2) | | | |
 | Tell it: switch on; Allow; record, Stop, Hear it (Phase 4) | | | |
