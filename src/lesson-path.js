@@ -1,0 +1,123 @@
+// lesson-path.js: the lesson path on the bookshelf, and its part of the grown-up page.
+//
+// The shelf shows every lesson, so the writer can see what is coming:
+//   ✓ an opened lesson     tap to read its card again
+//   ★ the current lesson   the one the next book teaches; tap to read its card
+//   🔒 a lesson to come     tap: a small wiggle and "Finish a book to open the next lesson."
+// Which lesson is which comes from lessonPath (src/lessons.js). Styles: src/lesson-path.css.
+
+import { make, button } from './ui.js';
+import { lessonPath, currentLesson, openNextLesson, openAllLessons } from './lessons.js';
+
+const HINT = '🔒 Finish a book to open the next lesson.';
+const ICONS = { done: '✓', current: '★', locked: '🔒' };
+const SAYS = { done: 'open', current: 'next book', locked: 'coming next' }; // for a screen reader
+
+/** Play the "not yet" wiggle on `node` (styles in src/stickers.css), even if it just played. */
+function wiggle(node) {
+  node.classList.remove('wiggle');
+  void node.offsetWidth;
+  node.classList.add('wiggle');
+}
+
+/**
+ * The path for the bookshelf's grid: one section with a tile per lesson (none without lessons).
+ * `data` is from loadLessonData(); `progress` the saved lesson progress.
+ */
+export function lessonPathNodes(data, progress) {
+  const steps = lessonPath(progress, data.lessons);
+  if (!steps.length) return [];
+  const section = make('section', 'lesson-path');
+  section.setAttribute('aria-label', 'Lessons');
+  section.append(make('h2', 'path-heading', '📖 Lessons'));
+  const list = section.appendChild(make('ol', 'path-list'));
+  const hint = make('p', 'path-hint');
+  hint.setAttribute('role', 'status');
+  for (const { lesson, state } of steps) {
+    const tile = list.appendChild(make('li', 'path-item')).appendChild(button(`path-step path-${state}`, ''));
+    tile.append(make('span', 'path-icon', ICONS[state]));
+    const words = tile.appendChild(make('span', 'path-words'));
+    words.append(make('span', 'path-number', state === 'current' ? `Lesson ${lesson.number} · Next` : `Lesson ${lesson.number}`), make('span', 'path-title', lesson.title));
+    tile.setAttribute('aria-label', `Lesson ${lesson.number}: ${lesson.title}, ${SAYS[state]}`);
+    if (state === 'locked') {
+      tile.setAttribute('aria-disabled', 'true');
+      tile.addEventListener('click', () => {
+        wiggle(tile);
+        hint.textContent = ''; // said again, so a screen reader hears it on every tap
+        hint.textContent = HINT;
+        wiggle(hint);
+      });
+    } else {
+      tile.addEventListener('click', () => { location.hash = `lesson/-/${lesson.id}/shelf`; });
+    }
+  }
+  if (steps.some((step) => step.state === 'locked')) {
+    hint.textContent = HINT;
+    section.append(hint);
+  }
+  return [section];
+}
+
+// ---------- The grown-up page ----------
+
+/**
+ * The grown-up page's Lessons section: how far the path is, "Open the next lesson" and
+ * "Open all lessons…". `store` has getSetting and setSetting (src/store.js), `load` is
+ * loadLessonData, and `askFirst` is the grown-up page's ask-twice button.
+ * Returns { read }, which shows the saved progress again (after a restore or start over).
+ */
+export function drawLessonOpener(root, { store, load, askFirst }) {
+  const box = root.appendChild(make('div', 'gu-lessons'));
+  box.append(
+    make('h2', '', 'Lessons'),
+    make('p', 'gu-note', 'A new lesson opens each time the writer finishes a book. You can open lessons ahead here. The next new book teaches the newest open lesson. An open lesson stays open.'),
+  );
+  const where = box.appendChild(make('p', 'gu-note gu-lesson-where'));
+  const next = box.appendChild(button('pill plain-button', 'Open the next lesson', () => change(openNextLesson, 'The next lesson is open.')));
+  const all = box.appendChild(make('div'));
+  const said = box.appendChild(make('p', 'gu-note'));
+  said.setAttribute('role', 'status');
+  let lessons = null;
+
+  async function change(open, done) {
+    next.disabled = true;
+    try {
+      await store.setSetting('progress', open(await store.getSetting('progress'), lessons));
+      said.textContent = `✓ ${done}`;
+    } catch {
+      said.textContent = '⚠ Couldn\'t open it. Try again.';
+    }
+    await read();
+  }
+
+  async function read() {
+    const data = await load();
+    lessons = data?.lessons ?? null;
+    let progress;
+    try { progress = await store.getSetting('progress'); } catch { progress = undefined; }
+    if (!lessons) {
+      where.textContent = 'The lessons couldn\'t be loaded on this device.';
+      next.hidden = true;
+      all.replaceChildren();
+      return;
+    }
+    const path = lessonPath(progress, lessons);
+    const open = path.filter((step) => step.state !== 'locked').length;
+    const now = currentLesson(progress, lessons);
+    where.textContent = now
+      ? `Open: ${open} of ${lessons.length} lessons. The next new book teaches Lesson ${now.number}, ${now.title}.`
+      : `Every lesson is done. A new book asks which lesson to keep in mind.`;
+    const more = path.some((step) => step.state === 'locked');
+    next.hidden = !more;
+    next.disabled = false;
+    all.replaceChildren(...(more ? [askFirst(
+      'Open all lessons…',
+      `This opens all ${lessons.length} lessons. The next new book teaches Lesson ${lessons.length}. Only Start over closes them again.`,
+      'Yes, open all',
+      () => change(openAllLessons, 'Every lesson is open.'),
+    )] : []));
+  }
+
+  read();
+  return { read };
+}

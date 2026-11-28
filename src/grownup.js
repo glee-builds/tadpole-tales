@@ -1,7 +1,7 @@
 // grownup.js: the grown-up page, opened by holding its button for 2 seconds.
 //
 // It has a device check (what this phone or iPad can really do), the Tell it
-// switch, backup and restore, a way to delete a book, and "start over". This is not a writer
+// switch, opening lessons ahead (src/lesson-path.js), backup and restore, a way to delete a book, and "start over". This is not a writer
 // screen, so the file picker for restoring is allowed here (and only here).
 
 import { make, button, plural } from './ui.js';
@@ -9,6 +9,8 @@ import { loadBooks, saveBook, deleteBook, startOver, getSetting, setSetting } fr
 import { makeBackup, backupName, readBackup, mergeBooks, isNewer, bookTitle, BACKUP_LIMIT } from './book.js';
 import { isSupported as canRecord, start as startRecording, stop as stopRecording, play, stopPlaying } from './record.js';
 import { mergeProgress } from './lessons.js';
+import { loadLessonData } from './lesson-screens.js';
+import { drawLessonOpener } from './lesson-path.js';
 
 // ---------- Install first ----------
 
@@ -209,7 +211,8 @@ export function showGrownup(root, { onBack }) {
 
   drawDeviceCheck(root);
   const tellIt = drawTellIt(root);
-  const backup = drawBackup(root, () => books.draw());
+  const lessons = drawLessonOpener(root, { store: { getSetting, setSetting }, load: loadLessonData, askFirst });
+  const backup = drawBackup(root, () => { books.draw(); lessons.read(); });
   const books = drawBooks(root, backup.setFile);
 
   // Start over.
@@ -227,6 +230,7 @@ export function showGrownup(root, { onBack }) {
       }
       books.draw();
       tellIt.read(); // start over turns Tell it off
+      lessons.read(); // and closes the lessons again
     },
     [button('pill plain-button', 'Back up first', backup.backUp)],
   ));
