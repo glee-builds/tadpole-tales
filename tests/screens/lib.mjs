@@ -326,7 +326,9 @@ export const fitProblem = () => evaluate(`(() => {
   if (tray && tray.getBoundingClientRect().bottom > innerHeight + 0.5) return 'the sticker tray is off the bottom of the screen';
   const short = buttons.filter((node) => node.offsetHeight < 48);
   if (short.length) return short.length + ' buttons are shorter than 48px: ' + short.map((node) => node.textContent.trim()).join(', ');
-  const low = buttons.filter((node) => !node.matches('.tray-sticker') && node.getBoundingClientRect().bottom > innerHeight + 0.5);
+  const list = document.querySelector('.shelf:not([hidden]) .books'); // scrolls inside itself (the lesson path and second shelf can be below the fold)
+  const low = buttons.filter((node) => !node.matches('.tray-sticker') && !list?.contains(node) && node.getBoundingClientRect().bottom > innerHeight + 0.5);
+  if (list && list.getBoundingClientRect().bottom > innerHeight + 0.5) return 'the books list goes off the bottom of the screen';
   if (low.length) return 'off the bottom of the screen: ' + low.map((node) => node.textContent.trim()).join(', ');
   const text = document.querySelector('.read-text');
   if (text) {

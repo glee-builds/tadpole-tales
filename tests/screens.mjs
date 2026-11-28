@@ -19,8 +19,9 @@
 //   page-fit.mjs                     the page screen fits in every mix of lesson row, Tell it, Ideas and put-back bar
 //   tell-it.mjs                      Tell it: recording a page out loud, with a pretend microphone
 //   polish.mjs                       the spelling check before the kind message
-//   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with both shelves, finish and Edit, the lesson row
 //   teach.mjs                        Watch Tadpole (I do) and Let's write together (we do), and the lesson files without them
+//   lesson-path.mjs                  the lesson path on the shelf (every lesson, ✓ ★ 🔒) and opening lessons ahead on the grown-up page
+//   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with both shelves, finish and Edit, the lesson row
 // To find a check, look for its label below, then for the function it runs.
 
 import { PHONE, TABLETS, page, problems, checked, checkScreen, checkWith, shutDown, withoutLessons } from './screens/lib.mjs';
@@ -36,6 +37,7 @@ import {
 import { tryTellIt, tryTellItFits, tryDeviceCheckRecord } from './screens/tell-it.mjs';
 import { tryPolish, tryPolishNoLists, tryPolishThrows } from './screens/polish.mjs';
 import { tryPageFits } from './screens/page-fit.mjs';
+import { tryLessonPath, tryOpenLessonsAhead } from './screens/lesson-path.mjs';
 import { tryLessonBook, tryShelfFits, tryFinishAndEdit, tryTapWithLessonRow } from './screens/real-lessons.mjs';
 import { tryTeachSkips, tryTeachFits, tryTeachMissing } from './screens/teach.mjs';
 
@@ -66,6 +68,8 @@ try {
   await checkWith('Lessons: skip planning, five questions, sentence find, Skip, second shelf grows (phone)', tryLessonPaths);
   await checkWith('Lessons: every lesson screen fits (phone)', tryLessonFits);
   await checkWith('After the last lesson: pick a lesson (card, planning) or None (planning) (phone)', tryPlanAfterLessons);
+  await checkWith('Lesson path: every lesson on the shelf, ✓ open, ★ next, 🔒 wiggles, cards open (phone)', tryLessonPath);
+  await checkWith('Grown-up page: open the next lesson, open all lessons, the shelf path follows (phone)', tryOpenLessonsAhead);
   await checkWith('No lesson files: no card, no planning, no second shelf, no errors (phone)', tryNoLessons);
   await checkWith('I do, we do: Skip on each step, from the shelf ends with Done, an unknown step shows the card (phone)', tryTeachSkips);
   await checkWith('I do, we do: every lesson\'s pages and every part fit, with the real wording (phone)', tryTeachFits);
@@ -90,6 +94,7 @@ try {
     await checkWith(`Finish (${tablet})`, withoutLessons(tryFinish));
     await checkWith(`Lesson screens fit (${tablet})`, tryLessonFits);
     await checkWith(`I do, we do fit (${tablet})`, tryTeachFits);
+    await checkWith(`Lesson path (${tablet})`, tryLessonPath);
     await checkWith(`Finish with lessons (${tablet})`, tryLessonSteps);
     await checkWith(`Finish with lessons: two pages, not yet (${tablet})`, tryNotYet);
     await checkWith(`Polish (${tablet})`, tryPolish);
