@@ -225,6 +225,14 @@ export async function tryStickers() {
   await open('#book/made-up-pic-1/2', 'document.querySelector(".keyboard") !== null');
   const order = await evaluate(`(async () => { ${STORE} const [one] = await store.loadBooks(); return one.pages.map((p) => p.text + ':' + p.stickers.length).join(); })()`);
   if (order !== 'page b:0,page c:0,page a:12') return `after moving page 1 to the end and a reload the pages are "${order}"`;
+  // On the last page, Next makes a new page; on that empty new page, Next only wiggles. Remove takes it away again.
+  await tapButton('Next');
+  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 4 of 4'`, 3)) return 'Next on the last page did not make a new page';
+  await tapButton('Next');
+  await new Promise((resolve) => setTimeout(resolve, 300)); // a wrong second page would be drawn by now
+  if (!await evaluate(`document.querySelector('.screen-title')?.textContent === 'Page 4 of 4'`)) return 'Next on an empty last page made another page';
+  await tapButton('Remove');
+  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 3 of 3'`, 3)) return 'Remove did not take the new empty page away';
   await tapButton('Picture');
   await waitFor('document.querySelector(".tray-sticker") !== null', 3);
 
