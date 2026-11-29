@@ -147,6 +147,7 @@ export const SCENES = [
       path('sc-snow-shade', 'M0 170 Q80 120 160 160 T320 150 T400 140 V300 H0Z'),
       ...pine(60, 196, 80), ...pine(330, 190, 70), ...pine(372, 198, 90),
       path('sc-snow', 'M0 210 Q120 186 240 208 T400 200 V300 H0Z'),
+      ellipse('sc-ice', 214, 258, 104, 18), ellipse('sc-ice-shine', 180, 254, 30, 4), // a frozen pond
       ...scatter(26, 11, { bottom: 290 }).map(([x, y]) => circle('sc-flake', x, y, 2.4)),
     ],
   },
@@ -202,6 +203,34 @@ export const SCENES = [
       path('sc-pole', 'M128 48 V26 M272 48 V26'), poly('sc-flag', '128,26 146,31 128,36'), poly('sc-flag', '272,26 290,31 272,36'),
     ],
   },
+  {
+    // A pond (or a lake or a river): a far bank, wide water across the middle, a near bank, lily pads and stepping stones.
+    id: 'pond', label: 'Pond', shapes: [
+      circle('sc-sun', 340, 50, 24), ...cloud(60, 52, 0.8),
+      path('sc-hill-far', 'M0 140 Q90 104 190 132 T400 120 V300 H0Z'),
+      ...roundTree(36, 150, 0.6), ...roundTree(372, 146, 0.7),
+      path('sc-grass', 'M0 150 Q200 138 400 150 V300 H0Z'),
+      path('sc-pond', 'M0 162 Q200 148 400 162 V234 Q200 222 0 238Z'),
+      waveLine('sc-wave', 180, 7), waveLine('sc-wave', 210, 9),
+      ellipse('sc-lily', 70, 196, 20, 6), ellipse('sc-lily', 336, 222, 22, 6), ellipse('sc-lily', 300, 172, 12, 4),
+      ellipse('sc-stone', 150, 204, 16, 6), ellipse('sc-stone', 200, 218, 18, 6), ellipse('sc-stone', 248, 200, 15, 5),
+      path('sc-reed', 'M12 262 q-4 -26 2 -48 M22 262 q2 -30 -2 -56 M388 262 q4 -26 -2 -50 M378 262 q-2 -24 4 -44'),
+      ellipse('sc-leaf-dark', 20, 262, 22, 8), ellipse('sc-leaf-dark', 382, 262, 24, 8),
+    ],
+  },
+  {
+    // A park: rolling hills, a path that winds to the back, bushes and two small trees far off.
+    id: 'park', label: 'Park', shapes: [
+      circle('sc-sun', 60, 54, 26), ...cloud(230, 50, 1), ...cloud(330, 88, 0.6),
+      path('sc-hill-far', 'M0 170 Q80 120 170 156 T330 140 T400 150 V300 H0Z'),
+      ...roundTree(120, 168, 0.5), ...roundTree(300, 160, 0.6),
+      path('sc-grass', 'M0 190 Q120 172 240 186 T400 182 V300 H0Z'),
+      path('sc-path', 'M206 186 Q186 210 216 232 T184 300 H280 Q262 262 268 232 T222 186Z'),
+      ellipse('sc-leaf', 30, 236, 34, 18), ellipse('sc-leaf-light', 22, 230, 14, 8),
+      ellipse('sc-leaf', 376, 250, 36, 20), ellipse('sc-leaf-light', 388, 242, 14, 8),
+      ...[60, 96, 330].map((x) => circle('sc-flower', x, 280, 4)),
+    ],
+  },
 ];
 
 /**
@@ -221,6 +250,8 @@ export const SCENE_WORDS = {
   school: ['school', 'classroom', 'teacher'],
   home: ['home', 'bedroom', 'kitchen'],
   castle: ['castle', 'palace', 'kingdom'],
+  pond: ['pond', 'ponds', 'lake', 'river', 'stream'],
+  park: ['park', 'meadow', 'playground'],
 };
 
 /** Every scene id, for book.js to check a saved one. */

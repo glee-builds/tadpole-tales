@@ -364,9 +364,9 @@ export async function tryScenes() {
   if (await evaluate('document.querySelector(".tray-sticker[data-sticker=baby]") !== null')) return 'the Sea tab also shows People';
   await tapOn('.tray-sticker[data-sticker=octopus]');
   if (await evaluate('document.querySelectorAll(".picture .sticker").length') !== 1) return 'tapping the octopus did not add it';
-  // Scenes: "No scene" first and chosen, then 12 scenes.
+  // Scenes: "No scene" first and chosen, then 14 scenes.
   await tapOn('[data-tab="scenes"]');
-  if (!await waitFor('document.querySelectorAll(".tray-scene").length === 13', 2)) return `the Scenes tab has ${await evaluate('document.querySelectorAll(".tray-scene").length')} choices, not 13`;
+  if (!await waitFor('document.querySelectorAll(".tray-scene").length === 15', 2)) return `the Scenes tab has ${await evaluate('document.querySelectorAll(".tray-scene").length')} choices, not 15`;
   if (await evaluate('document.querySelector(".tray-scene[aria-pressed=true]").dataset.scene') !== '') return '"No scene" is not marked on a page with no scene';
   if (await evaluate('[...document.querySelectorAll(".tray-scene")].some((tile) => tile.offsetHeight < 48 || tile.offsetWidth < 48)')) return 'a scene choice is smaller than 48px';
   await tapOn('.tray-scene[data-scene=beach]');

@@ -242,6 +242,21 @@ test('examples: a page scene is one the app has', () => {
   }
 });
 
+// Tadpole's pictures tell the page: a scene and 4 to 7 stickers (characters, props, weather), hand-placed.
+test('examples: every page has a full picture, a scene and 4 to 7 stickers that exist', () => {
+  for (const e of examples) {
+    e.pages.forEach((p, i) => {
+      const where = `example "${e.lesson}" page ${i + 1}`;
+      assert.ok(SCENE_IDS.has(p.scene), `${where} needs a scene from src/scenes.js`);
+      assert.ok(p.stickers.length >= 4 && p.stickers.length <= 7, `${where} has ${p.stickers.length} stickers; give it 4 to 7`);
+      for (const s of p.stickers) {
+        assert.ok(stickerIds.has(s.id), `${where}: sticker "${s.id}" is not in data/stickers.json`);
+        assert.ok(!('flip' in s) || s.flip === true, `${where}: sticker "${s.id}".flip can only be true`);
+      }
+    });
+  }
+});
+
 // ---------- The writer's own way (lessons 20 to 24, src/ownway.js) ----------
 
 const { planningMore, ownWay } = load('lessons.json');

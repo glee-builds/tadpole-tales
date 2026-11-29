@@ -10,8 +10,8 @@ const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf
 const stickersCss = read('src/stickers.css');
 const styles = read('styles.css');
 
-test('10 to 12 scenes, each with a short id, a plain label and some shapes', () => {
-  assert.ok(SCENES.length >= 10 && SCENES.length <= 12, `${SCENES.length} scenes`);
+test('10 to 14 scenes, each with a short id, a plain label and some shapes', () => {
+  assert.ok(SCENES.length >= 10 && SCENES.length <= 14, `${SCENES.length} scenes`);
   assert.equal(SCENE_IDS.size, SCENES.length, 'ids are unique');
   for (const scene of SCENES) {
     assert.match(scene.id, /^[a-z]{2,12}$/);
