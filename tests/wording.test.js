@@ -328,3 +328,8 @@ test('examples: a drawn picture is a file in assets/stories/ that exists', async
     });
   }
 });
+
+test('examples: every page of every example story is drawn', () => {
+  const missing = examples.flatMap((e) => e.pages.map((p, i) => (p.drawing ? null : `${e.lesson} page ${i + 1}`))).filter(Boolean);
+  assert.deepEqual(missing, [], `these pages need a drawing in assets/stories/: ${missing.join(', ')}`);
+});

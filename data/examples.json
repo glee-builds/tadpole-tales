@@ -1042,6 +1042,7 @@
     "pages": [
       {
         "text": "Nell's friends were very busy. Lu hid something behind the door. Bo had flour on both paws.",
+        "drawing": "assets/stories/nells-big-night-1.svg",
         "scene": "home",
         "stickers": [
           { "id": "door", "x": 0.18, "y": 0.55, "size": 2 },
@@ -1054,6 +1055,7 @@
       },
       {
         "text": "\"What are you up to?\" Nell asked. Lu and Bo just smiled.",
+        "drawing": "assets/stories/nells-big-night-2.svg",
         "scene": "home",
         "stickers": [
           { "id": "rabbit", "x": 0.22, "y": 0.76, "size": 1.2 },
@@ -1065,6 +1067,7 @@
       },
       {
         "text": "That night, Nell opened the door. Surprise! Lu and Bo had baked a big cake for Nell's birthday.",
+        "drawing": "assets/stories/nells-big-night-3.svg",
         "scene": "home",
         "stickers": [
           { "id": "door", "x": 0.1, "y": 0.55, "size": 1.8 },
@@ -1090,6 +1093,7 @@
     "pages": [
       {
         "text": "Juno the turtle and Tam the puppy found an old map. It showed a big X by the lake.",
+        "drawing": "assets/stories/the-old-map-1.svg",
         "scene": "pond",
         "stickers": [
           { "id": "evergreen", "x": 0.1, "y": 0.42, "size": 0.6 },
@@ -1101,6 +1105,7 @@
       },
       {
         "text": "They dug by the lake, but they found only mud. Then the wind blew the map into the water!",
+        "drawing": "assets/stories/the-old-map-2.svg",
         "scene": "pond",
         "stickers": [
           { "id": "wind", "x": 0.18, "y": 0.24, "size": 0.9 },
@@ -1114,6 +1119,7 @@
       },
       {
         "text": "Tam saw a small X on a tree. \"Look, a clue!\" Tam said. They followed it to a hollow log.",
+        "drawing": "assets/stories/the-old-map-3.svg",
         "scene": "forest",
         "stickers": [
           { "id": "tree", "x": 0.62, "y": 0.46, "size": 2.6 },
@@ -1126,6 +1132,7 @@
       },
       {
         "text": "Inside was a box of shiny shells. Now Juno and Tam go looking for treasure every week.",
+        "drawing": "assets/stories/the-old-map-4.svg",
         "scene": "forest",
         "stickers": [
           { "id": "sparkles", "x": 0.5, "y": 0.44, "size": 0.6 },
@@ -1150,6 +1157,7 @@
     "pages": [
       {
         "text": "One cold morning, Pip hopped to the pond. The water was hard and shiny!",
+        "drawing": "assets/stories/the-day-the-pond-froze-1.svg",
         "scene": "snow",
         "stickers": [
           { "id": "frog", "x": 0.3, "y": 0.74, "size": 1.2 },
@@ -1160,6 +1168,7 @@
       },
       {
         "text": "Pip slid across the ice. Whee! Lu the duck slid too, round and round.",
+        "drawing": "assets/stories/the-day-the-pond-froze-2.svg",
         "scene": "snow",
         "stickers": [
           { "id": "gust", "x": 0.18, "y": 0.82, "size": 0.5 },
@@ -1171,6 +1180,7 @@
       },
       {
         "text": "By lunch, the sun came out and the ice melted. \"Let's slide again next winter!\" said Pip.",
+        "drawing": "assets/stories/the-day-the-pond-froze-3.svg",
         "scene": "pond",
         "stickers": [
           { "id": "sun-face", "x": 0.86, "y": 0.16, "size": 0.9 },
@@ -1193,6 +1203,7 @@
     "pages": [
       {
         "text": "I am Tam, a small bird. Today I wanted to fly all the way to the big oak tree.",
+        "drawing": "assets/stories/my-big-flight-1.svg",
         "scene": "forest",
         "stickers": [
           { "id": "cloud", "x": 0.44, "y": 0.14, "size": 0.8 },
@@ -1203,6 +1214,7 @@
       },
       {
         "text": "I flapped and flapped. My wings got tired. I had to rest on a fence.",
+        "drawing": "assets/stories/my-big-flight-2.svg",
         "scene": "farm",
         "stickers": [
           { "id": "cloud", "x": 0.5, "y": 0.14, "size": 0.8 },
@@ -1213,6 +1225,7 @@
       },
       {
         "text": "Then I tried again. Up, up I went! I landed on the oak tree, and I felt so proud.",
+        "drawing": "assets/stories/my-big-flight-3.svg",
         "scene": "forest",
         "stickers": [
           { "id": "tree", "x": 0.6, "y": 0.46, "size": 2.8 },
@@ -1236,6 +1249,7 @@
     "pages": [
       {
         "text": "Dear Grandma, I am at camp by the lake! Today I saw a frog as big as my hand.",
+        "drawing": "assets/stories/a-letter-from-camp-1.svg",
         "scene": "pond",
         "stickers": [
           { "id": "letter", "x": 0.12, "y": 0.2, "size": 0.7 },
@@ -1247,6 +1261,7 @@
       },
       {
         "text": "Last night it rained, and our tent got wet. We all slept in the big cabin. It was fun!",
+        "drawing": "assets/stories/a-letter-from-camp-2.svg",
         "scene": "night",
         "stickers": [
           { "id": "rain", "x": 0.3, "y": 0.15, "size": 1 },
@@ -1259,6 +1274,7 @@
       },
       {
         "text": "I miss you. I will tell you all about the frog when I get home. Love, Lu",
+        "drawing": "assets/stories/a-letter-from-camp-3.svg",
         "scene": "pond",
         "stickers": [
           { "id": "heart", "x": 0.24, "y": 0.3, "size": 0.4 },
@@ -1280,6 +1296,7 @@
     "pages": [
       {
         "text": "Splash! Mo the mouse jumped into a puddle that looked just like the moon.",
+        "drawing": "assets/stories/mo-and-the-moon-1.svg",
         "scene": "night",
         "stickers": [
           { "id": "splash", "x": 0.28, "y": 0.82, "size": 0.6 },
@@ -1290,6 +1307,7 @@
       },
       {
         "text": "Mo wanted to touch the real moon. Mo stacked up cups, but they wobbled and fell. Mo climbed a ladder, but it was too short.",
+        "drawing": "assets/stories/mo-and-the-moon-2.svg",
         "scene": "night",
         "stickers": [
           { "id": "hot-drink", "x": 0.3, "y": 0.86, "size": 0.6 },
@@ -1301,6 +1319,7 @@
       },
       {
         "text": "\"I have an idea,\" said Mo. Mo climbed the tallest hill and reached up high. The moon looked so close!",
+        "drawing": "assets/stories/mo-and-the-moon-3.svg",
         "scene": "night",
         "stickers": [
           { "id": "light-bulb", "x": 0.18, "y": 0.3, "size": 0.6 },
@@ -1311,6 +1330,7 @@
       },
       {
         "text": "Mo did not touch the moon. But Mo smiled, because Mo had tried. Now Mo waves to the moon every night.",
+        "drawing": "assets/stories/mo-and-the-moon-4.svg",
         "scene": "night",
         "stickers": [
           { "id": "star", "x": 0.2, "y": 0.2, "size": 0.5 },
