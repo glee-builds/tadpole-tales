@@ -5,9 +5,26 @@
 // speaker (queueOf, wordSpan) is plain functions with tests.
 
 import { splitSentences } from './sentences.js';
-import { pickVoice, canSpeak } from './voice.js';
+import { chooseVoice, canSpeak } from './voice.js';
 
 const HAS_SOUND = /[\p{L}\p{N}]/u; // "..." or "?" alone has nothing to say
+
+// Every utterance still speaking. Safari can throw away an utterance nothing
+// holds on to, and then it stops mid-line and never sends onend.
+const playing = new Set();
+
+/**
+ * How "Read to me" sounds: a little slower than normal talk (rate 1), a touch
+ * brighter (pitch 1), a short breath after each sentence and a longer one
+ * before a new page (in ms). Warmer, without being slow.
+ */
+export const READING = { rate: 0.88, pitch: 1.03, sentencePause: 250, pagePause: 600 };
+
+/** How long to wait (ms) after sentence `i` of `queue` before the next one. */
+export function pauseAfter(queue, i, { sentencePause, pagePause } = READING) {
+  if (i + 1 >= queue.length) return 0;
+  return queue[i + 1].pageIndex === queue[i].pageIndex ? sentencePause : pagePause;
+}
 
 /** Every sentence of every page, in order, as [{ pageIndex, start, end, text }]. Pieces with no letters or digits are left out. */
 export function queueOf(pages) {
@@ -36,46 +53,59 @@ export function wordSpan(sentence, charIndex, charLength) {
  * sends word timing, and onDone() when the end is reached or the page is hidden.
  * Returns stop(), which stops at once and does not call onDone.
  * With no on-device voice it says nothing and calls onDone() at once.
+ * `sound` changes READING (the tests pass pauses of 0, which go on at once).
  */
-export function readAloud(pages, { onSentence, onWord, onDone } = {}) {
+export function readAloud(pages, { onSentence, onWord, onDone, sound } = {}) {
   const queue = queueOf(pages);
   const synth = canSpeak() ? window.speechSynthesis : null;
-  const voice = synth ? pickVoice(synth.getVoices()) : null;
+  const voice = synth ? chooseVoice(synth.getVoices()) : null;
   if (!voice || !queue.length) { onDone?.(); return () => {}; }
+  const how = { ...READING, ...sound };
 
   let stopped = false;
-  let utterance = null; // held so Safari doesn't drop it before it finishes
+  let pause = 0; // the timer between two sentences
   const hidden = () => { if (document.hidden) finish(); };
   const stop = () => {
     if (stopped) return;
     stopped = true;
+    clearTimeout(pause);
     document.removeEventListener('visibilitychange', hidden);
     window.removeEventListener('pagehide', finish);
     synth.cancel();
+    playing.clear();
   };
   function finish() { if (!stopped) { stop(); onDone?.(); } }
 
   document.addEventListener('visibilitychange', hidden);
   window.addEventListener('pagehide', finish);
-  synth.cancel(); // drop anything left over from before
+  // Drop anything left over from before, but only if there is something:
+  // on iOS a cancel just before speak can swallow the next line.
+  if (synth.speaking || synth.pending) synth.cancel();
 
   const next = (i) => {
     if (stopped) return;
     if (i >= queue.length) return finish();
     const { pageIndex, start, end, text } = queue[i];
     onSentence?.(pageIndex, { start, end, text });
-    utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
-    utterance.rate = 0.9;
+    utterance.rate = how.rate;
+    utterance.pitch = how.pitch;
     // Only a boundary event named 'word' counts: that is how we find out the browser sends word timing.
     utterance.onboundary = (event) => {
       if (stopped || event.name !== 'word') return;
       const span = wordSpan(queue[i], event.charIndex, event.charLength);
       if (span) onWord?.(pageIndex, span.start, span.end);
     };
-    utterance.onend = () => next(i + 1);
-    utterance.onerror = () => finish();
+    utterance.onend = () => {
+      playing.delete(utterance);
+      const wait = pauseAfter(queue, i, how);
+      if (wait > 0) pause = setTimeout(() => next(i + 1), wait);
+      else next(i + 1);
+    };
+    utterance.onerror = () => { playing.delete(utterance); finish(); };
+    playing.add(utterance);
     synth.speak(utterance);
   };
   next(0);

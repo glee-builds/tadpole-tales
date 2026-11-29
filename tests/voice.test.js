@@ -2,9 +2,40 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickVoice, scoreVoice } from '../src/voice.js';
+import { pickVoice, scoreVoice, isBetterVoice, voiceChoices, chooseVoice } from '../src/voice.js';
 
 const voice = (name, lang = 'en-US', extra = {}) => ({ name, lang, localService: true, voiceURI: name, ...extra });
+const apple = (name, lang, uri) => voice(name, lang, { voiceURI: uri });
+
+// What an iPad's Safari lists before any voice is downloaded (shortened): the compact
+// voices, Apple's novelty and older robotic voices, and voices in other languages.
+const IPAD_AS_BOUGHT = [
+  apple('Albert', 'en-US', 'com.apple.speech.synthesis.voice.Albert'),
+  apple('Bad News', 'en-US', 'com.apple.speech.synthesis.voice.BadNews'),
+  apple('Fred', 'en-US', 'com.apple.speech.synthesis.voice.Fred'),
+  apple('Zarvox', 'en-US', 'com.apple.speech.synthesis.voice.Zarvox'),
+  apple('Eddy (English (US))', 'en-US', 'com.apple.eloquence.en-US.Eddy'),
+  apple('Rocko (English (UK))', 'en-GB', 'com.apple.eloquence.en-GB.Rocko'),
+  apple('Daniel', 'en-GB', 'com.apple.voice.compact.en-GB.Daniel'),
+  apple('Karen', 'en-AU', 'com.apple.voice.compact.en-AU.Karen'),
+  apple('Moira', 'en-IE', 'com.apple.voice.compact.en-IE.Moira'),
+  apple('Rishi', 'en-IN', 'com.apple.voice.compact.en-IN.Rishi'),
+  apple('Samantha', 'en-US', 'com.apple.voice.compact.en-US.Samantha'),
+  apple('Amélie', 'fr-CA', 'com.apple.voice.compact.fr-CA.Amelie'),
+  apple('Mónica', 'es-ES', 'com.apple.voice.compact.es-ES.Monica'),
+];
+// The same iPad after a grown-up downloads Ava (Enhanced) and Zoe (Premium) in Settings.
+const IPAD_WITH_DOWNLOADS = [
+  ...IPAD_AS_BOUGHT,
+  apple('Ava (Enhanced)', 'en-US', 'com.apple.voice.enhanced.en-US.Ava'),
+  apple('Zoe (Premium)', 'en-US', 'com.apple.voice.premium.en-US.Zoe'),
+];
+// Chrome on a Mac: voiceURI is the name, and Google's voices are online (localService false).
+const MAC_CHROME = [
+  voice('Fred'), voice('Samantha'), voice('Daniel', 'en-GB'), voice('Ava (Premium)'), voice('Evan (Enhanced)'),
+  voice('Google US English', 'en-US', { localService: false }),
+  voice('Google UK English Female', 'en-GB', { localService: false }),
+];
 
 test('a premium or enhanced voice beats the plain one', () => {
   const voices = [voice('Samantha'), voice('Fred'), voice('Ava (Premium)'), voice('Samantha (Enhanced)')];
@@ -35,4 +66,57 @@ test('US English is preferred over other English, and the compact version of a v
 
 test('no voices at all gives null', () => {
   assert.equal(pickVoice([]), null);
+});
+
+test('an iPad as bought reads with compact Samantha, and calls it a basic voice', () => {
+  const picked = pickVoice(IPAD_AS_BOUGHT);
+  assert.equal(picked.voiceURI, 'com.apple.voice.compact.en-US.Samantha');
+  assert.equal(isBetterVoice(picked), false);
+  // Apple's older robotic voices are caught by their voiceURI too, even with a name not on the skip list.
+  assert.ok(scoreVoice(apple('Newname', 'en-US', 'com.apple.eloquence.en-US.Newname')) < 0);
+});
+
+test('on iOS, premium beats enhanced beats Siri beats compact, whatever the name', () => {
+  const ladder = [
+    apple('Zoe', 'en-US', 'com.apple.voice.premium.en-US.Zoe'),
+    apple('Ava', 'en-US', 'com.apple.voice.enhanced.en-US.Ava'),
+    apple('Nicky', 'en-US', 'com.apple.ttsbundle.siri_Nicky_en-US_compact'),
+    apple('Samantha', 'en-US', 'com.apple.voice.compact.en-US.Samantha'),
+  ];
+  const scores = ladder.map(scoreVoice);
+  assert.deepEqual([...scores].sort((a, b) => b - a), scores, `scores ${scores}`);
+  assert.ok(scores.every((s, i) => i === 0 || s < scores[i - 1]), 'no ties');
+  // An enhanced voice with a name not on the friendly list still beats a friendly compact one.
+  assert.ok(scoreVoice(apple('Rishi', 'en-IN', 'com.apple.voice.enhanced.en-IN.Rishi')) > scoreVoice(ladder[3]));
+  assert.deepEqual(ladder.map(isBetterVoice), [true, true, true, false]);
+});
+
+test('after downloading in Settings, the iPad reads with the premium voice', () => {
+  assert.equal(pickVoice(IPAD_WITH_DOWNLOADS).voiceURI, 'com.apple.voice.premium.en-US.Zoe');
+  assert.equal(pickVoice(IPAD_WITH_DOWNLOADS.filter((v) => !/Zoe/.test(v.name))).voiceURI, 'com.apple.voice.enhanced.en-US.Ava');
+});
+
+test('Chrome on a Mac: a premium voice, never an online Google voice', () => {
+  assert.equal(pickVoice(MAC_CHROME).name, 'Ava (Premium)');
+  assert.equal(pickVoice(MAC_CHROME.filter((v) => v.localService === false)), null);
+  assert.equal(isBetterVoice(voice('Evan (Enhanced)')), true);
+  assert.equal(isBetterVoice(voice('Samantha')), false);
+});
+
+test('the voices offered to a grown-up: usable ones only, best first, each once, at most 6', () => {
+  const offered = voiceChoices([...IPAD_WITH_DOWNLOADS, apple('Zoe (Premium)', 'en-US', 'com.apple.voice.premium.en-US.Zoe')]);
+  assert.deepEqual(offered.map((v) => v.name), ['Zoe (Premium)', 'Ava (Enhanced)', 'Samantha', 'Daniel', 'Karen', 'Moira']);
+  assert.ok(offered.every((v) => scoreVoice(v) > 0));
+  assert.deepEqual(voiceChoices(MAC_CHROME).map((v) => v.name), ['Ava (Premium)', 'Evan (Enhanced)', 'Samantha', 'Daniel']);
+  assert.deepEqual(voiceChoices([voice('Fred')]), []);
+});
+
+test('chooseVoice keeps the grown-up\'s voice while it is usable, and otherwise picks the best', () => {
+  const daniel = 'com.apple.voice.compact.en-GB.Daniel';
+  assert.equal(chooseVoice(IPAD_WITH_DOWNLOADS, daniel).voiceURI, daniel);
+  assert.equal(chooseVoice(IPAD_WITH_DOWNLOADS, 'com.apple.voice.premium.en-GB.Gone').name, 'Zoe (Premium)'); // removed from the device
+  assert.equal(chooseVoice(IPAD_WITH_DOWNLOADS, 'com.apple.speech.synthesis.voice.Fred').name, 'Zoe (Premium)'); // never a novelty voice
+  assert.equal(chooseVoice(MAC_CHROME, 'Google US English').name, 'Ava (Premium)'); // never an online voice
+  assert.equal(chooseVoice(MAC_CHROME, null).name, 'Ava (Premium)');
+  assert.equal(chooseVoice([], daniel), null);
 });

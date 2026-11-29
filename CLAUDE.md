@@ -81,10 +81,11 @@ src/readaloud.js        "Read to me": speaks a book one sentence at a time with 
 src/sentences.js         cuts a page's text into sentences for reading aloud
 src/polish.js            spelling suggestions for the Polish step: loadWordLists, wordsToAsk, applySuggestion
 src/polish-screen.js     the Polish step's screen ("Spelling check"): loads the word lists when reached, one word at a time
-src/voice.js             picks the best English voice on the device; never an online one
+src/voice.js             picks the best English voice on the device (or the one a grown-up chose); never an online one
 src/finish.js            after Finish (showFinish): title, "Fix up your pictures", author name, cover, then hear your book, the self-check,
                          one "make it better" job (or "Pick one thing to add") and the kind message (from data/lessons.json, once it is there)
 src/grownup.js           the grown-up page, one function per section: device check, Tell it switch, backup and restore, books, start over
+src/reading-voice.js     the grown-up page's "Reading voice": which voice Read to me uses (better or basic), Try the voice, choose a voice, how to download a better one
 src/record.js            Tell it: recording a page (start, stop, isSupported, the 2-minute limit), playing it back, its row on the page screen (mountTellIt)
 tests/                   tests for the plain functions (node --test) and tests/screens.mjs (a real browser; its checks are in tests/screens/, `page-fit.mjs` tries every mix of the page screen's parts)
 docs/                    decisions.md (the decisions log), phase-1-plan.md (task notes), device-checks.md (the owner's checklist), lesson-wording-review*.md (wording for the owner to approve, including -own-book.md)

@@ -1,6 +1,6 @@
 // grownup.js: the grown-up page, opened by holding its button for 2 seconds.
 //
-// It has a device check (what this phone or iPad can really do), the Tell it
+// It has the reading voice (src/reading-voice.js), a device check (what this phone or iPad can really do), the Tell it
 // switch, opening lessons ahead (src/lesson-path.js), backup and restore, a way to delete a book, and "start over". This is not a writer
 // screen, so the file picker for restoring is allowed here (and only here).
 
@@ -11,6 +11,7 @@ import { isSupported as canRecord, start as startRecording, stop as stopRecordin
 import { mergeProgress } from './lessons.js';
 import { loadLessonData } from './lesson-screens.js';
 import { drawLessonOpener } from './lesson-path.js';
+import { drawReadingVoice } from './reading-voice.js';
 
 // ---------- Install first ----------
 
@@ -209,6 +210,7 @@ export function showGrownup(root, { onBack }) {
   if (!isInstalled()) root.append(make('p', 'gu-note gu-warn', `⚠ ${INSTALL_NOTE}`));
   root.append(make('p', 'gu-note', 'Books are kept only on this device. Removing the app\'s icon from the Home Screen deletes its books.'));
 
+  const voice = drawReadingVoice(root, { getSetting, setSetting }); // src/reading-voice.js
   drawDeviceCheck(root);
   const tellIt = drawTellIt(root);
   const lessons = drawLessonOpener(root, { store: { getSetting, setSetting }, load: loadLessonData, askFirst });
@@ -230,6 +232,7 @@ export function showGrownup(root, { onBack }) {
       }
       books.draw();
       tellIt.read(); // start over turns Tell it off
+      voice.read(); // and goes back to the best voice
       lessons.read(); // and closes the lessons again
     },
     [button('pill plain-button', 'Back up first', backup.backUp)],
