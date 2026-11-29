@@ -17,7 +17,7 @@ import { readAloud } from './readaloud.js';
 import { canSpeak, voiceMissing } from './voice.js';
 import { stopOn, sharedLines } from './teach.js';
 
-const OWN_LIMIT = 80; // one sentence, a long one (three lines of the writing area)
+const OWN_LIMIT = 64; // one sentence, a long one (three lines of the writing area on a phone)
 const TINY = 40; // px: a picture shorter than this is hidden (a sliver looks broken)
 
 function topRow(root, { title, onBack, onSkip }) {
