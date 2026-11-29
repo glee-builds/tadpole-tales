@@ -3,6 +3,7 @@
 // Screens, by location.hash:
 //   ''                    the bookshelf
 //   '#book/<id>/<page>'   the page screen: words first, with a small picture made from them; <page> counts from 0
+//   '#book/<id>/<page>/picture'   the writer's own book only: that page's picture, with the sticker tray (🎨 Picture)
 //   '#read/<id>'          the reading view
 //   '#finish/<id>'        after "Finish": title, fix up the pictures, author name, cover, then the lesson steps (finish.js)
 //   '#pick/<id>'          pick a lesson to keep in mind, once every lesson is done
@@ -13,7 +14,9 @@
 import { make, button, saveMark, plural } from './ui.js';
 import { mountWriter } from './keyboard.js';
 import { LIMIT, isFull } from './typing.js';
-import { newBook, newId, addPage, removePage, putBackPage, setPageText, canAddPage, isBlank, isNewer, bookTitle } from './book.js';
+import {
+  newBook, newOwnBook, isOwnBook, newId, addPage, removePage, putBackPage, setPageText, setPageStickers, setPageScene, canAddPage, isBlank, isNewer, bookTitle,
+} from './book.js';
 import { loadBooks, saveSoon, saveNow, onSaveState, getSetting, setSetting, deleteRecordings } from './store.js';
 import { holdToOpen, showGrownup, isInstalled, INSTALL_NOTE } from './grownup.js';
 import { mountPicture, loadStickerList } from './stickers.js';
@@ -38,6 +41,8 @@ const shelf = document.querySelector('.shelf');
 const grownups = document.querySelector('.grownups');
 const booksBox = shelf.querySelector('.books');
 const lessonsSlot = shelf.querySelector('.lessons-slot');
+const lessonButton = shelf.querySelector('.go'); // the next lesson's book (without lesson files: the writer's own)
+const ownButton = shelf.querySelector('.own-book'); // the writer's own book
 
 // What the last save said, so Refresh and Finish know whether it worked.
 let saveState = 'saved';
@@ -109,6 +114,14 @@ async function showShelf(token) {
   if (token !== shown) return;
   const row = lessonsRow(lessons, progress); // the path and Tadpole's books are on the Lessons screen
   lessonsSlot.replaceChildren(...(row ? [row] : []));
+  // Two buttons: the next lesson's book and the writer's own. Without lessons there is only one, and it makes the writer's own.
+  const hasLessons = Boolean(lessons?.lessons.length);
+  ownButton.hidden = !hasLessons;
+  lessonButton.classList.toggle('pill-go', !hasLessons);
+  lessonButton.replaceChildren(make('span', '', hasLessons ? '📖' : '✏️'), hasLessons
+    ? (currentLesson(progress, lessons.lessons) ? ' Next lesson' : ' Pick a lesson')
+    : ' My own book');
+  lessonButton.firstChild.setAttribute('aria-hidden', 'true');
   shelf.querySelector('h1').textContent = author ? `Books by ${author}` : 'Your books';
   // Unfinished books first, then the most recently changed.
   books.sort((a, b) => Number(a.finished) - Number(b.finished) || b.changed - a.changed);
@@ -119,15 +132,25 @@ async function showShelf(token) {
   shelfMessage = '';
 }
 
-shelf.querySelector('.go').addEventListener('click', async () => {
+/** "✏️ My own book": no lesson card, story cards or planning, straight to page 1 (saved at the first word or sticker). */
+function startOwnBook() {
+  const book = newOwnBook(newId(), Date.now());
+  open = { book, removed: [], stored: false };
+  location.hash = `book/${book.id}/0`;
+}
+
+ownButton.addEventListener('click', startOwnBook);
+
+lessonButton.addEventListener('click', async () => {
   const lessons = await loadLessonData();
+  if (!lessons?.lessons.length) { startOwnBook(); return; } // the only button: the writer's own book
   const progress = await getProgress();
-  const lesson = lessons && currentLesson(progress, lessons.lessons);
+  const lesson = currentLesson(progress, lessons.lessons);
   const book = { ...newBook(newId(), Date.now()), ...(lesson && { lesson: lesson.id }) }; // a book remembers its lesson
   open = { book, removed: [], stored: false }; // saved at the first word, so backing out leaves no empty book
-  // The lesson card (while lessons remain), then planning; every book is offered planning once lessons load.
-  const pick = lessons && !lesson && pickOptions(progress, lessons.lessons).length > 0; // after the last lesson: pick one first
-  location.hash = lesson ? `lesson/${book.id}/${lesson.id}/new` : pick ? `pick/${book.id}` : `${lessons ? 'plan' : 'book'}/${book.id}/0`;
+  // The lesson card (while lessons remain), then planning; every lesson book is offered planning.
+  const pick = !lesson && pickOptions(progress, lessons.lessons).length > 0; // after the last lesson: pick one first
+  location.hash = lesson ? `lesson/${book.id}/${lesson.id}/new` : pick ? `pick/${book.id}` : `plan/${book.id}/0`;
 });
 
 // Not opened from the Home Screen: tell a grown-up the books may not be safe.
@@ -161,6 +184,11 @@ refresh.addEventListener('click', async () => {
 // picture that only shows. The picture is made from the words when the writer
 // leaves the page (autopicture.js); changing it by hand comes at the end, in
 // Finish's "Fix up your pictures" step (finish.js).
+// The writer's own book (isOwnBook) can also change a page's picture while writing:
+// "🎨 Picture" in the top row (or a tap on the small picture) opens that page's
+// picture with the sticker tray ('#book/<id>/<page>/picture'), and "✓ Done" goes back
+// to the words. Leaving the words first makes the picture from them, so it starts
+// from that; once the writer changes it, it is the writer's (pictureByWriter).
 
 let stickerList = null; // data/stickers.json, for the automatic pictures
 loadStickerList().then((all) => { stickerList = all; }).catch(() => { /* no automatic pictures */ });
@@ -226,7 +254,7 @@ async function findBook(id) {
   try { return (await loadBooks()).find((one) => one.id === id && !isNewer(one)); } catch { return undefined; }
 }
 
-async function showPage(id, wanted, token) {
+async function showPage(id, wanted, token, pictureMode = false) {
   if (!open || open.book.id !== id) {
     let book;
     book = await findBook(id);
@@ -236,28 +264,41 @@ async function showPage(id, wanted, token) {
   }
   const { book } = open;
   const index = Math.min(Math.max(wanted, 0), book.pages.length - 1);
-  if (index !== wanted || !Number.isInteger(wanted)) history.replaceState(null, '', `#book/${id}/${index}`);
+  const drawPicture = pictureMode && isOwnBook(book); // a lesson book's pictures wait for Finish
+  if (index !== wanted || !Number.isInteger(wanted) || pictureMode !== drawPicture) history.replaceState(null, '', `#book/${id}/${index}${drawPicture ? '/picture' : ''}`);
   const tellOn = await tellItOn();
   const lessons = await loadLessonData();
   if (token !== shown) return;
   screen = make('main', 'screen page-screen');
-  drawTopRow();
+  if (drawPicture) drawPictureMode(book, index);
+  else {
+    drawTopRow(isOwnBook(book) ? index : null);
+    const title = make('h1', 'screen-title', `Page ${index + 1} of ${book.pages.length}`);
+    drawWriteMode(book, index, title, lessons, tellOn);
+  }
   const mark = saveMark();
   stopWatching = onSaveState(mark.update);
   screen.append(mark.node);
-  const title = make('h1', 'screen-title', `Page ${index + 1} of ${book.pages.length}`);
-  drawWriteMode(book, index, title, lessons, tellOn);
   onPage = { bookId: id, pageId: book.pages[index].id };
   shelf.hidden = true;
   document.body.append(screen);
 }
 
-/** The top row: back and Finish. */
-function drawTopRow() {
+/** Open page `index`'s picture (the writer's own book). Replaces the address, so going back never stacks words and picture. */
+const openPicture = (index) => location.replace(`#book/${open.book.id}/${index}/picture`);
+
+/** The top row: back and Finish, and in the writer's own book "🎨 Picture" for page `pictureIndex` (null: none). */
+function drawTopRow(pictureIndex = null) {
   const top = screen.appendChild(make('div', 'screen-top'));
   const back = top.appendChild(button('back', '←', () => { location.hash = ''; }));
   back.setAttribute('aria-label', 'Back to the bookshelf');
   top.append(make('span', 'top-gap'));
+  if (pictureIndex !== null) {
+    const art = top.appendChild(button('pill picture-button', '', () => openPicture(pictureIndex)));
+    art.append(make('span', '', '🎨'), ' Picture');
+    art.firstChild.setAttribute('aria-hidden', 'true');
+    art.setAttribute('aria-label', `Make the picture for page ${pictureIndex + 1}`);
+  }
   const finish = top.appendChild(button('pill pill-go', '✓ Finish', async () => {
     if (isBlank(open.book)) { location.hash = ''; return; }
     const { id } = open.book;
@@ -353,6 +394,10 @@ function drawWriteMode(book, index, title, lessons, tellOn) {
   // Under 24px tall the picture is a useless sliver: hide it (the slot stays, so the layout doesn't move).
   new ResizeObserver(() => slot.classList.toggle('slot-tiny', slot.clientHeight < 24)).observe(slot);
   picture = mountPicture(slot, { stickers: book.pages[index].stickers, scene: book.pages[index].scene }); // read-only
+  if (isOwnBook(book)) { // the writer's own book: a tap on the small picture opens it too (as "🎨 Picture" does)
+    slot.classList.add('picture-opens');
+    slot.addEventListener('click', () => openPicture(index));
+  }
   if (tellOn) {
     const here = open;
     // A recording keeps the book, even before it has words.
@@ -382,6 +427,31 @@ function drawWriteMode(book, index, title, lessons, tellOn) {
       showFull(text);
     },
   });
+}
+
+/**
+ * The writer's own book: page `index`'s picture, to change while writing. ← and "✓ Done" go back to
+ * the words. The same picture and sticker tray as Finish's "Fix up your pictures", with the page's words
+ * under it, so the picture can follow them.
+ */
+function drawPictureMode(book, index) {
+  screen.classList.add('picture-mode', 'page-picture'); // an iPad held sideways puts the tray beside the picture (styles.css)
+  const words = () => location.replace(`#book/${book.id}/${index}`);
+  const top = screen.appendChild(make('div', 'screen-top'));
+  const back = top.appendChild(button('back', '←', words));
+  back.setAttribute('aria-label', 'Back to the words');
+  top.append(make('h1', 'screen-title', `Picture for page ${index + 1}`));
+  const done = top.appendChild(button('pill pill-go', '✓ Done', words));
+  done.setAttribute('aria-label', 'Done: back to the words');
+  picture = mountPicture(screen, {
+    stickers: book.pages[index].stickers,
+    scene: book.pages[index].scene,
+    editable: true,
+    words: book.pages[index].text.trim(),
+    onChange: (stickers) => changed(setPageStickers(open.book, index, stickers, Date.now())),
+    onScene: (scene) => changed(setPageScene(open.book, index, scene, Date.now())),
+  });
+  picture.node.classList.add('fix-picture');
 }
 
 // ---------- The reading view ----------
@@ -497,7 +567,7 @@ async function show() {
     return;
   }
   grownups.replaceChildren();
-  if (kind === 'book' && id) await showPage(id, Number(page) || 0, token);
+  if (kind === 'book' && id) await showPage(id, Number(page) || 0, token, parts[3] === 'picture');
   else if (kind === 'read' && id) await showRead(id, token);
   else if (kind === 'finish' && id) await showFinishScreen(id, token);
   else if (lessonScreen && id) await showLessonRoute(parts, token);

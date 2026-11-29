@@ -29,7 +29,11 @@
     <div class="books" aria-live="polite"></div>
     <!-- The one Lessons row (it opens the Lessons screen) is drawn here by app.js, when there are lessons. -->
     <div class="lessons-slot"></div>
-    <button type="button" class="pill pill-go go"><span aria-hidden="true">+</span> Make a new book</button>
+    <!-- Two ways to make a book: the next lesson's (lesson card, story cards, planning), or the writer's own (straight to page 1). app.js sets the words. -->
+    <div class="make-row">
+      <button type="button" class="pill go"><span aria-hidden="true">📖</span> Next lesson</button>
+      <button type="button" class="pill pill-go own-book"><span aria-hidden="true">✏️</span> My own book</button>
+    </div>
     <p class="install-note"></p>
     <footer class="shelf-foot">
       <!-- Opens the grown-up page when held for 2 seconds. -->

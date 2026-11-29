@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BOOK_FORMAT, MAX_PAGES, newBook, addPage, canAddPage, removePage, putBackPage,
+  BOOK_FORMAT, MAX_PAGES, newBook, newOwnBook, isOwnBook, addPage, canAddPage, removePage, putBackPage,
   setPageText, setPageStickers, movePage, isBlank, upgradeBook, setTitle, setCoverStickers, readBackup, TITLE_LIMIT, NAME_LIMIT,
 } from '../src/book.js';
 
@@ -47,6 +47,20 @@ test('a new book has format 1 and one empty page', () => {
   });
   assert.equal(BOOK_FORMAT, 1);
   assert.equal(MAX_PAGES, 12);
+});
+
+test("the writer's own book is a new book marked own, kept by upgradeBook only when exactly true", () => {
+  const own = newOwnBook('b-own', 1000);
+  assert.equal(own.own, true);
+  assert.equal(isOwnBook(own), true);
+  assert.equal(own.pages.length, 1);
+  assert.equal('lesson' in own, false);
+  assert.equal(isOwnBook(newBook('b-1', 1000)), false);
+  assert.equal(isOwnBook(undefined), false);
+  assert.equal(upgradeBook(own).own, true);
+  assert.equal(isOwnBook(upgradeBook({ ...own, own: 'yes' })), false);
+  assert.equal('own' in upgradeBook({ ...own, own: 1 }), false);
+  assert.equal('own' in upgradeBook(newBook('b-2', 1000)), false);
 });
 
 test('addPage puts an empty page after the given one and does not change the input', () => {
