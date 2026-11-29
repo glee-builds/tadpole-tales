@@ -3,7 +3,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { queueOf, wordSpan, readAloud } from '../src/readaloud.js';
+import { queueOf, wordSpan, readAloud, pauseAfter, READING } from '../src/readaloud.js';
+import { setChosenVoice } from '../src/voice.js';
+
+const NOW = { sentencePause: 0, pagePause: 0 }; // no breaths between sentences, so the tests can play events by hand
 
 test('queueOf lists every sentence with its page, skipping empty pages and marks with no letters', () => {
   const q = queueOf(['Hi. Bye!', '', '...\nok', 'x']);
@@ -62,6 +65,7 @@ test('speaks one sentence at a time and calls onDone after the last', () => {
   const { spoken } = fakeDevice();
   const log = [];
   readAloud(['Hi. Bye.', 'Last one'], {
+    sound: NOW,
     onSentence: (page, s) => log.push(`s${page}:${s.text}`),
     onDone: () => log.push('done'),
   });
@@ -127,4 +131,64 @@ test('with no speech support it says nothing and finishes at once', () => {
   let done = false;
   readAloud(['Hello.'], { onDone: () => { done = true; } });
   assert.equal(done, true);
+});
+
+test('a short breath after a sentence, a longer one before a new page, none after the last', () => {
+  const q = queueOf(['Hi. Bye.', 'Last one']);
+  assert.equal(pauseAfter(q, 0), READING.sentencePause);
+  assert.equal(pauseAfter(q, 1), READING.pagePause);
+  assert.equal(pauseAfter(q, 2), 0);
+  assert.ok(READING.sentencePause < READING.pagePause && READING.pagePause <= 1000, 'breaths stay short');
+  assert.ok(READING.rate >= 0.85 && READING.rate <= 0.9 && READING.pitch >= 1 && READING.pitch <= 1.05, 'warm, not slow');
+});
+
+test('the next sentence waits for its breath, and stop() during the breath speaks nothing more', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { spoken } = fakeDevice();
+  let done = false;
+  const stop = readAloud(['One. Two.', 'Three.'], { onDone: () => { done = true; } });
+  assert.equal(spoken[0].rate, READING.rate);
+  assert.equal(spoken[0].pitch, READING.pitch);
+  spoken[0].onend();
+  assert.equal(spoken.length, 1); // still taking a breath
+  t.mock.timers.tick(READING.sentencePause);
+  assert.equal(spoken.length, 2);
+  spoken[1].onend();
+  t.mock.timers.tick(READING.pagePause - 1);
+  assert.equal(spoken.length, 2); // a new page waits longer
+  stop();
+  t.mock.timers.tick(10);
+  assert.equal(spoken.length, 2);
+  assert.equal(done, false);
+});
+
+test('cancels leftover speech before starting only if something is speaking (iOS can swallow the next line)', () => {
+  const { synth } = fakeDevice();
+  readAloud(['Hi.']);
+  assert.equal(synth.cancels, 0);
+  synth.speaking = true;
+  readAloud(['Hi.']);
+  assert.equal(synth.cancels, 1);
+});
+
+test('reads with the voice the grown-up chose, and with the best one once that voice has gone', () => {
+  const voices = [
+    { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 'com.apple.voice.compact.en-US.Samantha' },
+    { name: 'Evan', lang: 'en-US', localService: true, voiceURI: 'com.apple.voice.enhanced.en-US.Evan' },
+    { name: 'Daniel', lang: 'en-GB', localService: true, voiceURI: 'com.apple.voice.compact.en-GB.Daniel' },
+  ];
+  const { spoken } = fakeDevice({ voices });
+  try {
+    readAloud(['Hi.']);
+    assert.equal(spoken[0].voice.name, 'Evan');
+    setChosenVoice('com.apple.voice.compact.en-GB.Daniel');
+    readAloud(['Hi.']);
+    assert.equal(spoken[1].voice.name, 'Daniel');
+    assert.equal(spoken[1].lang, 'en-GB');
+    setChosenVoice('com.apple.voice.premium.en-US.Zoe'); // deleted in Settings since
+    readAloud(['Hi.']);
+    assert.equal(spoken[2].voice.name, 'Evan');
+  } finally {
+    setChosenVoice(null);
+  }
 });

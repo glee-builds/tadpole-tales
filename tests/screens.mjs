@@ -26,6 +26,7 @@
 //   ownway.mjs                       lessons 20 to 24: Plan your own way (the story-part tiles), and Pick one thing to add at Finish
 //   save-lesson-book.mjs             a lesson book is saved from Let's write together on: on the shelf before a word, back into the lesson, "Written with Tadpole" first when read
 //   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with six books and Tadpole's books on the Lessons screen, finish and Edit, the lesson row
+//   reading-voice.mjs                the grown-up page's Reading voice: which voice, better or basic, Try the voice, choosing one, a voice that has gone
 // To find a check, look for its label below, then for the function it runs.
 
 import { PHONE, TABLETS, page, problems, checked, checkScreen, checkWith, shutDown, withoutLessons } from './screens/lib.mjs';
@@ -47,6 +48,7 @@ import { tryTeachSkips, tryTeachFits, tryTeachMissing } from './screens/teach.mj
 import { tryKitBooks, tryKitFits } from './screens/kit.mjs';
 import { tryOwnBook, tryLessonBookNoPicture, tryOwnBookNoLessons, tryOwnPictureFits } from './screens/own-book.mjs';
 import { tryPlanChoose, tryPickFix } from './screens/ownway.mjs';
+import { tryReadingVoice } from './screens/reading-voice.mjs';
 import { trySaveLessonBook } from './screens/save-lesson-book.mjs';
 
 try {
@@ -70,6 +72,7 @@ try {
   await checkWith('A book from a newer version: shown with a note, never opened or changed', tryNewer);
   await checkWith('Damaged books: the good book still shows; page, reading and grown-up screens draw', tryHostile);
   await checkWith('Grown-up page: hold to open, every device check, delete a book, start over', tryGrownup);
+  await checkWith('Grown-up page: Reading voice: better or basic, Try the voice, choose one, kept, gone falls back, none (phone)', tryReadingVoice);
   await checkWith('Backup: back up, start over, restore, restore again, broken file', tryBackup);
   await checkWith('Keyboard: type, tap to move the cursor, hold backspace, 300 fit (phone)', withoutLessons(tryKeyboard));
   await checkWith('Lessons: shelf, card, example and find, planning, close mid-planning, reminder and idea cards (phone)', tryLessons);

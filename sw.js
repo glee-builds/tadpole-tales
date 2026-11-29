@@ -28,6 +28,7 @@ const FILES = [
   'src/keyboard.js',
   'src/store.js',
   'src/grownup.js',
+  'src/reading-voice.js',
   'src/reading.js',
   'src/finish.js',
   'src/voice.js',
