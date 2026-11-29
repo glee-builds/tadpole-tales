@@ -1,6 +1,6 @@
 // lessons.mjs: the lesson features, with the real data/lessons.json and
 // data/examples.json: the lesson card, "Plan your story", the reminder and idea
-// cards on the page screen, the example story with "Find it", and the second shelf; and the
+// cards on the page screen, the example story with "Find it", and Tadpole's books on the Lessons screen; and the
 // no-lessons case (those two files are missing: the app behaves as it did before lessons).
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
 
@@ -33,13 +33,15 @@ const withKits = (check) => async () => {
 /** The whole path: shelf, card, example, planning, page screen with reminder and ideas. */
 export const tryLessons = withKits(async () => {
   await fresh();
-  if (!await waitFor(`document.querySelector('.shelf-heading')?.textContent.includes("Tadpole's books")`, 3)) return 'no "Tadpole\'s books" shelf with lessons';
-  if (!await waitFor(`document.querySelectorAll('.example-card').length === 1`, 3)) return 'only lesson 1\'s example should be on the second shelf at the start';
-  if (!(await text('.example-card')).includes("Dot's Snow Friend")) return 'the second shelf lacks lesson 1\'s example story';
+  if (!await waitFor(SHOWS('.shelf .lessons-row'), 3)) return 'no Lessons row on the shelf with lessons';
   await settle();
   const w = await width();
-  if (await fitProblem()) return `the shelf with lesson 1's story: ${await fitProblem()}`;
+  if (await fitProblem()) return `the shelf with the Lessons row: ${await fitProblem()}`;
   await shot('shelf-lessons', w);
+  if (!await open('#lessons', `document.querySelector('.lessons-list .shelf-heading')?.textContent.includes("Tadpole's books")`)) return 'no "Tadpole\'s books" on the Lessons screen';
+  if (!await waitFor(`document.querySelectorAll('.example-card').length === 1`, 3)) return 'only lesson 1\'s example should be in Tadpole\'s books at the start';
+  if (!(await text('.example-card')).includes("Dot's Snow Friend")) return 'Tadpole\'s books lack lesson 1\'s example story';
+  await open('', HOME);
 
   // Start a book: the lesson card comes first.
   await tapOn('.go');
@@ -133,7 +135,7 @@ export const tryLessons = withKits(async () => {
   return '';
 });
 
-/** Skip planning, finish planning, the sentence kind of find, the second shelf with more lessons open. */
+/** Skip planning, finish planning, the sentence kind of find, Tadpole's books grow with more lessons open. */
 export const tryLessonPaths = withKits(async () => {
   await freshAtPlanning(); // a lesson with no kit: planning as before
   const cards = () => evaluate(`document.querySelectorAll('.book-card.unfinished').length`);
@@ -172,9 +174,9 @@ export const tryLessonPaths = withKits(async () => {
   await tapOn('.back');
   await waitFor(HOME, 3);
 
-  // More lessons open: their examples join the second shelf; a sentence-kind example lights the sentence.
+  // More lessons open: their examples join Tadpole's books; a sentence-kind example lights the sentence.
   await evaluate(`(async () => { ${STORE} await store.setSetting('progress', ${JSON.stringify(doneWith(KIT_LESSONS.slice(0, 2)))}); })()`);
-  await open('', HOME);
+  await open('#lessons', SHOWS('.lessons-list'));
   if (!await waitFor(`document.querySelectorAll('.example-card').length === 3`, 3)) return 'three open lessons should give three example stories';
   await tapOn('.example-card .card-edit', 1); // the lesson button of "Pip Can Hop"
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'a shelf lesson button did not open its card';
@@ -200,12 +202,12 @@ export const tryLessonPaths = withKits(async () => {
   await waitFor(SHOWS('.find-prompt'), 3);
   await tapButton('Skip');
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'Skip did not leave the find step';
-  // A shelf example opens straight to the story, and Close returns to the shelf.
-  await open('', HOME);
+  // One of Tadpole's books opens straight to the story, and Close returns to the Lessons screen.
+  await open('#lessons', SHOWS('.example-card'));
   await tapOn('.example-card .book-open', 2);
-  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === "Lu's Snow Day" || document.querySelector('.read-page')`, 3)) return 'a shelf example did not open';
+  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === "Lu's Snow Day" || document.querySelector('.read-page')`, 3)) return 'one of Tadpole\'s books did not open';
   await tapButton('Close');
-  if (!await waitFor(`document.querySelector('.shelf-heading') !== null && !document.querySelector('.shelf').hidden`, 3)) return 'Close did not return to the shelf';
+  if (!await waitFor(`location.hash === '#lessons' && document.querySelector('.lessons-list .shelf-heading') !== null`, 3)) return 'Close did not return to the Lessons screen';
   return '';
 });
 
@@ -293,7 +295,7 @@ export async function tryPlanAfterLessons() {
   return '';
 }
 
-/** The two files are missing (404): no card, no planning, no second shelf, no errors. */
+/** The two files are missing (404): no card, no planning, no Lessons row or screen, no errors. */
 export async function tryNoLessons() {
   lessonFiles.missing = true;
   try { return await noLessons(); } finally { lessonFiles.missing = false; }
@@ -303,7 +305,7 @@ async function noLessons() {
   await evaluate(`(async () => { ${STORE} await store.saveBook({ ...book.setPageText(book.newBook('made-up-none-1', 1000), 0, 'Hi', 1000), lesson: 'beginning-middle-end', plan: { who: 'Pip' } }); })()`);
   await open('', HOME);
   await waitFor(`document.querySelectorAll('.book-card').length === 1`, 3);
-  if (await evaluate(`document.querySelector('.shelf-heading, .example-card') !== null`)) return 'a second shelf appeared with no lessons';
+  if (await evaluate(`document.querySelector('.shelf-heading, .example-card, .lessons-row') !== null`)) return 'a Lessons row or Tadpole\'s books appeared with no lessons';
   await tapOn('.go');
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'without lessons, Make a new book should open the page screen';
   if (await evaluate(`location.hash.startsWith('#book/')`) !== true) return `the address is ${await evaluate('location.hash')}`;
@@ -311,7 +313,7 @@ async function noLessons() {
   await tapOn('.back');
   await waitFor(HOME, 3);
   // An address for a lesson screen finds no lessons and lands on the shelf.
-  for (const hash of ['#lesson/-/beginning-middle-end/shelf', '#plan/made-up-none-1/0', '#example/-/three-acts/direct']) {
+  for (const hash of ['#lessons', '#lesson/-/beginning-middle-end/shelf', '#plan/made-up-none-1/0', '#example/-/three-acts/direct']) {
     await open(hash, 'true');
     if (!await waitFor(`location.hash === '' && document.querySelector('.go') !== null && !document.querySelector('.shelf').hidden`, 3)) return `${hash} did not land on the shelf`;
   }

@@ -1,9 +1,10 @@
-// lesson-path.js: the lesson path on the bookshelf, and its part of the grown-up page.
+// lesson-path.js: the lesson path on the Lessons screen (src/lessons-screen.js), and its part of the grown-up page.
 //
-// The shelf shows every lesson, so the writer can see what is coming:
+// The Lessons screen shows every lesson, so the writer can see what is coming:
 //   ✓ an opened lesson     tap to read its card again
 //   ★ the current lesson   the one the next book teaches; tap to read its card
 //   🔒 a lesson to come     tap: a small wiggle and "Finish a book to open the next lesson."
+// Lessons with a `unit` (a name, or a number shown as "Unit 2") are grouped under a heading per unit.
 // Which lesson is which comes from lessonPath (src/lessons.js). Styles: src/lesson-path.css.
 
 import { make, button } from './ui.js';
@@ -20,42 +21,64 @@ function wiggle(node) {
   node.classList.add('wiggle');
 }
 
+/** A lesson's unit heading: its `unit` name, "Unit 2" for a number, or '' for none. */
+export const unitName = (lesson) => (typeof lesson.unit === 'number' ? `Unit ${lesson.unit}` : typeof lesson.unit === 'string' ? lesson.unit.trim() : '');
+
+/** The steps in runs that share a unit, in order: [{ unit, steps }]. Without units, one run with unit ''. */
+export function byUnit(steps) {
+  const runs = [];
+  for (const step of steps) {
+    const unit = unitName(step.lesson);
+    const last = runs[runs.length - 1];
+    if (last && last.unit === unit) last.steps.push(step);
+    else runs.push({ unit, steps: [step] });
+  }
+  return runs;
+}
+
 /**
- * The path for the bookshelf's grid: one section with a tile per lesson (none without lessons).
- * `data` is from loadLessonData(); `progress` the saved lesson progress.
+ * The path for the Lessons screen's grid: one section with a tile per lesson (none without lessons),
+ * grouped by unit when the lessons have units. `data` is from loadLessonData(); `progress` the saved lesson progress.
  */
 export function lessonPathNodes(data, progress) {
   const steps = lessonPath(progress, data.lessons);
   if (!steps.length) return [];
   const section = make('section', 'lesson-path');
   section.setAttribute('aria-label', 'Lessons');
-  section.append(make('h2', 'path-heading', '📖 Lessons'));
-  const list = section.appendChild(make('ol', 'path-list'));
   const hint = make('p', 'path-hint');
   hint.setAttribute('role', 'status');
-  for (const { lesson, state } of steps) {
-    const tile = list.appendChild(make('li', 'path-item')).appendChild(button(`path-step path-${state}`, ''));
-    tile.append(make('span', 'path-icon', ICONS[state]));
-    const words = tile.appendChild(make('span', 'path-words'));
-    words.append(make('span', 'path-number', state === 'current' ? `Lesson ${lesson.number} · Next` : `Lesson ${lesson.number}`), make('span', 'path-title', lesson.title));
-    tile.setAttribute('aria-label', `Lesson ${lesson.number}: ${lesson.title}, ${SAYS[state]}`);
-    if (state === 'locked') {
-      tile.setAttribute('aria-disabled', 'true');
-      tile.addEventListener('click', () => {
-        wiggle(tile);
-        hint.textContent = ''; // said again, so a screen reader hears it on every tap
-        hint.textContent = HINT;
-        wiggle(hint);
-      });
-    } else {
-      tile.addEventListener('click', () => { location.hash = `lesson/-/${lesson.id}/shelf`; });
-    }
+  for (const run of byUnit(steps)) {
+    if (run.unit) section.append(make('h2', 'path-heading', run.unit));
+    const list = section.appendChild(make('ol', 'path-list'));
+    for (const step of run.steps) list.append(pathTile(step, hint));
   }
   if (steps.some((step) => step.state === 'locked')) {
     hint.textContent = HINT;
     section.append(hint);
   }
   return [section];
+}
+
+/** One lesson's tile: open ones open their card (and come back to the Lessons screen), locked ones wiggle. */
+function pathTile({ lesson, state }, hint) {
+  const item = make('li', 'path-item');
+  const tile = item.appendChild(button(`path-step path-${state}`, ''));
+  tile.append(make('span', 'path-icon', ICONS[state]));
+  const words = tile.appendChild(make('span', 'path-words'));
+  words.append(make('span', 'path-number', state === 'current' ? `Lesson ${lesson.number} · Next` : `Lesson ${lesson.number}`), make('span', 'path-title', lesson.title));
+  tile.setAttribute('aria-label', `Lesson ${lesson.number}: ${lesson.title}, ${SAYS[state]}`);
+  if (state === 'locked') {
+    tile.setAttribute('aria-disabled', 'true');
+    tile.addEventListener('click', () => {
+      wiggle(tile);
+      hint.textContent = ''; // said again, so a screen reader hears it on every tap
+      hint.textContent = HINT;
+      wiggle(hint);
+    });
+  } else {
+    tile.addEventListener('click', () => { location.hash = `lesson/-/${lesson.id}/shelf`; }); // 'shelf': Done comes back to #lessons
+  }
+  return item;
 }
 
 // ---------- The grown-up page ----------

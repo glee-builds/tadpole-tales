@@ -2,17 +2,19 @@
 //
 // The wording is data (data/lessons.json and data/examples.json). If either file can't be
 // loaded (not there yet, or offline and never saved), loadLessonData() gives null and the
-// app does what it did before lessons: no card, no planning, no second shelf.
+// app does what it did before lessons: no card, no planning, no Lessons row on the shelf.
 //
 // Screens, by location.hash (the book id is '-' when no book is open):
 //   lesson/<book>/<lesson>/<from>   the lesson card. <from> is where it was opened:
-//                                   'new' (a new book: "Try it" goes on to planning), 'shelf', or a page number
+//                                   'new' (a new book: "Try it" goes on to planning), 'shelf' (the Lessons screen,
+//                                   which Done and ← go back to), or a page number
 //   pick/<book>                     after the last lesson: which lesson to keep in mind (then its card, or planning)
 //   kit/<book>                      "Story cards": the story kit book's cards for the book's lesson (src/kit-screen.js)
 //   plan/<book>/<n>                 "Plan your story", question n (from 0) of the questions for this book (planningFor)
 //   lesson/<book>/<lesson>/<from>/watch     I do: "Watch Tadpole" (src/teach-screens.js)
 //   lesson/<book>/<lesson>/<from>/together  we do: "Let's write together", then on to the book (you do)
-//   example/<book>/<lesson>/<from>  the example story, then "Find it"; <from> as above, or 'direct' from the shelf
+//   example/<book>/<lesson>/<from>  the example story, then "Find it"; <from> as above, or 'direct' from Tadpole's books
+//                                   on the Lessons screen (Close goes back there)
 // A lesson without `think` stops (examples.json) or a `weDo` block (lessons.json) skips that step.
 // A lesson with a `kit` (and data/story-cards.json there) makes a story kit book (src/kit.js):
 // "Try it in your book" goes to the story cards, then planning only for the writer's own parts
@@ -108,17 +110,18 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
     return showPlanning(root, { planning, book, index, onAnswer, go, bookId });
   }
   if (!lesson) return false;
+  const lessonsScreen = from === 'shelf' || from === 'direct'; // opened from the Lessons screen: going back goes there
   const example = exampleOf(data, lesson);
   const card = `lesson/${bookId}/${lesson.id}/${from}`;
   if (kind === 'example') {
     if (!example) return false;
-    showExample(root, example, { onClose: () => go(from === 'direct' ? '' : card) });
+    showExample(root, example, { onClose: () => go(from === 'direct' ? 'lessons' : card) });
     return null;
   }
   const page = /^\d+$/.test(from) ? from : null; // opened from a page of the book
   // A new book: its story cards when the lesson has a kit, else planning.
   const newBook = () => (book && book.lesson === lesson.id && kitOf(lesson, data.cards) ? `kit/${bookId}` : `plan/${bookId}/0`);
-  const onTry = () => go(from === 'new' ? newBook() : page === null ? '' : `book/${bookId}/${page}`, true);
+  const onTry = () => go(from === 'new' ? newBook() : page !== null ? `book/${bookId}/${page}` : lessonsScreen ? 'lessons' : '', true);
   // I do and we do: each step goes on to the next, and the last one on to the book (you do).
   const steps = stepsFor(lesson, example);
   const toStep = (to) => (to === 'card' ? go(card, true) : to ? go(`${card}/${to}`, true) : onTry());
@@ -138,7 +141,7 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
     example: steps.includes('watch') ? null : example, // "Watch Tadpole" already shows the example
     steps,
     done: from === 'shelf' ? 'Done' : null,
-    onBack: () => go(page === null ? '' : `book/${bookId}/${page}`),
+    onBack: () => go(page !== null ? `book/${bookId}/${page}` : lessonsScreen ? 'lessons' : ''),
     onExample: () => go(`example/${bookId}/${lesson.id}/${from}`),
     onLearn: () => toStep(stepAfter(steps, 'card')),
     onTry,
@@ -366,11 +369,11 @@ function kitButton(strip, onLesson) {
   return box;
 }
 
-// ---------- The second shelf ----------
+// ---------- Tadpole's books (on the Lessons screen) ----------
 
 /**
  * The cards for "Tadpole's books": the example stories of the lessons opened so far, each
- * with a button for its lesson. Returns a list of nodes for the bookshelf's grid (none if there are none).
+ * with a button for its lesson. Returns a list of nodes for the Lessons screen's grid (none if there are none).
  */
 export function tadpoleBooks(data, progress) {
   const cards = openedLessons(progress, data.lessons).flatMap((lesson) => {

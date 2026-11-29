@@ -21,6 +21,12 @@ test('messages: the three the app shows', () => {
   for (const key of ['finished', 'readItToSomeone', 'noLessonYet']) words(messages?.[key], `lessons.json messages.${key}`);
 });
 
+test('units: the five units of the course, in order, each lesson in one', () => {
+  const runs = [];
+  for (const l of lessons) if (runs.at(-1)?.unit !== l.unit) runs.push({ unit: l.unit, count: 1 }); else runs.at(-1).count += 1;
+  assert.deepEqual(runs.map((r) => `${r.unit} (${r.count})`), ['Story shape (4)', 'What makes it go (5)', 'Bring it to life (6)', 'Bigger stories (5)', "Author's choices (4)"]);
+});
+
 test('planning: questions with unique ids, each with a question and a hint', () => {
   assert.ok(Array.isArray(planning) && planning.length > 0, 'lessons.json planning must be a list of questions');
   planning.forEach((q, i) => {

@@ -202,6 +202,17 @@ export async function settle() {
   await frame();
 }
 
+/** The Lessons screen has drawn its path. */
+export const LESSONS = 'document.querySelector(".lessons-screen .path-step") !== null';
+
+/** What is wrong with the shelf, or '': it fits (fitProblem) and its books list does not need to scroll. */
+export async function shelfScrollProblem() {
+  const fit = await fitProblem();
+  if (fit) return fit;
+  const { scroll, room } = await evaluate(`(() => { const list = document.querySelector('.books'); return { scroll: list.scrollHeight, room: list.clientHeight }; })()`);
+  return scroll > room + 1 ? `the books list scrolls (${scroll}px in ${room}px)` : '';
+}
+
 /** The home screen has drawn its shelf (and its buttons work). */
 export const HOME = 'document.querySelector(".go") !== null && document.querySelector(".books-note, .book-card") !== null';
 
@@ -334,7 +345,7 @@ export const fitProblem = () => evaluate(`(() => {
   if (tray && tray.getBoundingClientRect().bottom > innerHeight + 0.5) return 'the sticker tray is off the bottom of the screen';
   const short = buttons.filter((node) => node.offsetHeight < 48);
   if (short.length) return short.length + ' buttons are shorter than 48px: ' + short.map((node) => node.textContent.trim()).join(', ');
-  const list = document.querySelector('.shelf:not([hidden]) .books, .pick-list'); // scrolls inside itself (the lesson path and second shelf can be below the fold; every lesson to pick)
+  const list = document.querySelector('.shelf:not([hidden]) .books, .lessons-list, .pick-list'); // scrolls inside itself (many books; the lesson path and Tadpole's books; every lesson to pick)
   const low = buttons.filter((node) => !node.matches('.tray-sticker') && !list?.contains(node) && node.getBoundingClientRect().bottom > innerHeight + 0.5);
   if (list && list.getBoundingClientRect().bottom > innerHeight + 0.5) return 'the books list goes off the bottom of the screen';
   if (list && list.scrollHeight > list.clientHeight + 1 && getComputedStyle(list).overflowY !== 'auto') return 'the list does not scroll inside itself';

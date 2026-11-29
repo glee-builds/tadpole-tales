@@ -7,6 +7,7 @@
 //   '#finish/<id>'        after "Finish": title, fix up the pictures, author name, cover, then the lesson steps (finish.js)
 //   '#pick/<id>'          pick a lesson to keep in mind, once every lesson is done
 //   '#grown-ups'          the grown-up page
+//   '#lessons'            the Lessons screen: the lesson path and Tadpole's books (src/lessons-screen.js)
 //   '#lesson/...', '#kit/...', '#plan/...', '#example/...'   the lesson screens (src/lesson-screens.js)
 
 import { make, button, saveMark, plural } from './ui.js';
@@ -19,10 +20,10 @@ import { mountPicture, loadStickerList } from './stickers.js';
 import { applyAutoPicture, applyAutoPictures } from './autopicture.js';
 import { showReading } from './reading.js';
 import { showFinish, startFinish } from './finish.js';
-import { loadLessonData, drawLessonRoute, lessonBar, tadpoleBooks, kitFor } from './lesson-screens.js';
+import { loadLessonData, drawLessonRoute, lessonBar, kitFor } from './lesson-screens.js';
 import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas, kitSeed } from './kit.js';
 import { isScene } from './scenes.js';
-import { lessonPathNodes } from './lesson-path.js';
+import { lessonsRow, showLessons, showCurrent } from './lessons-screen.js';
 import { currentLesson, pickOptions, withPickedLesson } from './lessons.js';
 import { planOf, setPlanAnswer, ideaCards } from './plan.js';
 import { tellItOn, mountTellIt } from './record.js';
@@ -36,6 +37,7 @@ if ('serviceWorker' in navigator) {
 const shelf = document.querySelector('.shelf');
 const grownups = document.querySelector('.grownups');
 const booksBox = shelf.querySelector('.books');
+const lessonsSlot = shelf.querySelector('.lessons-slot');
 
 // What the last save said, so Refresh and Finish know whether it worked.
 let saveState = 'saved';
@@ -102,16 +104,17 @@ async function showShelf(token) {
     return;
   }
   try { author = await getSetting('author'); } catch { /* the heading just says "Your books" */ }
-  const lessons = await loadLessonData(); // null without lessons: no lesson path, no second shelf
+  const lessons = await loadLessonData(); // null without lessons: no Lessons row
   const progress = lessons && await getProgress();
-  const second = lessons ? [...lessonPathNodes(lessons, progress), ...tadpoleBooks(lessons, progress)] : [];
   if (token !== shown) return;
+  const row = lessonsRow(lessons, progress); // the path and Tadpole's books are on the Lessons screen
+  lessonsSlot.replaceChildren(...(row ? [row] : []));
   shelf.querySelector('h1').textContent = author ? `Books by ${author}` : 'Your books';
   // Unfinished books first, then the most recently changed.
   books.sort((a, b) => Number(a.finished) - Number(b.finished) || b.changed - a.changed);
   booksBox.replaceChildren(...(books.length
     ? books.flatMap(safeCard)
-    : [make('p', 'books-note', 'No books yet. Make your first one!')]), ...second);
+    : [make('p', 'books-note', 'No books yet. Make your first one!')]));
   if (shelfMessage) booksBox.prepend(make('p', 'books-note shelf-message', `🎉 ${shelfMessage}`));
   shelfMessage = '';
 }
@@ -460,6 +463,19 @@ async function showLessonRoute(parts, token) {
   document.body.append(screen);
 }
 
+// ---------- The Lessons screen ----------
+
+async function showLessonsScreen(token) {
+  const data = await loadLessonData();
+  const progress = data && await getProgress();
+  if (token !== shown) return;
+  screen = make('main', 'screen lessons-screen');
+  if (!showLessons(screen, { data, progress, onBack: () => { location.hash = ''; } })) { screen = null; location.hash = ''; return; }
+  shelf.hidden = true;
+  document.body.append(screen);
+  showCurrent(screen);
+}
+
 // ---------- Choosing the screen ----------
 
 async function show() {
@@ -485,6 +501,7 @@ async function show() {
   else if (kind === 'read' && id) await showRead(id, token);
   else if (kind === 'finish' && id) await showFinishScreen(id, token);
   else if (lessonScreen && id) await showLessonRoute(parts, token);
+  else if (kind === 'lessons') await showLessonsScreen(token);
   else {
     shelf.hidden = true; // until the books are read, so an old shelf is never shown
     await showShelf(token);

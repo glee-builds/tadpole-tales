@@ -35,9 +35,9 @@ The device check asks this device what it can really do.
 4. On the last page, tap **Next ›**. **Let's write together** opens: Tadpole asks a question, a short story shows with a dashed **❓ …** box where a line is missing, and three lines to pick from. Tap any one. It fills the gap with ✨, and Tadpole answers kindly. Nothing is marked right or wrong. **←** shows the three lines again.
 5. Tap **✏️ Now you write ›**. The app's own keyboard shows (never the phone's). Type one sentence. The button says **Skip ›** while it is empty and **✓ Done** once something is there. Tap it: the whole story shows, with your sentence last and a ⭐. Tap **✏️ Try it in your book** to go on to planning.
 6. **Skip ›** at the top right of both screens always goes on (Watch → Together → planning). **←** at the top left goes one step back. Time Lesson 1 from the card to planning at a normal pace with Read to me: it should be about 3 minutes.
-7. The old example with **🔍 Find it** is still on the shelf (step 9 below): tap a page or sentence, and the place lights up with **👀 Here**; **✓ Done** or **✕ Skip** leaves it.
+7. The old example with **🔍 Find it** is still on the Lessons screen (step 9 below): tap a page or sentence, and the place lights up with **👀 Here**; **✓ Done** or **✕ Skip** leaves it.
 8. Once a book is open, the top of its page screen shows **📖** and a short reminder of the lesson. Tap it to open the card again.
-9. On the bookshelf, each lesson you have opened is a card under **🐸 Tadpole's books**, with **📖 Read it** (the example story and Find it) and **💡 Lesson** (the card, which ends with **✓ Done** instead of Try it, here and at the end of Let's write together).
+9. On the bookshelf, tap the **📖 Lessons** row. On the Lessons screen, each lesson you have opened is a card under **🐸 Tadpole's books**, with **📖 Read it** (the example story and Find it; **Close** comes back to the Lessons screen) and **💡 Lesson** (the card, which ends with **✓ Done** instead of Try it, here and at the end of Let's write together; Done comes back to the Lessons screen).
 
 ## 5. Plan your story and the Ideas panel
 
@@ -191,16 +191,17 @@ Tell it records the writer telling a page out loud. It is off until a grown-up t
 11. On the grown-up page, tap **Back up all books** and open the file in **Files**: it is a short text file. It holds the books' words, not the recordings.
 12. To see what a refusal looks like (optional): in **Settings → Safari → Microphone**, choose **Deny**, then tap **🎙 Tell it**. A short note says a grown-up can allow the microphone; typing still works. Set it back to **Ask** afterwards.
 
-## 20. The lesson path
+## 20. The Lessons row and the Lessons screen
 
-The bookshelf shows all 24 lessons under **📖 Lessons**, after your books. Do this on both devices.
+The bookshelf keeps to your books. Lessons take one row there, **📖 Lessons**, just above **+ Make a new book**; it opens the Lessons screen with every lesson and Tadpole's books. Do this on both devices.
 
-1. On the bookshelf, scroll the books down to **📖 Lessons**. Every lesson is there, two across. The lesson for the next book has an orange edge, a **★** and "· Next". Lessons already open have a teal **✓**. The rest are grey with a dashed edge and a **🔒**, with "🔒 Finish a book to open the next lesson." under them.
-2. Tap a **🔒** lesson. It wiggles a little and nothing opens.
-3. Tap the **★** lesson. Its lesson card opens; tap **✓ Done** to go back to the shelf.
-4. Press and hold **For grown-ups**. Under **Lessons** it says how many are open and which lesson the next new book teaches. Tap **Open the next lesson**: the count goes up by one. Tap **←**: on the shelf the old **★** lesson now has a **✓**, and the next one has the **★**.
-5. Optional (it can only be undone with **Start over**): on the grown-up page tap **Open all lessons…**, then **Yes, open all**. On the shelf every lesson is open; the last one has the **★**.
-6. Nothing on the shelf scrolls the whole page; only the books list scrolls.
+1. Start over (or use a device with no books). The bookshelf shows the heading, "No books yet", the **📖 Lessons** row, **+ Make a new book**, and the grown-up and Refresh buttons, all without scrolling. The row says **Lesson 1 of 24 · Beginning, middle, end**.
+2. Make 4 books and finish them. The shelf still fits without scrolling (each card has its small cover, **✓ Finished**, the page count and **✎ Edit**). With more books, only the books list scrolls; the row and the buttons under it stay put.
+3. Tap the **📖 Lessons** row. The Lessons screen opens: **←** and "Lessons" at the top, then all 24 lessons in their units (Story shape, What makes it go, Bring it to life, Bigger stories, Author's choices), two across. The lesson for the next book has an orange edge, a **★** and "· Next". Lessons already open have a teal **✓**. The rest are grey with a dashed edge and a **🔒**, with "🔒 Finish a book to open the next lesson." under them. Below them is **🐸 Tadpole's books**. Only the list scrolls; **←** stays at the top.
+4. Tap a **🔒** lesson. It wiggles a little and nothing opens.
+5. Tap the **★** lesson. Its lesson card opens; tap **✓ Done** to go back to the Lessons screen. Tap **←** to go back to the shelf.
+6. Press and hold **For grown-ups**. Under **Lessons** it says how many are open and which lesson the next new book teaches. Tap **Open the next lesson**: the count goes up by one. Tap **←**: the shelf's row now names the next lesson and says **✓ 1 done**; on the Lessons screen the old **★** lesson now has a **✓**, and the next one has the **★**.
+7. Optional (it can only be undone with **Start over**): on the grown-up page tap **Open all lessons…**, then **Yes, open all**. On the Lessons screen all are open; the last lesson has the **★**.
 
 ## Results
 
@@ -260,8 +261,9 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Tell it: record again replaces it; stops by itself at 2 minutes (Phase 4) | | | |
 | Tell it: microphone dot goes off after Stop, Next, Home Screen (Phase 4) | | | |
 | Tell it: still there after leaving the book (Phase 4) | | | |
-| Lesson path: all 24 lessons on the shelf, ✓ ★ 🔒; 🔒 only wiggles | | | |
-| Lesson path: Open the next lesson on the grown-up page | | | |
+| Shelf: no scrolling with no books and with 4 books; one 📖 Lessons row | | | |
+| Lessons screen: every lesson, ✓ ★ 🔒; 🔒 only wiggles; Done and ← come back | | | |
+| Lessons screen: Tadpole's books; Open the next lesson on the grown-up page | | | |
 | Story cards: tap a card (ring and ✓), 🎲 Surprise me, ← keeps the picks | | | |
 | Story cards: every card's emoji shows (no empty boxes) | | | |
 | Story kit book: 3 pages, each with Tadpole's line and its cards; ⭐ on the lesson's job | | | |

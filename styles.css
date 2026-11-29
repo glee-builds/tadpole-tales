@@ -335,7 +335,7 @@ button { font-family: inherit; }
 
 /* ---------- The bookshelf (home) ---------- */
 
-.shelf { gap: 10px; }
+.shelf { gap: 8px; }
 
 .shelf-top {
   position: relative;
@@ -345,8 +345,8 @@ button { font-family: inherit; }
   padding: 4px 4px 0;
 }
 
-.mascot { flex: none; width: 60px; height: auto; }
-.shelf h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; overflow-wrap: anywhere; }
+.mascot { flex: none; width: 50px; height: auto; }
+.shelf h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
 
 .books {
   flex: 1 1 0;
@@ -367,8 +367,8 @@ button { font-family: inherit; }
 .book-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 8px 10px;
+  gap: 6px;
+  padding: 8px;
   border: 2px solid var(--border);
   border-radius: 20px;
   background: var(--surface);
@@ -379,7 +379,7 @@ button { font-family: inherit; }
 .book-card.unfinished { border-color: var(--go); box-shadow: 0 4px 0 var(--go); }
 .book-card.unfinished:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--go); }
 
-.book-open { display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none; }
+.book-open { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
 
 .cover {
   display: flex;
@@ -387,7 +387,7 @@ button { font-family: inherit; }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 72px;
+  min-height: 60px;
   padding: 6px;
   border-radius: 12px;
   font-size: 0.95rem;
@@ -397,7 +397,7 @@ button { font-family: inherit; }
   line-height: 1.25;
 }
 
-.card-edit { margin-top: 8px; min-height: 48px; font-size: 0.95rem; }
+.card-edit { min-height: 48px; font-size: 0.95rem; }
 
 .cover-title {
   display: -webkit-box;
@@ -411,10 +411,10 @@ button { font-family: inherit; }
 .cover-2 { background: #ffe3d3; }
 .cover-3 { background: #d9f1de; }
 
-.card-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0 4px; }
-.card-status { font-size: 0.9rem; font-weight: 800; color: var(--size-ink); }
+.card-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 0 4px; } /* status and pages share a line when they fit */
+.card-status { font-size: 0.9rem; font-weight: 800; line-height: 1.25; color: var(--size-ink); }
 .keep-going { padding: 3px 10px; border-radius: 999px; background: var(--go); color: var(--on-go); }
-.card-pages { font-size: 0.85rem; color: var(--muted); }
+.card-pages { font-size: 0.85rem; line-height: 1.25; color: var(--muted); }
 
 .shelf .go { width: 100%; min-height: 56px; font-size: 1.2rem; }
 
@@ -666,6 +666,7 @@ button { font-family: inherit; }
 .cover .picture,
 .finish-cover .picture { top: auto; bottom: auto; left: auto; max-width: none; transform: none; }
 .cover .picture { border-width: 1px; border-radius: 8px; }
+.book-card .cover .picture { width: 88px; } /* small on the shelf, so more books fit without scrolling */
 .finish-cover .picture { width: min(100%, 280px); border-width: 3px; }
 
 /* The page screen has many rows; tighter gaps leave the words and keys their room at 375 x 667. */
