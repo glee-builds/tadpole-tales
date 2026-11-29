@@ -6,21 +6,43 @@
 // The picture is always 4:3. The sticker list is data/stickers.json:
 // [{ id, group, label, emoji }]. A sticker is drawn with the device's own
 // emoji (nothing to download), as text sized to the picture.
+// Behind the stickers there can be one background scene (scenes.js): the
+// tray's first tab, "Scenes", picks it, or "No scene".
 //
 // Use it from any screen:
-//   const picture = mountPicture(box, { stickers: page.stickers, editable: true, onChange: (stickers) => ... });
+//   const picture = mountPicture(box, { stickers: page.stickers, scene: page.scene, editable: true,
+//     onChange: (stickers) => ..., onScene: (scene) => ... });
 //   picture.getStickers(); picture.setStickers([...]); picture.remove();
 //
 // The plain functions (adding, clamping, sizes, pointer to parts) need no
 // page, so tests/stickers.test.js runs them in Node.
 
 import { make, button, tapScale } from './ui.js';
+import { SCENES, drawScene, sceneLabel } from './scenes.js';
 
 export const MAX_STICKERS = 12;
 export const SIZES = [0.75, 1, 1.5, 2, 3]; // the "smaller" and "bigger" steps
 export const BASE = 0.2; // a size-1 sticker is this part of the picture's width
 const RATIO = 4 / 3; // the picture's width over its height
-const GROUP_NAMES = { characters: 'Characters', animals: 'Animals', places: 'Places', things: 'Things', weather: 'Weather and sky', feelings: 'Feelings' };
+// The tray's tabs: an icon and a short name for each group in data/stickers.json, after "Scenes".
+const SCENES_TAB = 'scenes';
+const TABS = {
+  [SCENES_TAB]: ['🏞️', 'Scenes'],
+  characters: ['🧒', 'People'],
+  fantasy: ['🧚', 'Magic'],
+  animals: ['🐶', 'Animals'],
+  sea: ['🐠', 'Sea'],
+  plants: ['🌷', 'Plants'],
+  food: ['🍎', 'Food'],
+  vehicles: ['🚗', 'Travel'],
+  home: ['🛏️', 'Home'],
+  play: ['⚽', 'Play'],
+  places: ['🏠', 'Places'],
+  things: ['🔑', 'Things'],
+  weather: ['☀️', 'Sky'],
+  feelings: ['😀', 'Feelings'],
+};
+let lastTab = 'characters'; // the tab the writer last opened, kept while moving between pages
 const DRAG_START = 8; // screen pixels a finger moves before a tap becomes a drag
 
 const round = (n) => Math.round(n * 1000) / 1000; // keeps saved books tidy
@@ -113,14 +135,17 @@ function wiggle(node) {
 }
 
 /**
- * Add the picture area to `parent`. Editable: a tray to add stickers, drag to
- * move (or tap it, then tap an empty spot), tap a sticker for "bigger", "smaller" and "remove". Read-only: just
- * the picture. `onChange(stickers)` runs after every change. Returns
- * { node, getStickers(), setStickers(stickers), remove() }. The picture is as
+ * Add the picture area to `parent`, with `scene` (an id from scenes.js, or none)
+ * behind its stickers. Editable: a tray with tabs (Scenes, then the sticker groups) to add stickers
+ * or pick the scene, drag to move (or tap it, then tap an empty spot), tap a sticker for "bigger", "smaller" and "remove". Read-only: just
+ * the picture. `onChange(stickers)` runs after every sticker change and `onScene(scene)` (an id, or null) after a scene is picked. Returns
+ * { node, getStickers(), setStickers(stickers), getScene(), remove() }. The picture is as
  * wide as `parent` lets it be; set a width or max-width on .picture to shrink it.
  */
-export function mountPicture(parent, { stickers: start = [], onChange, editable = false } = {}) {
+export function mountPicture(parent, { stickers: start = [], scene: startScene = null, onChange, onScene, editable = false } = {}) {
   let stickers = start;
+  let scene = startScene;
+  let backdrop = drawScene(scene); // null for no scene, or one this version doesn't know
   let selected = -1;
   let byId = new Map();
 
@@ -128,7 +153,8 @@ export function mountPicture(parent, { stickers: start = [], onChange, editable 
   picture.setAttribute('role', editable ? 'group' : 'img'); // an "img" would hide the sticker buttons from screen readers
   const parts = [picture];
 
-  let tools, hint, tray, full, bigger, smaller;
+  let tools, hint, tray, tabs, shelf, full, bigger, smaller;
+  let groups = new Map(); // group -> its stickers, in the list's order
 
   /** The selection tools (Bigger, Smaller, Remove), the "page full" line and the empty tray. */
   function buildTools() {
@@ -140,24 +166,75 @@ export function mountPicture(parent, { stickers: start = [], onChange, editable 
     tools.appendChild(toolButton('✕', 'Remove', () => { const index = selected; selected = -1; change(removeSticker(stickers, index)); }));
     full = make('p', 'sticker-full', '✋ Page full! 12 stickers is the most.');
     tray = make('div', 'sticker-tray');
-    tray.setAttribute('aria-label', 'Stickers');
+    tray.setAttribute('aria-label', 'Stickers and scenes');
+    tabs = tray.appendChild(make('div', 'tray-tabs'));
+    shelf = tray.appendChild(make('div', 'tray-body')); // scrolls inside itself
     parts.push(bar, full, tray);
   }
 
-  /** Fill the tray with the sticker list, a heading and a row of buttons for each group, in the list's order. */
+  /** The tray's tabs: "Scenes", then one for each sticker group in the list's order. */
   function fillTray(all) {
-    const groups = new Map();
+    groups = new Map();
     for (const s of all) {
-      if (!groups.has(s.group)) {
-        const group = tray.appendChild(make('section', 'tray-group'));
-        group.append(make('h3', 'tray-heading', GROUP_NAMES[s.group] ?? s.group));
-        groups.set(s.group, group.appendChild(make('div', 'tray-row')));
+      if (!groups.has(s.group)) groups.set(s.group, []);
+      groups.get(s.group).push(s);
+    }
+    for (const id of [SCENES_TAB, ...groups.keys()]) {
+      const [icon, name] = TABS[id] ?? ['•', id];
+      const tab = tabs.appendChild(button('pill tray-tab'));
+      tab.dataset.tab = id;
+      tab.append(make('span', 'tool-icon', icon), make('span', '', name));
+      tab.firstChild.setAttribute('aria-hidden', 'true');
+    }
+    if (lastTab !== SCENES_TAB && !groups.has(lastTab)) lastTab = groups.keys().next().value ?? SCENES_TAB;
+    showTab(lastTab);
+  }
+
+  /** Show one tab's stickers (or the scenes) in the tray. */
+  function showTab(id) {
+    lastTab = id;
+    for (const tab of tabs.children) {
+      const on = tab.dataset.tab === id;
+      tab.setAttribute('aria-pressed', String(on));
+      // A chosen tab that is partly out of sight is scrolled to the middle of the row (offsetLeft counts from the row: it is position: relative).
+      const hidden = tab.offsetLeft < tabs.scrollLeft || tab.offsetLeft + tab.offsetWidth > tabs.scrollLeft + tabs.clientWidth;
+      if (on && hidden) tabs.scrollLeft = Math.max(0, tab.offsetLeft - tabs.clientWidth / 2 + tab.offsetWidth / 2);
+    }
+    shelf.textContent = '';
+    shelf.scrollTop = 0;
+    const row = shelf.appendChild(make('div', 'tray-row'));
+    row.setAttribute('aria-label', TABS[id]?.[1] ?? id);
+    if (id === SCENES_TAB) {
+      for (const one of [{ id: '', label: 'No scene' }, ...SCENES]) {
+        const node = row.appendChild(button('tray-scene'));
+        node.dataset.scene = one.id;
+        const preview = node.appendChild(make('span', 'scene-preview'));
+        const drawn = drawScene(one.id);
+        if (drawn) preview.append(drawn);
+        node.append(make('span', 'scene-name', one.label));
       }
-      const node = groups.get(s.group).appendChild(button('pill tray-sticker'));
+      markScene();
+      return;
+    }
+    for (const s of groups.get(id) ?? []) {
+      const node = row.appendChild(button('pill tray-sticker'));
       node.dataset.sticker = s.id;
       node.setAttribute('aria-label', s.label);
       node.append(emoji(s));
     }
+  }
+
+  /** Mark the chosen scene's button in the tray (the "No scene" one when there is none). */
+  function markScene() {
+    for (const node of shelf.querySelectorAll('[data-scene]')) node.setAttribute('aria-pressed', String(node.dataset.scene === (backdrop ? scene : '')));
+  }
+
+  function changeScene(next) {
+    scene = next || null;
+    backdrop = drawScene(scene);
+    markScene();
+    draw();
+    onScene?.(scene);
   }
 
   function change(next) {
@@ -173,7 +250,9 @@ export function mountPicture(parent, { stickers: start = [], onChange, editable 
 
   function draw() {
     picture.textContent = '';
-    picture.setAttribute('aria-label', `Picture: ${stickers.map((s) => byId.get(s.id)?.label ?? s.id).join(', ') || 'empty'}`);
+    if (backdrop) picture.append(backdrop);
+    const names = [backdrop ? sceneLabel(scene) : '', ...stickers.map((s) => byId.get(s.id)?.label ?? s.id)].filter(Boolean);
+    picture.setAttribute('aria-label', `Picture: ${names.join(', ') || 'empty'}`);
     stickers.forEach((sticker, index) => {
       const known = byId.get(sticker.id);
       if (!known) return; // art not in this version: kept in the book, not drawn
@@ -243,9 +322,13 @@ export function mountPicture(parent, { stickers: start = [], onChange, editable 
     picture.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
-  /** A tap on a tray sticker adds it (or wiggles the "full" line). */
+  /** A tap on a tab shows its stickers; on a scene, puts it behind the stickers; on a sticker, adds it (or wiggles the "full" line). */
   function listenForTray() {
     tray.addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-tab]')?.dataset.tab;
+      if (tab) { showTab(tab); return; }
+      const picked = event.target.closest('[data-scene]');
+      if (picked) { changeScene(picked.dataset.scene); return; }
       const id = event.target.closest('[data-sticker]')?.dataset.sticker;
       if (!id) return;
       if (!canAddSticker(stickers)) { wiggle(full); return; }
@@ -273,6 +356,7 @@ export function mountPicture(parent, { stickers: start = [], onChange, editable 
     node: picture,
     getStickers: () => stickers,
     setStickers(next) { stickers = next; selected = -1; draw(); },
+    getScene: () => scene,
     remove() { sizer.disconnect(); for (const part of parts) part.remove(); },
   };
 }

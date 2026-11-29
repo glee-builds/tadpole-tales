@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BACKUP_FORMAT, newBook, setPageText, addPage, makeBackup, backupName, readBackup, mergeBooks,
+  BACKUP_FORMAT, newBook, setPageText, addPage, makeBackup, backupName, readBackup, mergeBooks, setPageScene, setCoverScene,
 } from '../src/book.js';
 
 const NOW = Date.UTC(2026, 10, 27, 12, 0, 0); // midday, so the date is the same in any time zone
@@ -94,4 +94,13 @@ test('the author name is in the backup file, and comes back only as text', () =>
   assert.equal(JSON.parse(JSON.stringify(makeBackup({ books: [], author: 'Pip' }, NOW))).author, 'Pip');
   assert.equal(readBackup(JSON.stringify(makeBackup({ books: [] }, NOW))).author, '');
   assert.equal(readBackup('{"app":"tadpole-tales","backup":1,"author":5,"books":[]}').author, '');
+});
+
+test('scenes on pages and the cover go out in a backup and come back the same', () => {
+  const scenic = setCoverScene(setPageScene(moon, 1, 'night', 5000), 'space', 5000);
+  const back = readBackup(JSON.stringify(makeBackup({ books: [scenic, frog] }, NOW)));
+  assert.deepEqual(back.books, [scenic, frog]);
+  assert.equal(back.books[0].pages[1].scene, 'night');
+  assert.equal('scene' in back.books[0].pages[0], false);
+  assert.equal(back.books[0].cover.scene, 'space');
 });

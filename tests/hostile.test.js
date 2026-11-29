@@ -78,3 +78,22 @@ test('progress keeps only plain entries, and never touches Object.prototype', ()
   assert.deepEqual(readBackup(file([], { progress: [1, 2] })).progress, {});
   assert.deepEqual(readBackup(file([], { progress: 'lots' })).progress, {});
 });
+
+test('a scene is kept only if it is a known scene id; anything else is dropped', () => {
+  const bad = ['lava', 'Forest', 'forest"><img src=x onerror=alert(1)>', 'forest; background:url(//evil)', '__proto__', 'constructor', 7, true, null, {}, ['forest'], { id: 'forest' }];
+  for (const scene of bad) {
+    const book = upgradeBook({ ...good, cover: { stickers: [], scene }, pages: [{ text: 'x', stickers: [], scene }] });
+    assert.equal('scene' in book.pages[0], false, JSON.stringify(scene));
+    assert.deepEqual(book.cover, { stickers: [] }, JSON.stringify(scene));
+  }
+  const kept = upgradeBook({ ...good, cover: { stickers: [], scene: 'castle' }, pages: [{ text: 'x', stickers: [], scene: 'sea' }] });
+  assert.equal(kept.pages[0].scene, 'sea');
+  assert.equal(kept.cover.scene, 'castle');
+});
+
+test('a backup with a bad scene still brings the book back, without the scene', () => {
+  const { books, unreadable } = readBackup(file([{ ...good, pages: [{ text: 'x', stickers: [], scene: { evil: 1 } }, { text: 'y', stickers: [], scene: 'night' }] }]));
+  assert.equal(unreadable, 0);
+  assert.equal('scene' in books[0].pages[0], false);
+  assert.equal(books[0].pages[1].scene, 'night');
+});

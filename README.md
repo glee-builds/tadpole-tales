@@ -8,7 +8,7 @@ What the app does:
 
 - **Bookshelf:** every book is a card. Unfinished books come first. A finished book opens to read.
 - **Writing:** the writer types on the app's own keyboard, so the phone's keyboard never appears. A page holds up to 300 characters, and a book up to 12 pages.
-- **Stickers:** the writer adds emoji stickers to a page's picture, moves them, and sizes them.
+- **Pictures:** the writer adds emoji stickers (about 300, in tabs) to a page's picture, moves and sizes them, and can put one of 12 drawn scenes (forest, beach, space and more) behind them.
 - **Lessons:** eight lessons, one per finished book. Each has a lesson card and an example story to read, with a "Find it" step that shows where the idea is. Before writing, "Plan your story" asks five questions; "💡 Ideas" on a page shows the answers. The example stories collect on a second shelf, "Tadpole's books". After the last lesson, each new book starts with a pick: one lesson to keep in mind, or none.
 - **Finish:** the writer gives the book a title, an author name (the first time only) and a cover. Then "Hear your book", a self-check (tap a page or a sentence; "I don't have one yet" is allowed; never right or wrong), one "make it better" job, a spelling check, and a kind message. Every step can be skipped.
 - **Read to me:** the device's own English voice reads the book aloud, one sentence at a time. It is hidden if the device has no English voice.
