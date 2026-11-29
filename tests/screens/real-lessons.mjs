@@ -5,7 +5,7 @@
 
 import {
   evaluate, waitFor, settle, HOME, open, touch, tapOn, tapButton, press, typed, cursorAt,
-  heading, noFields, fitProblem, STORE, savedTexts, shot, skipPictures,
+  heading, noFields, fitProblem, STORE, savedTexts, shot, skipPictures, tryItInYourBook,
 } from './lib.mjs';
 
 const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)}) !== null`;
@@ -46,7 +46,7 @@ export async function tryLessonBook() {
   await fresh();
   await tap('.go');
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return 'Make a new book did not show the lesson card';
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   if (!await waitFor(SHOWS('.kit-rows'), 3)) return 'Try it in your book did not open the story cards';
   await tapButton('Start writing');
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'Start writing did not open the page';

@@ -3,7 +3,7 @@
 // without those parts (the lesson works as it did before them).
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
 
-import { evaluate, waitFor, settle, HOME, open, press, typed, tapOn, tapButton, noFields, fitProblem, STORE, shot, lessonFiles } from './lib.mjs';
+import { evaluate, waitFor, settle, HOME, open, press, typed, tapOn, tapButton, noFields, fitProblem, STORE, shot, lessonFiles, tryItInYourBook } from './lib.mjs';
 
 const text = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? null`);
 const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)}) !== null`;
@@ -107,7 +107,7 @@ export async function tryTeachPath(w) {
   if (!await waitFor(SHOWS('.keyboard'), 3) || await typed() !== 'lu sang') return '← from the end lost the writer\'s sentence';
   await tapButton('✓ Done');
   await waitFor(SHOWS('.line-own'), 3);
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   if (!await waitFor(SHOWS('.kit-rows'), 3)) return '"Try it in your book" at the end did not open the story cards';
   return '';
 }
