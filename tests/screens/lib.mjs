@@ -404,10 +404,14 @@ export async function shutDown() {
   try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may still hold a file; the folder is temporary */ }
 }
 
-/** After "Make a new book" is tapped: click through the lesson card, the story cards and "Plan your story" to the page screen. True when the keyboard shows. */
+/**
+ * After "Make a new book" is tapped: click through the lesson card, the story cards and "Plan your story"
+ * (or "Plan your own way", from lesson 20) to the page screen. True when the keyboard shows.
+ */
 export async function reachPage() {
-  for (const [shows, button] of [['.lesson-card', 'Try it in your book'], ['.kit-rows', 'Start writing'], ['.plan-question', 'Skip planning']]) {
-    if (await waitFor(`document.querySelector('${shows}') !== null || document.querySelector('.keyboard') !== null`, 3) && await evaluate(`document.querySelector('${shows}') !== null`)) await tapButton(button);
+  for (const [shows, button] of [['.lesson-card', 'Try it in your book'], ['.kit-rows', 'Start writing'], ['.plan-question', 'Skip planning'], ['.plan-tiles', 'Start writing']]) {
+    const or = shows.startsWith('.plan') ? ", .plan-question, .plan-tiles" : ''; // either way of planning shows, then the other is not coming
+    if (await waitFor(`document.querySelector('${shows}${or}') !== null || document.querySelector('.keyboard') !== null`, 3) && await evaluate(`document.querySelector('${shows}') !== null`)) await tapButton(button);
   }
   return waitFor('document.querySelector(".keyboard") !== null', 3);
 }

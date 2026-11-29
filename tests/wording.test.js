@@ -242,6 +242,54 @@ test('examples: a page scene is one the app has', () => {
   }
 });
 
+// ---------- The writer's own way (lessons 20 to 24, src/ownway.js) ----------
+
+const { planningMore, ownWay } = load('lessons.json');
+
+test('own way: lessons 20 to 24 choose their planning and their fix; nothing else does', () => {
+  for (const l of lessons) {
+    const own = l.number >= 20;
+    assert.equal(l.planning, own ? 'choose' : undefined, `lesson ${l.number} (${l.id}).planning`);
+    assert.equal(l.fix, own ? 'choose' : undefined, `lesson ${l.number} (${l.id}).fix`);
+  }
+});
+
+test('own way: the extra planning questions, the tiles and the screens\' words', () => {
+  planningMore.forEach((q, i) => {
+    words(q.id, `planningMore[${i}].id`);
+    short(q.question, 50, `planningMore[${i}] (${q.id}).question`);
+    short(q.hint, 30, `planningMore[${i}] (${q.id}).hint`);
+    assert.ok(!planning.some((p) => p.id === q.id), `planningMore "${q.id}" is already a planning question`);
+  });
+  const ids = new Set([...planning, ...planningMore].map((q) => q.id));
+  assert.equal(ownWay.planTiles.length, 7, 'seven story-part tiles');
+  for (const id of ownWay.planTiles) assert.ok(ids.has(id), `ownWay.planTiles "${id}" has no question`);
+  for (const key of ['planTitle', 'fixTitle', 'addIt', 'notThisTime']) short(ownWay[key], 22, `ownWay.${key}`);
+  for (const key of ['planSay', 'fixSay']) short(ownWay[key], 60, `ownWay.${key}`);
+  for (const s of strings(ownWay)) assert.doesNotMatch(s, /\b(wrong|incorrect|try again|not quite)\b/i, `ownWay: "${s}" sounds like a mark`);
+});
+
+test('own way: each move is a short tile (one old emoji, a few words) and a job line', () => {
+  const seg = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
+  const withMoves = lessons.filter((l) => l.move);
+  assert.ok(withMoves.length >= 10 && withMoves.length <= 12, `${withMoves.length} moves; keep it to 10 to 12 so they fit two across on a phone`);
+  for (const l of withMoves) {
+    const at = `lesson ${l.number} (${l.id}).move`;
+    assert.ok(l.number < 24, `${at}: the last lesson's move would never be offered (moves are from lessons before the book's)`);
+    short(l.move.words, 22, `${at}.words`);
+    assert.doesNotMatch(l.move.words, /[.!?]$/, `${at}.words: a few words, not a sentence`);
+    short(l.move.job, 80, `${at}.job`);
+    assert.match(l.move.job, /[.!?]$/, `${at}.job: a whole sentence`);
+    if (seg) assert.equal([...seg.segment(l.move.emoji)].length, 1, `${at}: one emoji`);
+    for (const char of l.move.emoji) {
+      const code = char.codePointAt(0);
+      assert.ok(!NEWER.some(([from, to]) => code >= from && code <= to), `${at} uses U+${code.toString(16)}, newer than Emoji 11.0`);
+    }
+    for (const bad of BANNED) assert.ok(!l.move.emoji.includes(bad), `${at} is ${bad}`);
+  }
+  assert.equal(new Set(withMoves.map((l) => l.move.emoji)).size, withMoves.length, 'no emoji on two moves');
+});
+
 // The screen checks (tests/screens) fail on these words anywhere on a screen, and the writer must never hear them as a mark.
 const MARKS = /\b(wrong|incorrect|try again|not quite)\b/i;
 const strings = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);

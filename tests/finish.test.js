@@ -65,9 +65,9 @@ test('the plan: a tip from a lesson after the book\'s own never picks the job', 
   assert.equal(lessonPlan(lessons, thens).job, inTheWay.tip.job);
 });
 
-test('the plan: no lesson (or one the wording no longer has) means no check and no job', () => {
+test('the plan: no lesson (or one the wording no longer has) means no check, no job and no moves', () => {
   for (const lesson of [undefined, null, 'gone']) {
-    assert.deepEqual(lessonPlan(lessons, { ...book('a', 'x', 'y'), lesson }), { lesson: null, check: null, spiral: null, job: null });
+    assert.deepEqual(lessonPlan(lessons, { ...book('a', 'x', 'y'), lesson }), { lesson: null, check: null, spiral: null, job: null, moves: [] });
   }
 });
 
