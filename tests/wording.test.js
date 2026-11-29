@@ -314,3 +314,17 @@ test('no marking words anywhere in the lessons, examples or story cards', () => 
   for (const e of examples) for (const s of strings(e)) assert.doesNotMatch(s, MARKS, `example "${e.lesson}": "${s}" sounds like a mark`);
   for (const s of strings(cards)) assert.doesNotMatch(s, MARKS, `story-cards.json: "${s}" sounds like a mark`);
 });
+
+// A drawn picture (assets/stories/) shows instead of a page's scene and stickers; they stay as the fallback.
+test('examples: a drawn picture is a file in assets/stories/ that exists', async () => {
+  const { isDrawing } = await import('../src/stickers.js');
+  const { existsSync } = await import('node:fs');
+  for (const e of examples) {
+    e.pages.forEach((p, i) => {
+      if (p.drawing === undefined) return;
+      const where = `example "${e.lesson}" page ${i + 1}`;
+      assert.ok(isDrawing(p.drawing), `${where}: drawing "${p.drawing}" must be assets/stories/<name>.svg`);
+      assert.ok(existsSync(new URL(`../${p.drawing}`, import.meta.url)), `${where}: ${p.drawing} is missing`);
+    });
+  }
+});

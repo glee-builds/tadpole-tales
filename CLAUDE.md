@@ -47,7 +47,7 @@ index.html               the one page: the bookshelf's markup (with its 📒 Sti
 styles.css               all the app's styles except the picture area
 sw.js                    the service worker: lets the app open offline; lists every file to save (FILES)
 manifest.webmanifest     the home-screen install settings (name, icons, portrait)
-assets/                  the tadpole, the app icon and its PNGs (made with headless Chrome), the font files
+assets/                  the tadpole, the app icon and its PNGs (made with headless Chrome), the font files; stories/: drawn pictures for Tadpole's example pages
 data/stickers.json       the sticker list: id, group, label, the device's own emoji, and words (the page words that pick it for an automatic picture)
 data/lessons.json        the lesson wording: lessons, planning questions, self-check and kind messages, each lesson's story kit and spiral (read by lesson-screens.js and finish.js)
 data/examples.json       the example story for each lesson, with its "Find it" prompt
