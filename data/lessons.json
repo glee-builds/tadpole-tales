@@ -430,6 +430,17 @@
         "hint": "A bird went squawk!",
         "done": "Our words help readers feel like they're at the beach!"
       },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["beginning"],
+        "pages": [
+          { "part": "beginning", "prompt": "Beginning: a sound, smell, or look.", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: the problem and the tries.", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "How do they fix it?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "solves-it",
       "tip": null
     },
     {
@@ -462,6 +473,17 @@
         "hint": "Yes, come in!",
         "done": "Our characters talked. Now readers can hear them!"
       },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["middle"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: let someone talk!", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "How do they fix it?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "senses",
       "tip": { "check": "no-talking", "job": "Add one thing someone says." }
     },
     {
@@ -494,11 +516,151 @@
         "hint": "Pip's heart went thump, thump.",
         "done": "We showed a feeling without saying its name!"
       },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["middle"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: show how they feel.", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "How do they fix it?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "gets-in-the-way",
+      "tip": null
+    },
+    {
+      "id": "action-words",
+      "number": 13,
+      "title": "Strong action words",
+      "idea": "Pick action words that show just how something moves. Not just went: zoomed!",
+      "before": "The dog went to the ball.",
+      "after": "The dog zoomed across the grass and pounced on the ball.",
+      "tryIt": "Try it in your book: use a strong action word, like zoomed or tiptoed.",
+      "reminder": "Strong action words: zoom, stomp, tiptoe",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap a sentence with a strong action word.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "On page {page}, your action words make the story move!",
+      "job": "Change one action word to a stronger one.",
+      "weDo": {
+        "prompt": "Let's write together! How does Mo move? Pick one.",
+        "story": ["Mo the mouse saw a big piece of cheese.", "The cat was asleep right next to it."],
+        "gap": 2,
+        "choices": [
+          { "text": "Mo tiptoed past the cat, very slowly.", "reply": "Tiptoed! I can see Mo being so quiet." },
+          { "text": "Mo dashed in and grabbed the cheese!", "reply": "Dashed! Mo is so fast." },
+          { "text": "Mo crept along the wall, step by step.", "reply": "Crept! That shows just how Mo moves." }
+        ],
+        "write": "Now you! How does Mo get away?",
+        "hint": "Mo scurried into a hole.",
+        "done": "Strong action words make our story move!"
+      },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["middle"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: use strong action words!", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "How do they fix it?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "show-feelings",
+      "tip": null
+    },
+    {
+      "id": "first-line",
+      "number": 14,
+      "title": "A first line that grabs you",
+      "idea": "Start with something that makes readers want more: a sound, a question, or a surprise.",
+      "before": "This is a story about a duck.",
+      "after": "Quack! Quack! Something was in the duck pond, and it was purple.",
+      "tryIt": "Try it in your book: start with a sound, a question, or a surprise.",
+      "reminder": "Start with a sound, a question, or a surprise",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap the sentence that grabs your reader.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "Page {page} grabs readers. They will want to keep reading!",
+      "job": "Try a new first line: a sound, a question, or a surprise.",
+      "weDo": {
+        "prompt": "Let's write together! Pick a first line that grabs you.",
+        "story": ["Nell ran to the window.", "A big balloon was landing in the yard!"],
+        "gap": 0,
+        "choices": [
+          { "text": "Whoosh! Something landed in the yard.", "reply": "Whoosh! Now I want to know what it is." },
+          { "text": "Have you ever seen a balloon in a yard?", "reply": "A question! Now readers want to find out." },
+          { "text": "Nell heard a loud POP outside.", "reply": "POP! Now I want to know more." }
+        ],
+        "write": "Now you! What does Nell do next?",
+        "hint": "Nell ran outside to look.",
+        "done": "Our first line grabbed us. We had to keep reading!"
+      },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["beginning"],
+        "pages": [
+          { "part": "beginning", "prompt": "Start with a sound or a question!", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: the problem and the tries.", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "How do they fix it?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "talking",
+      "tip": null
+    },
+    {
+      "id": "review-life-1",
+      "number": 15,
+      "title": "Bring it to life",
+      "idea": "Use your senses, talking, feelings, and strong action words. Your story comes alive!",
+      "before": "Pip went into the forest. Pip was happy.",
+      "after": "Pip hopped into the forest. Tweet, tweet! \"What a fun day!\" Pip said, with a big grin.",
+      "tryIt": "Try it in your book: pick two ways to bring your story to life.",
+      "reminder": "Senses, talking, feelings, action words",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap a sentence that makes your story come alive.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "Page {page} comes alive. Readers can see it and hear it!",
+      "job": "Add one sound, or one thing someone says.",
+      "weDo": {
+        "prompt": "Let's write together! Bring it to life. Pick one.",
+        "story": ["Lu got a new red bike.", "Lu rode it to the park."],
+        "gap": 2,
+        "choices": [
+          { "text": "\"Ding, ding!\" went the little bell.", "reply": "Ding, ding! Now we can hear Lu's bike." },
+          { "text": "Lu zoomed down the hill, grinning.", "reply": "Zoomed and grinning! Now it's alive." },
+          { "text": "\"Look at me go!\" Lu shouted.", "reply": "Lu talks! Now we can hear the fun." }
+        ],
+        "write": "Now you! What does Lu see at the park?",
+        "hint": "Ducks splashed in the pond.",
+        "done": "Sounds, talking, and action words bring our story to life!"
+      },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["beginning", "middle", "end"],
+        "pages": [
+          { "part": "beginning", "prompt": "Beginning: a sound or a sight.", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: let someone talk.", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "End: show how they feel.", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "try-try-again",
       "tip": null
     },
     {
       "id": "three-acts",
-      "number": 13,
+      "number": 16,
       "title": "Three acts",
       "idea": "A story has three acts. Trouble starts, gets bigger, then gets solved.",
       "before": "Pip lost a hat and found it.",
@@ -531,7 +693,7 @@
     },
     {
       "id": "change-ending",
-      "number": 14,
+      "number": 17,
       "title": "Endings that change someone",
       "idea": "By the end, your character is different. Maybe braver, kinder, or smarter.",
       "before": "Bo found the way home.",

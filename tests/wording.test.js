@@ -170,8 +170,8 @@ test('story cards: each an idea (a few words and one emoji), never a sentence, a
   for (const card of cards.parts.where.cards) assert.ok(SCENE_IDS.has(card.scene), `where card "${card.id}": scene "${card.scene}" is not in src/scenes.js`);
 });
 
-test('kits: lessons 1 to 9 have one, every part named has a deck, and the app accepts it', () => {
-  for (const l of lessons.slice(0, 9)) assert.ok(l.kit, `lesson ${l.number} (${l.id}) needs a kit`);
+test('kits: lessons 1 to 15 have one, every part named has a deck, and the app accepts it', () => {
+  for (const l of lessons.slice(0, 15)) assert.ok(l.kit, `lesson ${l.number} (${l.id}) needs a kit`);
   for (const l of lessons.filter((one) => one.kit)) {
     const at = `lesson ${l.number} (${l.id}).kit`;
     const { kit } = l;

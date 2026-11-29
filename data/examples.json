@@ -504,6 +504,124 @@
     ]
   },
   {
+    "lesson": "action-words",
+    "title": "Kit Zooms Home",
+    "pages": [
+      {
+        "text": "Kit the fox was far from home. Dark clouds filled the sky. Kit wanted to get home before the rain.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "fox", "x": 0.35, "y": 0.72, "size": 1.25 },
+          { "id": "cloud", "x": 0.7, "y": 0.2, "size": 1.25 },
+          { "id": "house", "x": 0.85, "y": 0.6, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Kit dashed through the tall grass. Kit leaped over a log. Splash! Kit hopped across the stones in the river.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "fox", "x": 0.45, "y": 0.6, "size": 1.25 },
+          { "id": "running", "x": 0.2, "y": 0.3, "size": 0.75 },
+          { "id": "ocean-wave", "x": 0.72, "y": 0.8, "size": 1 }
+        ]
+      },
+      {
+        "text": "Drip, drop. The rain began! Kit zoomed up the hill and dove into a warm den, just in time.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "rain", "x": 0.3, "y": 0.2, "size": 1.25 },
+          { "id": "fox", "x": 0.6, "y": 0.68, "size": 1.25 },
+          { "id": "happy", "x": 0.82, "y": 0.35, "size": 0.75 }
+        ]
+      }
+    ],
+    "find": { "kind": "sentence", "prompt": "Tap where Kit dashed.", "page": 1, "sentence": "Kit dashed through the tall grass." },
+    "think": [
+      { "page": 0, "sentence": "Kit wanted to get home before the rain.", "say": "Kit wants to beat the rain. Let's see how Kit moves!" },
+      { "page": 1, "sentence": "Kit dashed through the tall grass.", "say": "Dashed! Not just went. Now I can see how fast Kit is." },
+      { "page": 2, "sentence": "Kit zoomed up the hill and dove into a warm den, just in time.", "say": "Zoomed and dove. Strong words make it feel fast!" }
+    ]
+  },
+  {
+    "lesson": "first-line",
+    "title": "Tam's Mystery Box",
+    "pages": [
+      {
+        "text": "Thump, thump, thump! Something was inside the big box. Tam leaned in close to listen.",
+        "scene": "home",
+        "stickers": [
+          { "id": "box", "x": 0.6, "y": 0.68, "size": 1.5 },
+          { "id": "child", "x": 0.3, "y": 0.7, "size": 1.25 },
+          { "id": "question-mark", "x": 0.6, "y": 0.25, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Tam lifted the lid a tiny bit. Out popped a puppy with a red bow!",
+        "scene": "home",
+        "stickers": [
+          { "id": "box", "x": 0.6, "y": 0.75, "size": 1.25 },
+          { "id": "dog", "x": 0.6, "y": 0.45, "size": 1.25 },
+          { "id": "child", "x": 0.28, "y": 0.7, "size": 1.25 },
+          { "id": "surprised", "x": 0.82, "y": 0.25, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "The puppy was a gift from Grandpa. Tam named the puppy Biscuit, and they played all day.",
+        "scene": "home",
+        "stickers": [
+          { "id": "grandpa", "x": 0.25, "y": 0.68, "size": 1.25 },
+          { "id": "child", "x": 0.5, "y": 0.72, "size": 1.25 },
+          { "id": "dog", "x": 0.72, "y": 0.75, "size": 1 },
+          { "id": "heart", "x": 0.5, "y": 0.25, "size": 0.75 }
+        ]
+      }
+    ],
+    "find": { "kind": "sentence", "prompt": "Tap the first line that grabs you.", "page": 0, "sentence": "Thump, thump, thump!" },
+    "think": [
+      { "page": 0, "sentence": "Thump, thump, thump!", "say": "A sound to start! Now I really want to know what's in the box." },
+      { "page": 1, "sentence": "Out popped a puppy with a red bow!", "say": "We kept reading, and found out. That first line grabbed us!" }
+    ]
+  },
+  {
+    "lesson": "review-life-1",
+    "title": "Dot's Rainy Day",
+    "pages": [
+      {
+        "text": "Drip, drop! Rain tapped on the window. Dot looked out at the gray sky.",
+        "scene": "home",
+        "stickers": [
+          { "id": "rain", "x": 0.7, "y": 0.22, "size": 1.25 },
+          { "id": "child", "x": 0.35, "y": 0.7, "size": 1.25 },
+          { "id": "raindrop", "x": 0.55, "y": 0.45, "size": 0.5 }
+        ]
+      },
+      {
+        "text": "\"I want to play outside,\" Dot said. Dot's shoulders drooped.",
+        "scene": "home",
+        "stickers": [
+          { "id": "child", "x": 0.4, "y": 0.7, "size": 1.25 },
+          { "id": "sad", "x": 0.62, "y": 0.35, "size": 0.75 },
+          { "id": "speech-bubble", "x": 0.25, "y": 0.3, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Then Dot grabbed a coat and boots and stomped into every puddle. Splash! Dot giggled and giggled.",
+        "stickers": [
+          { "id": "umbrella", "x": 0.4, "y": 0.3, "size": 1.25 },
+          { "id": "child", "x": 0.4, "y": 0.7, "size": 1.25 },
+          { "id": "laughing", "x": 0.75, "y": 0.35, "size": 0.75 },
+          { "id": "raindrop", "x": 0.7, "y": 0.8, "size": 0.5 }
+        ]
+      }
+    ],
+    "find": { "kind": "sentence", "prompt": "Tap where Dot talks.", "page": 1, "sentence": "\"I want to play outside,\" Dot said." },
+    "think": [
+      { "page": 0, "sentence": "Drip, drop!", "say": "A sound! Now we can hear the rain." },
+      { "page": 1, "sentence": "Dot's shoulders drooped.", "say": "Dot's body shows a feeling. Dot is sad." },
+      { "page": 2, "sentence": "Then Dot grabbed a coat and boots and stomped into every puddle.", "say": "Stomped! A strong action word. Now it's fun!" }
+    ]
+  },
+  {
     "lesson": "three-acts",
     "title": "Kit's Red Balloon",
     "pages": [
