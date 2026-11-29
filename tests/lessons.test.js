@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   currentLesson, openLessonAfterFinish, openedLessons, selfCheckFor, tipFor, jobFor, praiseFor, sentencesOf, checkFind, pickOptions, withPickedLesson,
-  lessonPath, openNextLesson, openAllLessons,
+  lessonPath, openNextLesson, openAllLessons, mergeProgress, progressByIds, COUNTED_ORDER,
 } from '../src/lessons.js';
 import { readBackup, makeBackup } from '../src/book.js';
 
@@ -33,7 +33,7 @@ test('each finished book opens the next lesson, and the last one ends the path',
   assert.deepEqual(ids(openedLessons(progress, lessons)), lessons.map((l) => l.number));
   progress = openLessonAfterFinish(progress, lessons, 'more'); // never goes past "all done"
   assert.equal(currentLesson(progress, lessons), null);
-  assert.equal(progress.lessonsOpened, lessons.length + 1);
+  assert.ok(lessons.every((l) => progress[`done-${l.id}`] === true), 'every lesson is done');
 });
 
 test('finishing the same book twice opens one lesson, and another book opens the next', () => {
@@ -122,19 +122,27 @@ test('checkFind matches a page or an exact sentence in every example', () => {
   }
 });
 
-test('restore merges lesson progress: the larger lessonsOpened, the device\'s own lastFinished unless it has none', async () => {
-  const { mergeProgress } = await import('../src/lessons.js');
+test('restore merges lesson progress: every lesson open in either, the device\'s own lastFinished unless it has none', async () => {
+  const count = (progress) => openedLessons(progress, lessons).length;
   // A new device that opened one lesson gets the backup's three.
-  assert.deepEqual(mergeProgress({ lessonsOpened: 1 }, { lessonsOpened: 3, lastFinished: 42 }), { lessonsOpened: 3, lastFinished: 42 });
-  // A device further along keeps its count and its own last book.
-  assert.deepEqual(mergeProgress({ lessonsOpened: 4, lastFinished: 7 }, { lessonsOpened: 2, lastFinished: 42 }), { lessonsOpened: 4, lastFinished: 7 });
-  assert.deepEqual(mergeProgress({ lessonsOpened: 2, lastFinished: 7 }, { lessonsOpened: 5, lastFinished: 42 }), { lessonsOpened: 5, lastFinished: 7 });
+  const three = mergeProgress({ lessonsOpened: 1 }, { lessonsOpened: 3, lastFinished: 42 });
+  assert.equal(count(three), 3);
+  assert.equal(currentLesson(three, lessons).number, 3);
+  assert.equal(three.lastFinished, 42);
+  assert.equal('lessonsOpened' in three, false); // saved in the id form
+  // A device further along keeps its lessons and its own last book.
+  const four = mergeProgress({ lessonsOpened: 4, lastFinished: 7 }, { lessonsOpened: 2, lastFinished: 42 });
+  assert.deepEqual([count(four), currentLesson(four, lessons).number, four.lastFinished], [4, 4, 7]);
+  const five = mergeProgress({ lessonsOpened: 2, lastFinished: 7 }, { lessonsOpened: 5, lastFinished: 42 });
+  assert.deepEqual([count(five), currentLesson(five, lessons).number, five.lastFinished], [5, 5, 7]);
   // No progress on the device: the backup's, whole; other entries are kept, the device's first.
-  assert.deepEqual(mergeProgress(undefined, { lessonsOpened: 2, other: true }), { lessonsOpened: 2, other: true });
+  const whole = mergeProgress(undefined, { lessonsOpened: 2, other: true });
+  assert.deepEqual([count(whole), whole.other], [2, true]);
   assert.deepEqual(mergeProgress({ other: 1 }, { other: 2 }), { other: 1 });
   // The merge comes out of a real backup file unchanged by readBackup.
   const { progress } = readBackup(JSON.stringify(makeBackup({ books: [], progress: { lessonsOpened: 3, lastFinished: -5 } }, 0)));
-  assert.deepEqual(mergeProgress({ lessonsOpened: 1 }, progress), { lessonsOpened: 3, lastFinished: -5 });
+  const merged = mergeProgress({ lessonsOpened: 1 }, progress);
+  assert.deepEqual([count(merged), merged.lastFinished], [3, -5]);
 });
 
 // Tip checks and the picker use made-up lessons, so they pass with any number of real ones.
@@ -221,23 +229,26 @@ test('grown-up: Open the next lesson opens one, stops with the last one current,
   let progress = { lastFinished: 5 };
   for (let n = 2; n <= lessons.length; n++) {
     progress = openNextLesson(progress, lessons);
-    assert.equal(progress.lessonsOpened, n);
+    assert.equal(openedLessons(progress, lessons).length, n);
     assert.equal(currentLesson(progress, lessons).number, n);
   }
-  assert.equal(openNextLesson(progress, lessons).lessonsOpened, lessons.length); // already the last: stays
+  assert.deepEqual(openNextLesson(progress, lessons), progress); // already the last: stays
   const done = { lessonsOpened: lessons.length + 1 };
-  assert.equal(openNextLesson(done, lessons).lessonsOpened, lessons.length + 1); // all done stays all done
+  assert.equal(currentLesson(openNextLesson(done, lessons), lessons), null); // all done stays all done
   assert.equal(progress.lastFinished, 5);
 });
 
 test('grown-up: Open all lessons opens every lesson with the last current, and keeps the other entries', () => {
   const before = { lessonsOpened: 2, lastFinished: 9 };
   const after = openAllLessons(before, lessons);
-  assert.deepEqual(after, { lessonsOpened: lessons.length, lastFinished: 9 });
+  const expected = { lastFinished: 9 };
+  for (const l of lessons) expected[`lesson-${l.id}`] = true;
+  for (const l of lessons.slice(0, -1)) expected[`done-${l.id}`] = true;
+  assert.deepEqual(after, expected);
   assert.deepEqual(before, { lessonsOpened: 2, lastFinished: 9 }); // not changed in place
   assert.equal(states(after), 'd'.repeat(lessons.length - 1) + 'c');
   assert.deepEqual(ids(openedLessons(after, lessons)), lessons.map((l) => l.number));
-  assert.equal(openAllLessons({ lessonsOpened: lessons.length + 1 }, lessons).lessonsOpened, lessons.length + 1);
+  assert.equal(currentLesson(openAllLessons({ lessonsOpened: lessons.length + 1 }, lessons), lessons), null);
   // A book finished afterwards ends the path as usual.
   assert.equal(currentLesson(openLessonAfterFinish(after, lessons, 'x'), lessons), null);
 });
@@ -246,4 +257,110 @@ test('grown-up: what it saves passes the backup rules for progress', () => {
   const progress = openAllLessons({}, lessons);
   const back = readBackup(JSON.stringify(makeBackup({ books: [], progress }, 1000)));
   assert.deepEqual(back.progress, progress);
+});
+
+// ---------- Progress by lesson id (2026-11-29) ----------
+
+// The course as it may grow: 24 lessons, today's 8 at places 1, 5, 6, 16, 10, 11, 12 and 17.
+const MOVED_TO = [1, 5, 6, 16, 10, 11, 12, 17];
+const grown = Array.from({ length: 24 }, (_, i) => {
+  const old = MOVED_TO.indexOf(i + 1);
+  return { id: old >= 0 ? COUNTED_ORDER[old] : `new-${i + 1}`, number: i + 1 };
+});
+const statesIn = (progress, list) => lessonPath(progress, list).map((step) => step.state[0]).join('');
+const idsOf = (list) => list.map((l) => l.id);
+
+test('the old count\'s lesson ids are all still in data/lessons.json', () => {
+  for (const id of COUNTED_ORDER) assert.ok(lessons.some((l) => l.id === id), id);
+  assert.equal(new Set(idsOf(grown)).size, 24);
+});
+
+test('migration: an old lessonsOpened count gives the same path and current lesson in the id form', () => {
+  for (const n of [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 99, 'odd']) {
+    const old = { lessonsOpened: n, lastFinished: 3 };
+    const byIds = progressByIds(old);
+    assert.equal('lessonsOpened' in byIds, false, `${n}: the count is gone`);
+    assert.equal(byIds.lastFinished, 3);
+    const k = Math.min(Math.max(Math.floor(n) || 1, 1), lessons.length + 1); // what the old count meant
+    const expected = 'd'.repeat(k - 1) + (k <= lessons.length ? 'c' + 'l'.repeat(lessons.length - k) : '');
+    assert.equal(statesIn(old, lessons), expected, `${n}: read as the count said`);
+    assert.equal(statesIn(byIds, lessons), expected, `${n}: saved as the count said`);
+    assert.equal(currentLesson(byIds, lessons)?.id ?? null, lessons[k - 1]?.id ?? null);
+    assert.deepEqual(byIds, progressByIds(byIds), `${n}: migrating twice changes nothing`);
+  }
+  // The first change saved after an old count is in the id form, with the count gone.
+  const next = openLessonAfterFinish({ lessonsOpened: 2 }, lessons, 'book');
+  assert.equal('lessonsOpened' in next, false);
+  assert.equal(currentLesson(next, lessons).number, 3);
+});
+
+test('migration: an old count always means today\'s 8 lessons, wherever they moved', () => {
+  const progress = { lessonsOpened: 3 }; // lessons 1 and 2 done, lesson 3 current, before the course grew
+  assert.equal(statesIn(progress, grown), 'dcllddl' + 'l'.repeat(17));
+  assert.deepEqual(idsOf(openedLessons(progress, grown)), [COUNTED_ORDER[0], 'new-2', COUNTED_ORDER[1], COUNTED_ORDER[2]]);
+});
+
+test('new lessons put in earlier are taught first, and no open lesson closes', () => {
+  // Three books finished on today's course: lessons 1 to 3 done, lesson 4 current.
+  let progress = {};
+  for (const id of ['a', 'b', 'c']) progress = openLessonAfterFinish(progress, lessons, id);
+  assert.equal(currentLesson(progress, lessons).id, COUNTED_ORDER[3]);
+  const before = idsOf(openedLessons(progress, lessons));
+  // The course grows: the first gap (place 2) is next; lessons 1 to 4 stay open.
+  assert.equal(currentLesson(progress, grown).id, 'new-2');
+  assert.equal(statesIn(progress, grown), 'dcllddllllllllldllllllll');
+  // Each finished book fills the next gap, then the path goes on in order.
+  const taught = [];
+  for (let n = 0; n < 30 && currentLesson(progress, grown); n++) {
+    taught.push(currentLesson(progress, grown).number);
+    progress = openLessonAfterFinish(progress, grown, `more-${n}`);
+    for (const id of before) assert.ok(openedLessons(progress, grown).some((l) => l.id === id), `${id} never closes`);
+  }
+  assert.deepEqual(taught, [2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]);
+  assert.equal(statesIn(progress, grown), 'd'.repeat(24));
+  assert.deepEqual(ids(pickOptions(progress, grown)), ids(grown));
+});
+
+test('lessons added after every one is done: the first new one is current', () => {
+  const allDone = openLessonAfterFinish(openAllLessons({}, lessons), lessons, 'last');
+  assert.equal(currentLesson(allDone, lessons), null);
+  assert.equal(currentLesson(allDone, grown).id, 'new-2');
+  assert.deepEqual(pickOptions(allDone, grown), []);
+  // A grown-up's Open all on the bigger course leaves the last lesson not done current.
+  const opened = openAllLessons(allDone, grown);
+  assert.equal(statesIn(opened, grown), 'd'.repeat(23) + 'c');
+  assert.deepEqual(openNextLesson(opened, grown), opened);
+});
+
+test('finishing the same book twice opens one lesson, in the id form and after the course grows', () => {
+  const once = openLessonAfterFinish({ lessonsOpened: 4 }, grown, 'abc');
+  assert.deepEqual(openLessonAfterFinish(once, grown, 'abc'), once);
+  // Lesson 4 was current under the count; the first gap was taught, and the next gap is current.
+  assert.equal(once['done-new-2'], true);
+  assert.equal(once[`done-${COUNTED_ORDER[3]}`], undefined);
+  assert.equal(once[`lesson-${COUNTED_ORDER[3]}`], true);
+  assert.equal(currentLesson(once, grown).id, 'new-3');
+  const later = openLessonAfterFinish(once, grown, 'def');
+  assert.equal(currentLesson(later, grown).id, 'new-4');
+  assert.deepEqual(openLessonAfterFinish(later, grown, 'def'), later);
+});
+
+test('restore: open and done lessons are joined by id, in either form, and pass the backup rules', () => {
+  const device = { 'lesson-new-2': true, 'done-new-2': true, lastFinished: 7, other: 1 };
+  const file = readBackup(JSON.stringify(makeBackup({ books: [], progress: { lessonsOpened: 3, lastFinished: 42 } }, 0))).progress;
+  const merged = mergeProgress(device, file);
+  assert.equal('lessonsOpened' in merged, false);
+  assert.deepEqual([merged.lastFinished, merged.other], [7, 1]);
+  assert.deepEqual(idsOf(openedLessons(merged, grown)), [COUNTED_ORDER[0], 'new-2', 'new-3', COUNTED_ORDER[1], COUNTED_ORDER[2]]);
+  assert.equal(currentLesson(merged, grown).id, 'new-3');
+  // Merging again, or the other way round, opens nothing more and closes nothing.
+  assert.equal(statesIn(mergeProgress(merged, file), grown), statesIn(merged, grown));
+  assert.equal(statesIn(mergeProgress(file, device), grown), statesIn(merged, grown));
+  // An id no list has (a lesson taken out) is kept, so it is open again if the lesson comes back.
+  assert.equal(mergeProgress({}, { 'lesson-gone': true })['lesson-gone'], true);
+  // Only true counts: false or a number is not open or done.
+  assert.equal(statesIn({ 'done-beginning-middle-end': false, 'lesson-wants-something': 1 }, lessons), 'c' + 'l'.repeat(lessons.length - 1));
+  // The id form for every lesson of a big course passes the backup rules unchanged.
+  const big = openAllLessons({ lastFinished: 1 }, grown);
+  assert.deepEqual(readBackup(JSON.stringify(makeBackup({ books: [], progress: big }, 0))).progress, big);
 });

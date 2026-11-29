@@ -112,7 +112,7 @@ export function drawLessonOpener(root, { store, load, askFirst }) {
     next.disabled = false;
     all.replaceChildren(...(more ? [askFirst(
       'Open all lessons…',
-      `This opens all ${lessons.length} lessons. The next new book teaches Lesson ${lessons.length}. Only Start over closes them again.`,
+      `This opens all ${lessons.length} lessons. The next new book teaches Lesson ${currentLesson(openAllLessons(progress, lessons), lessons)?.number}. Only Start over closes them again.`,
       'Yes, open all',
       () => change(openAllLessons, 'Every lesson is open.'),
     )] : []));

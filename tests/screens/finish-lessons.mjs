@@ -44,10 +44,11 @@ async function fresh(id, texts, settings = {}) {
   })()`);
 }
 
-/** What is saved: the book's finished and lesson, and how many lessons are open. */
+/** What is saved: the book's finished and lesson, and how many lessons are open (one `lesson-<id>: true` entry each). */
 const saved = (id) => evaluate(`(async () => { ${STORE}
   const b = (await store.loadBooks()).find((one) => one.id === ${JSON.stringify(id)});
-  return [b?.finished, b?.lesson ?? 'none', (await store.getSetting('progress'))?.lessonsOpened ?? 'none'].join('|');
+  const open = Object.entries((await store.getSetting('progress')) ?? {}).filter(([key, value]) => key.startsWith('lesson-') && value === true).length;
+  return [b?.finished, b?.lesson ?? 'none', open || 'none'].join('|');
 })()`);
 
 const title = () => evaluate(`document.querySelector('.finish-top h1')?.textContent ?? ''`);

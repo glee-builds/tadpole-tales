@@ -8,6 +8,8 @@ const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)})
 const fresh = async () => { await open('', HOME); await evaluate(`(async () => { ${STORE} await store.startOver(); })()`); };
 const setProgress = (progress) => evaluate(`(async () => { ${STORE} await store.setSetting('progress', ${JSON.stringify(progress)}); })()`);
 const getProgress = () => evaluate(`(async () => { ${STORE} return await store.getSetting('progress'); })()`);
+/** How many lessons the saved progress has open (one `lesson-<id>: true` entry each). */
+const openCount = async () => Object.entries((await getProgress()) ?? {}).filter(([key, value]) => key.startsWith('lesson-') && value === true).length;
 const lessonCount = async () => (await evaluate(`fetch('data/lessons.json').then((r) => r.json())`)).lessons.length;
 
 /** The tiles as one letter each (d done, c current, l locked), and what each shows. */
@@ -75,12 +77,12 @@ export async function tryOpenLessonsAhead() {
   if (!await open('#grown-ups', `document.querySelector('.gu-lesson-where')?.textContent.startsWith('Open: 1 of ${count}')`)) return 'the grown-up page does not say 1 lesson is open';
   await tapButton('Open the next lesson');
   if (!await waitFor(`document.querySelector('.gu-lesson-where').textContent.startsWith('Open: 2 of ${count}')`, 3)) return 'Open the next lesson did not open lesson 2';
-  if ((await getProgress())?.lessonsOpened !== 2) return `the saved progress is ${JSON.stringify(await getProgress())}`;
+  if (await openCount() !== 2) return `the saved progress is ${JSON.stringify(await getProgress())}`;
   await tapButton('Open all lessons');
   if (!await waitFor(SHOWS('.gu-lessons .gu-confirm:not([hidden])'), 3)) return 'Open all lessons did not ask first';
   await tapButton('Yes, open all');
   if (!await waitFor(`document.querySelector('.gu-lesson-where').textContent.startsWith('Open: ${count} of ${count}')`, 3)) return 'Open all did not open every lesson';
-  if ((await getProgress())?.lessonsOpened !== count) return `after Open all the saved progress is ${JSON.stringify(await getProgress())}`;
+  if (await openCount() !== count) return `after Open all the saved progress is ${JSON.stringify(await getProgress())}`;
   if (await evaluate(`[...document.querySelectorAll('.gu-lessons button')].some((b) => b.offsetParent !== null)`)) return 'the open buttons still show with every lesson open';
   if (!await open('', `${HOME} && document.querySelectorAll('.path-step').length === ${count}`)) return 'the shelf did not draw the path';
   if (await states() !== 'd'.repeat(count - 1) + 'c') return `after Open all the shelf path is "${await states()}"`;

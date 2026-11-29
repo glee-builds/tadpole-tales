@@ -1,80 +1,175 @@
 // lessons.js: the lesson path as plain functions (no screen, no database).
 //
 // `lessons` is the list from data/lessons.json (in order). A book is as in book.js.
-// Progress is saved by store.js as plain entries, so this file keeps only two:
-//   lessonsOpened   number of lessons opened so far, 1 at the start (lesson 1 is
-//                   taught by the first book). One more than the last lesson
-//                   means every lesson is open and none is current.
-//   lastFinished    a number made from the id of the book finished last, so
-//                   finishing the same book twice opens only one lesson.
+// Progress is saved by store.js as plain entries (a name set to a number or
+// true/false). A lesson is known by its id, never by its place in the list, so
+// lessons can be added or moved without changing what the writer has opened:
+//   lesson-<id>: true   the lesson is open: the writer can read its card again
+//                       and its tip can fire.
+//   done-<id>: true     the lesson is done: a book was finished while it was the
+//                       current lesson, or a grown-up opened the one after it.
+//                       A done lesson is always open too.
+//   lastFinished        a number made from the id of the book finished last, so
+//                       finishing the same book twice opens only one lesson.
+// The current lesson (the one the next book teaches) is the first lesson in list
+// order that is not done, and it counts as open. When every lesson is done there
+// is none, and a new book asks which lesson to keep in mind (pickOptions). If new
+// lessons are put in before ones already done, the first of them becomes current,
+// so the gaps are taught first. Nothing open ever closes.
+//
+// Before 2026-11-29 progress was one number, `lessonsOpened` (lessons 1 to N open,
+// lesson N current, one more than the last when all were done). It is still read,
+// from this device or an old backup, as the first N lessons of COUNTED_ORDER.
+// Every change saved from here on is in the id form, without it.
 // Nothing here says right or wrong: a tap only lights up a place.
 
 import { splitSentences } from './sentences.js';
 
 // messages.noLessonYet (data/lessons.json) is not shown anywhere yet; it is kept for a later phase.
 
-const opened = (progress, lessons) => Math.min(Math.max(Math.floor(progress?.lessonsOpened) || 1, 1), lessons.length + 1);
+/**
+ * The lesson ids in the order `lessonsOpened` counted them (the 8 lessons as they
+ * were on 2026-11-29). Never change this list: an old count always means these
+ * lessons, wherever they are in data/lessons.json now.
+ */
+export const COUNTED_ORDER = Object.freeze([
+  'beginning-middle-end', 'wants-something', 'gets-in-the-way', 'three-acts',
+  'senses', 'talking', 'show-feelings', 'change-ending',
+]);
+
+const OPEN = 'lesson-';
+const DONE = 'done-';
+
+/** The open and done lesson ids in a progress (in either form), as two Sets. */
+function readIds(progress) {
+  const open = new Set();
+  const done = new Set();
+  const count = Math.floor(progress?.lessonsOpened);
+  if (Number.isFinite(count)) { // the old form: the first `count` lessons open, all but the last of them done
+    const n = Math.min(Math.max(count, 1), COUNTED_ORDER.length + 1);
+    COUNTED_ORDER.slice(0, n).forEach((id) => open.add(id));
+    COUNTED_ORDER.slice(0, n - 1).forEach((id) => done.add(id));
+  }
+  for (const [key, value] of Object.entries(progress ?? {})) {
+    if (value !== true) continue;
+    if (key.startsWith(OPEN)) open.add(key.slice(OPEN.length));
+    if (key.startsWith(DONE)) {
+      done.add(key.slice(DONE.length));
+      open.add(key.slice(DONE.length));
+    }
+  }
+  return { open, done };
+}
+
+/** A copy of `progress` with its lesson entries made from these ids (and no old `lessonsOpened`). */
+function withIds(progress, { open, done }) {
+  const next = {};
+  for (const [key, value] of Object.entries(progress ?? {})) {
+    if (key !== 'lessonsOpened' && !key.startsWith(OPEN) && !key.startsWith(DONE)) next[key] = value;
+  }
+  for (const id of open) next[OPEN + id] = true;
+  for (const id of done) next[DONE + id] = true;
+  return next;
+}
+
+const firstNotDone = (done, lessons) => lessons.find((lesson) => !done.has(lesson.id)) ?? null;
+
+/** The progress in the id form (an old `lessonsOpened` turned into ids). Other entries are kept. */
+export const progressByIds = (progress) => withIds(progress, readIds(progress));
 
 /** A number for a book id (a progress entry can't hold text). Two ids sharing one is very unlikely. */
 const idNumber = (id) => [...String(id)].reduce((sum, ch) => (Math.imul(sum, 31) + ch.charCodeAt(0)) | 0, 7);
 
-/** The lesson for the next book, or null after the last lesson (then the writer picks, see pickOptions). */
-export const currentLesson = (progress, lessons) => lessons[opened(progress, lessons) - 1] ?? null;
+/** The lesson for the next book, or null when every lesson is done (then the writer picks, see pickOptions). */
+export const currentLesson = (progress, lessons) => firstNotDone(readIds(progress).done, lessons);
 
 /**
- * The progress after `bookId` is finished: the next lesson opens. Calling it
- * again for the same book gives the same progress. Without a bookId it always opens one.
+ * The progress with the current lesson done and the next one (the new current
+ * lesson) open. With no current lesson it only turns the old form into ids.
+ */
+function finishCurrent(progress, lessons) {
+  const ids = readIds(progress);
+  const now = firstNotDone(ids.done, lessons);
+  if (now) {
+    ids.open.add(now.id);
+    ids.done.add(now.id);
+    const next = firstNotDone(ids.done, lessons);
+    if (next) ids.open.add(next.id);
+  }
+  return withIds(progress, ids);
+}
+
+/**
+ * The progress after `bookId` is finished: the current lesson is done and the next
+ * one opens. Calling it again for the same book gives the same progress. Without a
+ * bookId it always opens one.
  */
 export function openLessonAfterFinish(progress, lessons, bookId) {
-  const next = { ...progress };
-  if (bookId !== undefined && next.lastFinished === idNumber(bookId)) return next;
-  next.lessonsOpened = Math.min(opened(progress, lessons) + 1, lessons.length + 1);
+  if (bookId !== undefined && progress?.lastFinished === idNumber(bookId)) return { ...progress };
+  const next = finishCurrent(progress, lessons);
   if (bookId !== undefined) next.lastFinished = idNumber(bookId);
   return next;
 }
 
 /**
- * This device's progress with a backup's added (restore): the larger
- * `lessonsOpened` wins, so moving to a new device never closes a lesson, and
- * the device's own `lastFinished` is kept unless it has none. Other entries:
- * the device's, else the backup's. Either may be undefined.
+ * This device's progress with a backup's added (restore): a lesson open or done in
+ * either stays so, so moving to a new device never closes a lesson, and the
+ * device's own `lastFinished` is kept unless it has none. Other entries: the
+ * device's, else the backup's. Either may be undefined, or in the old form.
  */
 export function mergeProgress(device = {}, backup = {}) {
-  const merged = { ...backup, ...device };
-  const counts = [device.lessonsOpened, backup.lessonsOpened].filter(Number.isFinite);
-  if (counts.length) merged.lessonsOpened = Math.max(...counts);
+  const mine = readIds(device);
+  const theirs = readIds(backup);
+  const merged = withIds({ ...backup, ...device }, {
+    open: new Set([...mine.open, ...theirs.open]),
+    done: new Set([...mine.done, ...theirs.done]),
+  });
   if (device.lastFinished === undefined && backup.lastFinished !== undefined) merged.lastFinished = backup.lastFinished;
   return merged;
 }
 
-/** The lessons the writer can reread, in order. */
-export const openedLessons = (progress, lessons) => lessons.slice(0, opened(progress, lessons));
+/** The lessons the writer can reread, in order: the open ones and the current one. */
+export function openedLessons(progress, lessons) {
+  const { open, done } = readIds(progress);
+  const now = firstNotDone(done, lessons);
+  return lessons.filter((lesson) => open.has(lesson.id) || lesson === now);
+}
 
 /**
  * Every lesson, in order, as { lesson, state } for the path on the shelf. state is
- * 'done' (opened, and a later one is open too), 'current' (the lesson for the next
- * book) or 'locked' (not open yet). After the last lesson every one is 'done'.
+ * 'current' (the lesson for the next book), 'done' (open, and not the current one)
+ * or 'locked' (not open yet). When every lesson is done every one is 'done'.
  */
 export function lessonPath(progress, lessons) {
-  const count = opened(progress, lessons);
-  return lessons.map((lesson, i) => ({ lesson, state: i < count - 1 ? 'done' : i === count - 1 ? 'current' : 'locked' }));
+  const { open, done } = readIds(progress);
+  const now = firstNotDone(done, lessons);
+  return lessons.map((lesson) => ({ lesson, state: lesson === now ? 'current' : open.has(lesson.id) ? 'done' : 'locked' }));
 }
 
 /**
- * For the grown-up page: the progress with lessons opened up to `count` (at most every
- * lesson, so the last one is still current; finishing its book ends the path as usual).
- * It never closes a lesson and keeps lastFinished.
+ * The progress with one more lesson open (the grown-up page's "Open the next lesson"):
+ * the current lesson is done and the next one is current. It stops while one lesson
+ * is still current (finishing its book ends the path as usual), never closes a
+ * lesson and keeps lastFinished.
  */
-function openUpTo(progress, lessons, count) {
-  const now = opened(progress, lessons);
-  return { ...progress, lessonsOpened: Math.max(now, Math.min(count, lessons.length)) };
+export function openNextLesson(progress, lessons) {
+  const { done } = readIds(progress);
+  const left = lessons.filter((lesson) => !done.has(lesson.id));
+  return left.length > 1 ? finishCurrent(progress, lessons) : progressByIds(progress);
 }
 
-/** The progress with one more lesson open (the grown-up page's "Open the next lesson"). */
-export const openNextLesson = (progress, lessons) => openUpTo(progress, lessons, opened(progress, lessons) + 1);
-
-/** The progress with every lesson open, the last one current (the grown-up page's "Open all lessons"). */
-export const openAllLessons = (progress, lessons) => openUpTo(progress, lessons, lessons.length);
+/**
+ * The progress with every lesson open (the grown-up page's "Open all lessons"):
+ * every lesson done but the last one not done yet, which is current. Never closes
+ * a lesson and keeps lastFinished.
+ */
+export function openAllLessons(progress, lessons) {
+  const ids = readIds(progress);
+  const left = lessons.filter((lesson) => !ids.done.has(lesson.id));
+  for (const lesson of lessons) ids.open.add(lesson.id);
+  for (const lesson of left.slice(0, -1)) ids.done.add(lesson.id);
+  return withIds(progress, ids);
+}
 
 /**
  * After the last lesson (every lesson opened, none current) a new book first asks which
