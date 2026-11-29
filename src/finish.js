@@ -1,5 +1,7 @@
-// finish.js: what comes after "Finish". The book's title, the author name
-// (only the first time) and the cover; then, once the lesson wording
+// finish.js: what comes after "Finish". The book's title, "Fix up your
+// pictures" (optional: each page's picture, made from its words, can be
+// changed here with the sticker tray), the author name (only the first time)
+// and the cover (it starts with the first page's picture); then, once the lesson wording
 // (data/lessons.json) is there, the steps that teach: "Hear your book", the
 // self-check, one "make it better" job, an optional spelling check, and a kind message. Without the
 // wording it stops after the cover, as before lessons.
@@ -19,7 +21,7 @@ import { showReading } from './reading.js';
 import { showPolish, namesFrom } from './polish-screen.js';
 import { canSpeak, voiceMissing } from './voice.js';
 import { getSetting, setSetting, saveNow } from './store.js';
-import { TITLE_LIMIT, setTitle, setCoverStickers, setCoverScene } from './book.js';
+import { TITLE_LIMIT, setTitle, setCoverStickers, setCoverScene, setPageStickers, setPageScene, movePage } from './book.js';
 import { currentLesson, openLessonAfterFinish, selfCheckFor, jobFor, praiseFor, sentencesOf } from './lessons.js';
 
 export const NAME_LIMIT = 20;
@@ -67,12 +69,18 @@ export function lessonPlan(lessons, book) {
   };
 }
 
+/** The picture a new cover starts with: the first page's picture that has stickers or a scene, else null. */
+export function firstPicture(book) {
+  const page = book.pages.find((one) => one.stickers?.length || one.scene);
+  return page ? { stickers: page.stickers, scene: page.scene ?? null } : null;
+}
+
 /** The kind message: the lesson's praise for the tapped page(s), else the plain "you finished" one. */
 export const kindWords = (data, lesson, tapped) => (lesson && praiseFor(lesson, tapped)) || data.messages.finished;
 
-/** The steps, in order. Without the lesson wording, only the first three. */
+/** The steps, in order. Without the lesson wording, only the first four (three once the author name is known). */
 export function stepsFor(author, data, plan) {
-  const steps = ['title', ...(author ? [] : ['name']), 'cover'];
+  const steps = ['title', 'pictures', ...(author ? [] : ['name']), 'cover'];
   if (!data) return steps;
   return [...steps, 'hear', ...(plan.check ? ['check'] : []), ...(plan.job ? ['job'] : []), 'polish', 'kind'];
 }
@@ -85,13 +93,17 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
   let polish = null;
   let at = 0;
   let tapped = []; // the self-check's marked page(s), 0-based
-  const plan = lessons ? lessonPlan(lessons.lessons, book) : null;
-  let steps = stepsFor(author, lessons, plan);
-  if (!canSpeak()) steps = steps.filter((step) => step !== 'hear');
-  else {
+  let pictureAt = 0; // the page on show in "Fix up your pictures"
+  let pictured = false; // something was changed there: its button says "Done", not "Skip"
+  let moved = false; // a page was moved there: the self-check's pages are worked out again after it
+  let plan = lessons ? lessonPlan(lessons.lessons, book) : null;
+  let noVoice = !canSpeak();
+  const allSteps = () => stepsFor(author, lessons, plan).filter((step) => !(noVoice && step === 'hear'));
+  let steps = allSteps();
+  if (!noVoice) {
     voiceMissing().then((missing) => { // no English voice: "Hear your book" is left out, unless already on show
       const hear = steps.indexOf('hear');
-      if (missing && hear > at) steps.splice(hear, 1);
+      if (missing && hear > at) { noVoice = true; steps.splice(hear, 1); }
     });
   }
 
@@ -109,6 +121,7 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
     const top = screen.appendChild(make('div', 'screen-top finish-top'));
     const heading = top.appendChild(make('h1', 'screen-title', {
       title: 'What\'s your book called?',
+      pictures: 'Fix up your pictures',
       name: 'What\'s your author name?',
       cover: 'Add stickers to your cover',
       hear: 'Hear your book',
@@ -136,7 +149,16 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
         text: '', limit: NAME_LIMIT, label: 'Your author name',
         onChange: (text) => { author = text.trim(); onAuthor(author); label(Boolean(author)); },
       });
+    } else if (step === 'pictures') {
+      heading.append(make('span', 'finish-optional', ' (optional)'));
+      drawPictures(go);
     } else if (step === 'cover') {
+      const start = book.cover ? null : firstPicture(book); // a new cover starts with the first page's picture
+      if (start) {
+        book = setCoverStickers(book, start.stickers, Date.now());
+        if (start.scene) book = setCoverScene(book, start.scene, Date.now());
+        onBook(book);
+      }
       const madeCover = () => (book.cover?.stickers ?? []).length > 0 || Boolean(book.cover?.scene); // "Next" once there is something on it
       const cover = screen.appendChild(make('div', 'finish-cover'));
       cover.append(make('p', 'finish-title', book.title.trim() || 'My book'));
@@ -163,6 +185,55 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
       label(true);
       card('🎉', kindWords(lessons, plan.lesson, tapped), []).append(make('p', 'finish-card-more', `📖 ${lessons.messages.readItToSomeone}`));
     }
+  }
+
+  /**
+   * "Fix up your pictures": one page at a time, with the same picture and sticker tray as
+   * the page screen's Picture mode had, the page's Move buttons, and Prev and Next. The top button says
+   * "Skip" (the pictures made from the words stay) until something changes, then "Done".
+   */
+  function drawPictures(go) {
+    screen.classList.add('picture-mode'); // an iPad held sideways puts the tray beside the picture (styles.css)
+    const index = Math.min(pictureAt, book.pages.length - 1);
+    const done = (has) => {
+      go.textContent = has ? '✓ Done' : 'Skip';
+      go.classList.toggle('pill-go', has);
+    };
+    done(pictured);
+    const fixed = () => { pictured = true; done(true); };
+    const head = screen.appendChild(make('div', 'page-head'));
+    const title = make('h2', 'page-label', `Page ${index + 1} of ${book.pages.length}`);
+    // "Move" buttons, tinted, so they are not read as Prev and Next (which only go to another page).
+    const [earlier, later] = [['◀ Move', 'Move this page earlier', -1], ['Move ▶', 'Move this page later', 1]].map(([words, label, step]) => {
+      const moveButton = button('pill move-page', words, () => {
+        book = movePage(book, index, index + step, Date.now());
+        onBook(book);
+        moved = true;
+        pictureAt = index + step;
+        fixed();
+        draw();
+      });
+      moveButton.setAttribute('aria-label', label);
+      moveButton.disabled = index + step < 0 || index + step >= book.pages.length;
+      return moveButton;
+    });
+    head.append(earlier, title, later);
+    picture = mountPicture(screen, {
+      stickers: book.pages[index].stickers,
+      scene: book.pages[index].scene,
+      editable: true,
+      words: book.pages[index].text.trim(),
+      onChange: (stickers) => { book = setPageStickers(book, index, stickers, Date.now()); onBook(book); fixed(); },
+      onScene: (scene) => { book = setPageScene(book, index, scene, Date.now()); onBook(book); fixed(); },
+    });
+    picture.node.classList.add('fix-picture');
+    const tools = screen.appendChild(make('div', 'page-tools'));
+    const previous = tools.appendChild(button('pill', '‹ Prev', () => { pictureAt = index - 1; draw(); }));
+    previous.setAttribute('aria-label', 'Previous page');
+    previous.disabled = index === 0;
+    const following = tools.appendChild(button('pill', 'Next ›', () => { pictureAt = index + 1; draw(); }));
+    following.setAttribute('aria-label', 'Next page');
+    following.disabled = index === book.pages.length - 1;
   }
 
   /** A big card: an icon, words, and buttons under them. */
@@ -236,9 +307,14 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
     polish?.remove();
     writer = picture = reading = polish = null;
     screen.replaceChildren();
+    screen.classList.remove('picture-mode');
   }
 
   function next() {
+    if (steps[at] === 'pictures' && moved && lessons) { // pages moved: the self-check's pages follow them
+      plan = lessonPlan(lessons.lessons, book);
+      steps = [...steps.slice(0, at + 1), ...allSteps().slice(at + 1)];
+    }
     if (at < steps.length - 1) { at++; draw(); } else onDone();
   }
 

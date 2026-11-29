@@ -291,7 +291,7 @@ button { font-family: inherit; }
 }
 
 /* Held sideways (wide but not tall), zooming can't help: the height is what runs out. So the column gets wider
-   instead, the keys get wider with it, and Picture mode puts the sticker tray beside the picture. */
+   instead, the keys get wider with it, and "Fix up your pictures" puts the sticker tray beside the picture. */
 @media (min-width: 900px) and (min-height: 600px) and (max-height: 899px) {
   .shelf,
   .screen { max-width: 760px; }
@@ -303,7 +303,8 @@ button { font-family: inherit; }
   .key-enter { max-width: none; font-size: 1.1rem; }
   .screen .writing { font-size: 21px; }
 
-  .picture-mode {
+  .picture-mode,
+  .finish-body.picture-mode {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
@@ -442,14 +443,14 @@ button { font-family: inherit; }
 
 /* The picture area shrinks first: it takes what the words and keys leave. */
 /* The picture takes what the words and keys leave, but never less than 52px high (a small thumbnail). */
-.picture-slot { position: relative; flex: 1 1 0; min-height: 52px; overflow: hidden; cursor: pointer; }
+.picture-slot { position: relative; flex: 1 1 0; min-height: 52px; overflow: hidden; }
 
-/* "Page 2 of 3": a small two-line chip at the start of the page tools in Write mode (so it is never clipped); in Picture mode it sits between the Move buttons. */
+/* "Page 2 of 3": a small two-line chip at the start of the page tools on the page screen (so it is never clipped); in "Fix up your pictures" it sits between the Move buttons. */
 .page-label { flex: none; margin: 0; font-size: 1.05rem; line-height: 1.2; }
 .page-tools .page-label { flex: none; width: 3.6em; padding: 2px 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 0.75rem; line-height: 1.1; text-align: center; align-self: center; }
 .slot-tiny { visibility: hidden; }
 .page-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 4px; }
-.page-head .page-label { flex: 1; }
+.page-head .page-label { flex: 1; text-align: center; }
 .page-head .pill { flex: none; min-width: 96px; padding: 0 10px; font-size: 0.95rem; }
 /* Moving a page looks different from going to another page (Prev and Next): tinted, with a dashed edge. */
 .page-head .move-page { border-style: dashed; background: var(--tint); }
@@ -471,10 +472,8 @@ button { font-family: inherit; }
 .tell-in-row .tell-note { font-size: 0.8rem; line-height: 1.15; padding: 1px 0; }
 .tell-recording .tell-note { color: #b91c1c; font-size: 0.95rem; font-weight: 700; }
 
-/* Write | Picture: one rounded switch in the top row; the chosen side is raised and bold. */
-.mode-switch { flex: 1 1 0; display: flex; min-width: 0; border-radius: 24px; background: var(--tint); box-shadow: 0 0 0 2px var(--border); /* a ring outside, so the row stays 48px */ }
-.mode-choice { flex: 1 1 0; min-width: 0; padding: 0 4px; border: 0; border-radius: 24px; background: transparent; font-size: 0.95rem; }
-.mode-choice[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 4px rgb(43 36 64 / 0.3); font-weight: 800; }
+/* The top row has only back and Finish: the gap between them takes the room. */
+.top-gap { flex: 1 1 0; }
 
 .page-tools { display: flex; gap: 6px; padding: 0 4px; }
 .page-tools .pill { flex: 1 1 auto; min-width: 0; padding: 0 4px; font-size: 0.85rem; }
@@ -596,6 +595,10 @@ button { font-family: inherit; }
 .finish-title { margin: 0; max-width: 100%; font-size: 1.4rem; font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .finish-by { margin: 0; color: var(--muted); font-weight: 700; }
 .finish-cover .sticker-tray { width: 100%; }
+/* "Fix up your pictures": "optional" under the heading, small. */
+/* Its rows are many (the page's Move buttons, the picture, the sticker tools, the tray, Prev and Next): tighter gaps, as on the page screen. */
+.finish-body.picture-mode { gap: 4px; }
+.finish-optional { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
 
 /* ---------- Finish: hear your book, the self-check, the job, the kind message ---------- */
 

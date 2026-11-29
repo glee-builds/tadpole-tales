@@ -15,8 +15,9 @@
   -webkit-touch-callout: none;
 }
 
-/* On the page screen: the water-blue picture. In Write mode it is as tall as its slot lets it be. */
-.page-screen .picture { border-color: var(--border); background: #cdeef5; }
+/* A page's picture is water blue (on the page screen and in "Fix up your pictures"). On the page screen it is as tall as its slot lets it be. */
+.page-screen .picture,
+.picture-mode .picture { border-color: var(--border); background: #cdeef5; }
 .picture-slot .picture { position: absolute; top: 0; bottom: 0; left: 50%; width: auto; max-width: 100%; transform: translateX(-50%); }
 
 /* A sticker's left and top are its middle; its width is set by stickers.js. */
@@ -52,6 +53,8 @@
 .sticker-hint { grid-area: 1 / 1; }
 .sticker-tools { display: flex; justify-content: center; gap: 8px; }
 .sticker-hint { align-self: center; margin: 0; color: var(--muted); text-align: center; font-weight: 700; }
+/* The page's words in place of the hint ("Fix up your pictures"): two lines at most. */
+.picture-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text); font-size: 0.9rem; font-weight: 400; line-height: 1.25; overflow-wrap: anywhere; }
 
 .sticker-tool { flex: 1 1 0; max-width: 140px; gap: 6px; padding: 0 8px; border-radius: 12px; font-size: 1rem; }
 

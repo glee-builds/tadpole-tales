@@ -138,11 +138,11 @@ function wiggle(node) {
  * Add the picture area to `parent`, with `scene` (an id from scenes.js, or none)
  * behind its stickers. Editable: a tray with tabs (Scenes, then the sticker groups) to add stickers
  * or pick the scene, drag to move (or tap it, then tap an empty spot), tap a sticker for "bigger", "smaller" and "remove". Read-only: just
- * the picture. `onChange(stickers)` runs after every sticker change and `onScene(scene)` (an id, or null) after a scene is picked. Returns
+ * the picture. `words`, when given, show where the "Tap a sticker" hint would. `onChange(stickers)` runs after every sticker change and `onScene(scene)` (an id, or null) after a scene is picked. Returns
  * { node, getStickers(), setStickers(stickers), getScene(), remove() }. The picture is as
  * wide as `parent` lets it be; set a width or max-width on .picture to shrink it.
  */
-export function mountPicture(parent, { stickers: start = [], scene: startScene = null, onChange, onScene, editable = false } = {}) {
+export function mountPicture(parent, { stickers: start = [], scene: startScene = null, onChange, onScene, editable = false, words = '' } = {}) {
   let stickers = start;
   let scene = startScene;
   let backdrop = drawScene(scene); // null for no scene, or one this version doesn't know
@@ -160,7 +160,8 @@ export function mountPicture(parent, { stickers: start = [], scene: startScene =
   function buildTools() {
     const bar = make('div', 'sticker-bar'); // the tools show for a tapped sticker; otherwise a hint takes their place
     tools = bar.appendChild(make('div', 'sticker-tools'));
-    hint = bar.appendChild(make('p', 'sticker-hint', 'Tap a sticker to change it'));
+    // With `words` (the page's own words, in "Fix up your pictures"), the hint shows them instead, so the picture can follow the story.
+    hint = bar.appendChild(make('p', words ? 'sticker-hint picture-words' : 'sticker-hint', words || 'Tap a sticker to change it'));
     bigger = tools.appendChild(toolButton('+', 'Bigger', () => change(resizeSticker(stickers, selected, 1))));
     smaller = tools.appendChild(toolButton('−', 'Smaller', () => change(resizeSticker(stickers, selected, -1))));
     tools.appendChild(toolButton('✕', 'Remove', () => { const index = selected; selected = -1; change(removeSticker(stickers, index)); }));

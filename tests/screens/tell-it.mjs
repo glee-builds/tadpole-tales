@@ -144,25 +144,20 @@ export async function tryTellIt() {
     if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 2 of 2'`, 3)) return 'Next did not go to page 2';
     if (await micOn()) return 'the microphone is on after leaving the page';
     if (!await waitFor(hearSays(null), 1)) return 'page 2 shows "Hear it" with no recording of its own';
-    // Picture mode has no Tell it, and switching to it stops recording.
+    // Prev while recording on page 2: the microphone goes off, and each page keeps its own recording.
     await tapButton('Tell it');
     await waitFor(tellSays('■ Stop'), 2);
-    await tapButton('Picture');
-    if (!await waitFor('document.querySelector(".tray-sticker") !== null', 3)) return 'Picture mode did not open';
-    if (await micOn()) return 'the microphone is on in Picture mode';
-    if (await evaluate(`${bar} !== null`)) return 'Tell it shows in Picture mode';
-    // Move page 2 (with its recording) to the front: the recording goes with it.
-    await tapButton('◀ Move');
-    await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 1 of 2'`, 3);
-    await tapButton('Write');
-    if (!await waitFor(hearSays('▶ Hear it'), 3)) return 'the recording did not move with its page';
+    await tapButton('Prev');
+    if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 1 of 2'`, 3)) return 'Prev did not go to page 1';
+    if (await micOn()) return 'the microphone is on after Prev';
+    if (!await waitFor(hearSays('▶ Hear it'), 3)) return 'page 1 lost its recording';
     await tapButton('Hear it');
-    if (!await waitFor(`window.__heard.at(-1) === 'sound-6'`, 2)) return `the moved page played ${await evaluate('window.__heard.at(-1)')}`;
+    if (!await waitFor(`window.__heard.at(-1) === 'sound-5'`, 2)) return `page 1 played ${await evaluate('window.__heard.at(-1)')}`;
     await tapButton('Stop');
 
     // Remove a page, put it back: its recording stays. Remove it and leave the book: its recording is gone.
     await saveNow();
-    if (await heardOn(first) !== 'sound-5' || await heardOn(second) !== 'sound-6') return `the recordings are "${await heardOn(first)}" and "${await heardOn(second)}", not sound-5 (left by Next) and sound-6 (left by Picture)`;
+    if (await heardOn(first) !== 'sound-5' || await heardOn(second) !== 'sound-6') return `the recordings are "${await heardOn(first)}" and "${await heardOn(second)}", not sound-5 (left by Next) and sound-6 (left by Prev)`;
     await tapButton('Remove');
     if (!await waitFor(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Put page back'))`, 3)) return 'Remove did not offer "Put page back"';
     await tapButton('Put page back');
@@ -171,7 +166,7 @@ export async function tryTellIt() {
     await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 1 of 1'`, 3);
     await evaluate(`location.hash = ''`);
     await waitFor(HOME, 3);
-    if (await until(async () => await allRecordings() === 1, 3) !== true || await heardOn(first) !== 'sound-5') return `after removing a page and leaving the book there are ${await allRecordings()} recordings`;
+    if (await until(async () => await allRecordings() === 1, 3) !== true || await heardOn(second) !== 'sound-6') return `after removing a page and leaving the book there are ${await allRecordings()} recordings`;
 
     // Never in the backup file, and a restore leaves recordings alone.
     const downloads = mkdtempSync(join(tmpdir(), 'tadpole-tales-tell-'));
@@ -183,7 +178,7 @@ export async function tryTellIt() {
       const name = await until(() => readdirSync(downloads).find((file) => file.endsWith('.json')));
       if (!name) return 'no backup file was made';
       const text = readFileSync(join(downloads, name), 'utf8');
-      if (!text.includes('page a') || /sound-|"bytes"|audio\//.test(text)) return 'the backup file holds a recording (or not the book)';
+      if (!text.includes('page b') || /sound-|"bytes"|audio\//.test(text)) return 'the backup file holds a recording (or not the book)';
       const { result } = await page('Runtime.evaluate', { expression: `document.querySelector('.gu-pick input')` });
       await page('DOM.setFileInputFiles', { files: [join(downloads, name)], objectId: result.objectId });
       await waitFor(`/^[✓⚠]/.test(document.querySelector('.gu-pick + .gu-note').textContent)`, 5);

@@ -23,7 +23,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 - **Writing:** the writer makes up the story and writes the words themself. Spelling never interrupts writing. Offering spelling corrections is only ever at the end of a book.
 - **No grammar:** grammar and punctuation are never taught, checked, or corrected.
 - **No AI** in the app for now.
-- **Pictures:** stickers only. No freehand drawing.
+- **Pictures:** stickers only. No freehand drawing. Writing comes first: a page's picture is made from its words when the writer leaves the page (`src/autopicture.js`), and changed by hand only at the end, in Finish's "Fix up your pictures".
 
 ## Design rules
 
@@ -47,12 +47,12 @@ styles.css               all the app's styles except the picture area
 sw.js                    the service worker: lets the app open offline; lists every file to save (FILES)
 manifest.webmanifest     the home-screen install settings (name, icons, portrait)
 assets/                  the tadpole, the app icon and its PNGs (made with headless Chrome), the font files
-data/stickers.json       the sticker list: id, group, label and the device's own emoji
+data/stickers.json       the sticker list: id, group, label, the device's own emoji, and words (the page words that pick it for an automatic picture)
 data/lessons.json        the lesson wording: lessons, planning questions, self-check and kind messages (read by lesson-screens.js and finish.js)
 data/examples.json       the example story for each lesson, with its "Find it" prompt
 data/known-words.txt     words Polish never questions (built by tools/build-words.mjs); data/extra-known.txt: everyday words it lacks (ok, gonna, wifi); data/common-words.txt: the only words Polish may suggest
 tools/build-words.mjs    rebuilds data/known-words.txt
-src/app.js               starts the app; draws the bookshelf and the page screen (Write and Picture modes);
+src/app.js               starts the app; draws the bookshelf and the page screen (words, keys, a small picture);
                          picks the other screens by location.hash
 src/ui.js                small helpers: make, button, plural, tapScale (taps under tablet zoom), the "not saved" mark (saveMark)
 src/typing.js            the writer's text and cursor, as plain functions
@@ -60,8 +60,9 @@ src/keyboard.js          the app's own keyboard and drawn writing area (mountWri
 src/book.js              a book as plain functions: pages, title (bookTitle), cover, backup file
 src/store.js             saving books and Tell it recordings on the device (the only file that uses IndexedDB)
 src/stickers.js          the picture area: placing, moving and sizing stickers (mountPicture)
+src/autopicture.js       pictures from a page's words: up to 3 stickers and a scene, never over the writer's own picture
 src/stickers.css         styles for the picture area and the sticker tray, grouped by kind (linked from index.html)
-src/scenes.js            the background scenes (sky gradient plus simple SVG shapes) behind a page's stickers
+src/scenes.js            the background scenes (sky gradient plus simple SVG shapes) behind a page's stickers; SCENE_WORDS picks one from a page's words
 src/reading.js           the reading view (showReading): one page at a time, with Read to me
 src/lessons.js           the lesson path as plain functions: which lesson is next, the self-check, tips, the find check
 src/lesson-screens.js    lesson card, "Plan your story", example story with "Find it", the page screen's reminder and idea cards, the second shelf; loads data/lessons.json and examples.json if they exist
@@ -76,7 +77,7 @@ src/sentences.js         cuts a page's text into sentences for reading aloud
 src/polish.js            spelling suggestions for the Polish step: loadWordLists, wordsToAsk, applySuggestion
 src/polish-screen.js     the Polish step's screen ("Spelling check"): loads the word lists when reached, one word at a time
 src/voice.js             picks the best English voice on the device; never an online one
-src/finish.js            after Finish (showFinish): title, author name, cover, then hear your book, the self-check,
+src/finish.js            after Finish (showFinish): title, "Fix up your pictures", author name, cover, then hear your book, the self-check,
                          one "make it better" job and the kind message (from data/lessons.json, once it is there)
 src/grownup.js           the grown-up page, one function per section: device check, Tell it switch, backup and restore, books, start over
 src/record.js            Tell it: recording a page (start, stop, isSupported, the 2-minute limit), playing it back, its row on the page screen (mountTellIt)
