@@ -24,6 +24,7 @@
 //   lesson-path.mjs                  the shelf's Lessons row, the Lessons screen (every lesson, ✓ ★ 🔒, Tadpole's books), a shelf that does not scroll, and opening lessons ahead on the grown-up page
 //   own-book.mjs                     "✏️ My own book": straight to page 1, 🎨 Picture while writing, a Finish with no lesson steps
 //   ownway.mjs                       lessons 20 to 24: Plan your own way (the story-part tiles), and Pick one thing to add at Finish
+//   save-lesson-book.mjs             a lesson book is saved from Let's write together on: on the shelf before a word, back into the lesson, "Written with Tadpole" first when read
 //   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with six books and Tadpole's books on the Lessons screen, finish and Edit, the lesson row
 //   reading-voice.mjs                the grown-up page's Reading voice: which voice, better or basic, Try the voice, choosing one, a voice that has gone
 //   gifts.mjs                        sticker gifts: a gift at the kind message, the sticker book (#gifts), one gift per book, the shelf's Stickers button
@@ -49,6 +50,7 @@ import { tryKitBooks, tryKitFits } from './screens/kit.mjs';
 import { tryOwnBook, tryLessonBookNoPicture, tryOwnBookNoLessons, tryOwnPictureFits } from './screens/own-book.mjs';
 import { tryPlanChoose, tryPickFix } from './screens/ownway.mjs';
 import { tryReadingVoice } from './screens/reading-voice.mjs';
+import { trySaveLessonBook } from './screens/save-lesson-book.mjs';
 import { tryGifts, tryStickersButton, tryGiftBookFits } from './screens/gifts.mjs';
 
 try {
@@ -86,6 +88,7 @@ try {
   await checkWith('I do, we do: Skip on each step, from the Lessons screen ends with Done, an unknown step shows the card (phone)', tryTeachSkips);
   await checkWith('I do, we do: every lesson\'s pages and every part fit, with the real wording (phone)', tryTeachFits);
   await checkWith('Lesson files without I do and we do: the card as before (phone)', tryTeachMissing);
+  await checkWith('Saving a lesson book: nothing done leaves none; Let\'s write together saves it, shelf, reload, back to the story cards, Finish, "Written with Tadpole" first (375x667)', trySaveLessonBook);
   await checkWith('Pictures from words: made on leaving a page, follow new words, every page at Finish, cover, never over the writer\'s (phone)', tryAutoPictures);
   await checkWith('Fix up your pictures: no Picture mode on the page, add, drag, two-tap move, bigger, remove, 12 limit, save, reorder pages, Prev/Next (phone)', tryStickers);
   await checkWith('Scenes and tray tabs: pick a scene, shelf cover, page screen, reading view, No scene (phone)', tryScenes);

@@ -541,6 +541,17 @@ button { font-family: inherit; }
 
 .read-voice { width: 100%; font-size: 1.1rem; }
 
+/* "🤝 Written with Tadpole": a lesson book's story from Let's write together, before page 1 (src/reading.js).
+   The writer's lines have the warm background of Let's write together, an orange edge, and a tag with an icon (never color alone). */
+.read-together { white-space: normal; }
+.together-title { margin: 0 0 8px; font-size: 1.1rem; color: var(--words-ink); }
+.together-lines { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.together-line { padding: 2px 8px; border-left: 4px solid transparent; border-radius: 8px; line-height: 1.35; }
+.together-line.line-writer,
+.together-line.line-chosen { background: #fff3d6; border-left-color: var(--go); }
+.together-tag { display: block; font-size: 0.7em; font-weight: 700; color: var(--muted); }
+.together-words { white-space: pre-wrap; overflow-wrap: break-word; }
+
 .read-text.read-empty { color: var(--muted); font-size: 1.1rem !important; }
 .read-nav { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
 .read-count { flex: 1; margin: 0; text-align: center; color: var(--muted); font-weight: 700; }
