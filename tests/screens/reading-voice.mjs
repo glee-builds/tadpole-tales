@@ -50,6 +50,25 @@ export async function tryReadingVoice() {
     if (tall < 48) return `a voice button is only ${tall}px tall`;
     await shot('grownup-voice', PHONE.width);
 
+    // Every voice on this device: all five English voices listed, the online and novelty ones without buttons.
+    await evaluate(`document.querySelector('.gu-all-voices').open = true`);
+    const rows = await evaluate(`[...document.querySelectorAll('.gu-all-voice')].map((row) => row.querySelector('.gu-all-name').textContent + ' | ' + row.querySelector('.gu-all-detail').textContent + ' | ' + row.querySelectorAll('button').length)`);
+    const wantRows = ['Samantha | en-US · Compact | 2', '✓ Ava (Enhanced) | en-US · Enhanced | 2', 'Daniel | en-GB · Compact | 2', 'Fred | en-US · a novelty voice: never used | 0', 'Online English | en-US · online: never used | 0'];
+    if (JSON.stringify(rows) !== JSON.stringify(wantRows)) return `the full voice list is ${JSON.stringify(rows)}`;
+    const small = await evaluate(`Math.min(...[...document.querySelectorAll('.gu-all-voice button, .gu-all-title')].map((b) => b.getBoundingClientRect().height))`);
+    if (small < 48) return `a button in the full voice list is only ${small}px tall`;
+    await shot('grownup-voice-all', PHONE.width);
+    await evaluate('window.__spoken.length = 0');
+    await tapOn('.gu-all-try', 2); // Daniel's ▶: a sample in that voice, nothing chosen
+    if (!await waitFor(`window.__spoken[0]?.voice === 'Daniel'`, 2)) return `▶ did not try Daniel: ${JSON.stringify(await evaluate('window.__spoken'))}`;
+    if (!(await evaluate(NOW)).includes('Ava')) return 'trying a voice changed the voice in use';
+    await tapOn('.gu-all-use', 2); // Use Daniel
+    if (!await waitFor(`${NOW}.includes('Daniel')`, 2)) return `Use did not choose Daniel: "${await evaluate(NOW)}"`;
+    await tapOn('.gu-voice-pick', 0); // back to the best one
+    if (!await waitFor(`${NOW}.includes('Ava')`, 2)) return 'The best one did not go back to Ava';
+    await evaluate(`document.querySelector('.gu-all-voices').open = false`);
+    await evaluate('window.__spoken.length = 0');
+
     // Try the voice: reads the sample, warmly, with the voice in use.
     await tapOn('.grownups .plain-button'); // the first button on the page: 🔊 Try the voice
     if (!await waitFor('window.__spoken.length >= 2', 3)) return 'Try the voice did not read the sample';
