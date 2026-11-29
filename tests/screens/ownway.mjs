@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  page, evaluate, waitFor, settle, HOME, open, press, tapOn, tapButton, noFields, fitProblem, STORE, saveNow,
+  page, evaluate, waitFor, settle, HOME, open, press, tapOn, tapButton, noFields, fitProblem, STORE, saveNow, tryItInYourBook,
 } from './lib.mjs';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}`, import.meta.url), 'utf8'));
@@ -52,7 +52,7 @@ async function toTiles(id) {
   await open('', HOME);
   await tapOn('.go');
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return false;
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   return waitFor(SHOWS('.plan-tiles'), 3);
 }
 
