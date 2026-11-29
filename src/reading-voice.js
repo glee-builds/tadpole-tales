@@ -99,19 +99,28 @@ export function drawReadingVoice(root, store) {
   };
 
   function drawAll(voices, using) {
-    const english = voices.filter((voice) => (voice.lang || '').toLowerCase().startsWith('en'));
-    allTitle.textContent = `Every voice on this device (${english.length} English, ${voices.length - english.length} other)`;
-    allList.replaceChildren(...(english.length ? [] : [make('p', 'gu-note', 'This device gives the app no English voices.')]),
-      ...english.map((voice) => {
-        const row = make('div', `gu-all-voice${voice === using ? ' gu-all-using' : ''}`);
-        const words = row.appendChild(make('div', 'gu-all-words'));
-        words.append(make('span', 'gu-all-name', `${voice === using ? '✓ ' : ''}${voice.name}`), make('span', 'gu-all-detail', voiceDetails(voice)));
-        if (scoreVoice(voice) > 0) {
-          row.append(button('pill plain-button gu-all-try', '▶', () => sample(voice)), button('pill plain-button gu-all-use', 'Use', () => pick(voice.voiceURI)));
-          row.children[1].setAttribute('aria-label', `Try ${voice.name}`);
-        }
-        return row;
-      }));
+    // Every voice, nothing left out: English ones first, then the rest, so a voice with an odd or empty language still shows.
+    const isEnglish = (voice) => (voice.lang || '').toLowerCase().startsWith('en');
+    const english = voices.filter(isEnglish);
+    const rest = voices.filter((voice) => !isEnglish(voice));
+    allTitle.textContent = `Every voice on this device (${english.length} English, ${rest.length} other)`;
+    const row = (voice) => {
+      const line = make('div', `gu-all-voice${voice === using ? ' gu-all-using' : ''}`);
+      const words = line.appendChild(make('div', 'gu-all-words'));
+      words.append(make('span', 'gu-all-name', `${voice === using ? '✓ ' : ''}${voice.name}`), make('span', 'gu-all-detail', voiceDetails(voice)));
+      if (scoreVoice(voice) > 0) {
+        const tryOne = line.appendChild(button('pill plain-button gu-all-try', '▶', () => sample(voice)));
+        tryOne.setAttribute('aria-label', `Try ${voice.name}`);
+        line.append(button('pill plain-button gu-all-use', 'Use', () => pick(voice.voiceURI)));
+      }
+      return line;
+    };
+    allList.replaceChildren(
+      ...(voices.length ? [] : [make('p', 'gu-note', 'This device gives the app no voices at all.')]),
+      ...english.map(row),
+      ...(rest.length ? [make('p', 'gu-note gu-all-other', 'Other languages:')] : []),
+      ...rest.map(row),
+    );
   }
 
   function draw() {
