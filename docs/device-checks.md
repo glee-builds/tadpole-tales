@@ -292,3 +292,7 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Plan your own way: ✏️ Start writing with nothing planned opens the book; with answers, 💡 Ideas shows them (2026-11-29) | | | |
 | Finish in lesson 20 to 24: Hear your book comes after the checks, then "Pick one thing to add" with a tile for each earlier move; every emoji shows (2026-11-29) | | | |
 | Pick one thing to add: a tile shows its job; ← back; ✏️ Add it opens the book; Not this time goes on to the end (2026-11-29) | | | |
+| Sticker gift: finish a book; the 🎁 at the kind message opens to a sticker; Add to my sticker book shows it on its page (2026-11-29) | | | |
+| Sticker gift: Edit and Finish the same book again: no gift (2026-11-29) | | | |
+| Sticker book: 📒 Stickers on the shelf; every cover and page fits; every sticker's emoji shows (no empty boxes) (2026-11-29) | | | |
+| Sticker book: same stickers after backup, Start over and restore (2026-11-29) | | | |

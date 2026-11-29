@@ -1,0 +1,147 @@
+// gifts.js: the sticker gifts and the sticker book, as plain functions.
+//
+// The first time a book reaches the end of Finish, the writer gets a gift with a
+// sticker inside, for the sticker book (drawn by src/gift-book.js). One gift per
+// book: finishing the same book again (Edit, then Finish) gives nothing new.
+// The gift comes after the writing, never during it.
+//
+// Copied from Lily Pad (kids-puzzles: src/stickers.js) and trimmed: two repos with
+// no build step can't share files, so a fix in one is copied to the other by hand.
+// Lily Pad's sticker book is 32 pages; this one starts with its first 8.
+//
+// Stickers are pictures the device already has (emoji), so there is nothing to
+// download. They are all Emoji 11.0 or older, so an older iPad shows them too
+// (tests/gifts.test.js checks). A gift is never a repeat: each one is a sticker
+// the writer doesn't have yet, until the book is full. After that, gifts are
+// shiny copies (a gold edge), each sticker once more, until every sticker is
+// shiny. Then rainbow copies (a rainbow edge) until every sticker is rainbow.
+//
+// What is saved (the `gifts` setting in src/store.js):
+//   { stickers: ['0-3', ...], shiny: [...], rainbow: [...], books: ['<book id>', ...] }
+// `books` holds the books that have given their gift.
+//
+// These are not the stickers in a book's pictures (src/stickers.js and data/stickers.json):
+// collected stickers are only for looking at in the sticker book.
+
+// The book's pages. Each sticker is [picture, name].
+export const PAGES = [
+  { name: 'The Pond', stickers: [['🐸', 'frog'], ['🦆', 'duck'], ['🐢', 'turtle'], ['🐟', 'fish'], ['🦢', 'swan'], ['🐌', 'snail'], ['🦎', 'lizard'], ['🌸', 'blossom'], ['🌾', 'reeds'], ['🍃', 'leaf'], ['🐿️', 'chipmunk'], ['🦝', 'raccoon'], ['🐊', 'crocodile'], ['🌼', 'daisy'], ['🌿', 'fern']] },
+  { name: 'Animals', stickers: [['🐶', 'dog'], ['🐱', 'cat'], ['🐰', 'rabbit'], ['🦊', 'fox'], ['🐻', 'bear'], ['🐼', 'panda'], ['🐨', 'koala'], ['🦁', 'lion'], ['🐯', 'tiger'], ['🐘', 'elephant'], ['🦒', 'giraffe'], ['🦓', 'zebra'], ['🐵', 'monkey'], ['🦘', 'kangaroo'], ['🦔', 'hedgehog']] },
+  { name: 'The Sea', stickers: [['🐳', 'whale'], ['🐬', 'dolphin'], ['🦈', 'shark'], ['🐙', 'octopus'], ['🦀', 'crab'], ['🦞', 'lobster'], ['🐠', 'tropical fish'], ['🐡', 'puffer fish'], ['🦑', 'squid'], ['🐚', 'shell'], ['🦐', 'shrimp'], ['🐧', 'penguin'], ['🐋', 'blue whale'], ['⚓', 'anchor'], ['⛵', 'sailboat']] },
+  { name: 'Bugs and Birds', stickers: [['🦋', 'butterfly'], ['🐝', 'bee'], ['🐞', 'ladybug'], ['🐛', 'caterpillar'], ['🐜', 'ant'], ['🦗', 'cricket'], ['🕊️', 'dove'], ['🦉', 'owl'], ['🦜', 'parrot'], ['🦅', 'eagle'], ['🐦', 'bird'], ['🦚', 'peacock'], ['🐥', 'chick'], ['🥚', 'egg'], ['🐓', 'rooster']] },
+  { name: 'Yummy', stickers: [['🍎', 'apple'], ['🍌', 'banana'], ['🍓', 'strawberry'], ['🍉', 'watermelon'], ['🍇', 'grapes'], ['🍊', 'orange'], ['🍍', 'pineapple'], ['🥕', 'carrot'], ['🌽', 'corn'], ['🍕', 'pizza'], ['🥞', 'pancakes'], ['🧁', 'cupcake'], ['🍪', 'cookie'], ['🍦', 'ice cream'], ['🥨', 'pretzel']] },
+  { name: 'Sky and Space', stickers: [['☀️', 'sun'], ['🌙', 'moon'], ['⭐', 'star'], ['🌈', 'rainbow'], ['☁️', 'cloud'], ['⚡', 'lightning'], ['❄️', 'snowflake'], ['🌍', 'Earth'], ['🌠', 'shooting star'], ['🚀', 'rocket'], ['🛰️', 'satellite'], ['☄️', 'comet'], ['🔭', 'telescope'], ['🌋', 'volcano'], ['🌊', 'wave']] },
+  { name: 'On the Go', stickers: [['🚲', 'bike'], ['🛴', 'scooter'], ['🚗', 'car'], ['🚌', 'bus'], ['🚂', 'train'], ['🚜', 'tractor'], ['🚒', 'fire truck'], ['🚁', 'helicopter'], ['✈️', 'airplane'], ['🎈', 'balloon'], ['🛶', 'canoe'], ['🚤', 'speedboat'], ['🛷', 'sled'], ['🚠', 'cable car'], ['🛹', 'skateboard']] },
+  { name: 'Play', stickers: [['⚽', 'soccer ball'], ['🏀', 'basketball'], ['🎯', 'bullseye'], ['🎨', 'paint'], ['🎸', 'guitar'], ['🥁', 'drum'], ['🎺', 'trumpet'], ['🧩', 'puzzle piece'], ['🎻', 'violin'], ['🎲', 'dice'], ['🧸', 'teddy bear'], ['🎪', 'circus tent'], ['🏰', 'castle'], ['👑', 'crown'], ['🏆', 'trophy']] },
+  // Pages added later go at the end, and stickers already here never move:
+  // a sticker is saved by its page and place ("0-3"), so moving one would
+  // change what a writer owns (tests/gifts.test.js checks the first 8 pages).
+];
+
+/** Every sticker as { id, picture, name, page }. The id is "page-place", both counted from 0. */
+export const STICKERS = PAGES.flatMap((page, p) =>
+  page.stickers.map(([picture, name], i) => ({ id: `${p}-${i}`, picture, name, page: p })));
+
+const KNOWN = new Set(STICKERS.map((s) => s.id));
+
+export const stickerById = (id) => STICKERS.find((s) => s.id === id);
+
+// A fixed shuffle (the same on every device), so the book fills in all over rather than
+// one page at a time. Lily Pad uses seed.js for this; here it is a few lines of its own.
+function shuffled(list, text) {
+  let state = 0x811c9dc5; // the text becomes a number (FNV-1a)...
+  for (let i = 0; i < text.length; i++) state = Math.imul(state ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  const random = () => { // ...which starts a repeatable random number generator (mulberry32)
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+// The order gifts are given in.
+const ORDER = shuffled(STICKERS.map((s) => s.id), 'sticker-gifts');
+
+// The copies a sticker can be won as once the book is full, in order.
+export const TIERS = ['shiny', 'rainbow'];
+
+/** An empty collection: no stickers, and no book has given its gift. */
+export const emptyCollection = () => ({ stickers: [], shiny: [], rainbow: [], books: [] });
+
+const STICKER_ID = /^\d{1,3}-\d{1,3}$/; // "page-place"; a later version's pages are kept too
+const BOOK_ID = /^[\w-]{1,100}$/;       // the same as a book's id in src/book.js
+const listOf = (value, pattern, most) => (Array.isArray(value)
+  ? [...new Set(value.filter((one) => typeof one === 'string' && pattern.test(one)))].slice(0, most)
+  : []);
+
+/**
+ * A collection read from the store or a backup file, made safe: each list holds only
+ * ids of the right shape, each once. Anything else (missing, damaged) is an empty collection.
+ */
+export function collectionOf(value) {
+  const safe = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  return {
+    stickers: listOf(safe.stickers, STICKER_ID, 5000),
+    shiny: listOf(safe.shiny, STICKER_ID, 5000),
+    rainbow: listOf(safe.rainbow, STICKER_ID, 5000),
+    books: listOf(safe.books, BOOK_ID, 20000),
+  };
+}
+
+/** How many of this version's stickers are in `list` (an id from a newer version is not counted). */
+export const known = (list) => list.filter((id) => KNOWN.has(id)).length;
+
+/**
+ * The next gift for `collection`: a new sticker; or, with a full book, a shiny copy
+ * ({ ...sticker, tier: 'shiny' }); or, with those full too, a rainbow copy; or null
+ * once every sticker is rainbow.
+ */
+export function nextSticker(collection) {
+  const { stickers, shiny, rainbow } = collectionOf(collection);
+  const fresh = ORDER.find((id) => !stickers.includes(id));
+  if (fresh) return stickerById(fresh);
+  for (const [tier, have] of [['shiny', shiny], ['rainbow', rainbow]]) {
+    const again = ORDER.find((id) => !have.includes(id));
+    if (again) return { ...stickerById(again), tier };
+  }
+  return null;
+}
+
+/** The gift book `bookId` gives: its sticker, or null if the book gave its gift already (or every sticker is rainbow). */
+export function giftFor(collection, bookId) {
+  if (collectionOf(collection).books.includes(bookId)) return null;
+  return nextSticker(collection);
+}
+
+/**
+ * The collection once book `bookId` has given `sticker` (from giftFor): the sticker goes
+ * in its list, and the book is marked as having given its gift. Giving it again changes nothing.
+ */
+export function keepGift(collection, bookId, sticker) {
+  const now = collectionOf(collection);
+  if (now.books.includes(bookId)) return now;
+  const list = sticker?.tier ?? 'stickers';
+  const add = (ids, id) => (id && !ids.includes(id) ? [...ids, id] : ids);
+  return { ...now, [list]: add(now[list], sticker?.id), books: [...now.books, bookId] };
+}
+
+/** A collection from a backup put together with the one on the device: nothing either has is lost. */
+export function mergeCollections(device, backup) {
+  const a = collectionOf(device);
+  const b = collectionOf(backup);
+  return collectionOf(Object.fromEntries(Object.keys(a).map((key) => [key, [...a[key], ...b[key]]])));
+}
+
+/** The id of the sticker given last (the newest copy), or undefined. */
+export function newestOf(collection) {
+  const { stickers, shiny, rainbow } = collectionOf(collection);
+  const list = [rainbow, shiny, stickers].find((one) => one.length);
+  return list && list[list.length - 1];
+}

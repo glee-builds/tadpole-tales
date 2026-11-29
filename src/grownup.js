@@ -9,6 +9,7 @@ import { loadBooks, saveBook, deleteBook, startOver, getSetting, setSetting } fr
 import { makeBackup, backupName, readBackup, mergeBooks, isNewer, bookTitle, BACKUP_LIMIT } from './book.js';
 import { isSupported as canRecord, start as startRecording, stop as stopRecording, play, stopPlaying } from './record.js';
 import { mergeProgress } from './lessons.js';
+import { mergeCollections } from './gifts.js';
 import { loadLessonData } from './lesson-screens.js';
 import { drawLessonOpener } from './lesson-path.js';
 import { drawReadingVoice } from './reading-voice.js';
@@ -323,7 +324,7 @@ function drawTellIt(root) {
 function drawBackup(root, onRestored) {
   root.append(
     make('h2', '', 'Back up and restore'),
-    make('p', 'gu-note', 'A backup is one file with every book. Save it somewhere safe, such as Files or iCloud Drive. Restoring only adds books that aren\'t on the shelf; it never changes or removes one.'),
+    make('p', 'gu-note', 'A backup is one file with every book and the sticker book. Save it somewhere safe, such as Files or iCloud Drive. Restoring only adds books that aren\'t on the shelf; it never changes or removes one.'),
   );
   const last = root.appendChild(make('p', 'gu-note'));
   const showLast = (when) => { last.textContent = when ? `Last backup: ${shortDate(when)}` : 'No backup yet.'; };
@@ -412,7 +413,7 @@ function drawBooks(root, onFile) {
 /** Every book and setting a backup holds, as a file ready to share. */
 async function backupFile(books) {
   const now = Date.now();
-  const backup = makeBackup({ books, author: await getSetting('author'), progress: await getSetting('progress') }, now);
+  const backup = makeBackup({ books, author: await getSetting('author'), progress: await getSetting('progress'), gifts: await getSetting('gifts') }, now);
   return new File([JSON.stringify(backup)], backupName(now), { type: 'application/json' });
 }
 
@@ -460,6 +461,8 @@ async function restore(chosen) {
     // The name comes back only if this device has none. Lesson progress is merged: no opened lesson is lost.
     if (found.author && !(await getSetting('author'))) await setSetting('author', found.author);
     if (Object.keys(found.progress).length) await setSetting('progress', mergeProgress(await getSetting('progress'), found.progress));
+    // The sticker book is merged too: no sticker is lost, and a book that gave its gift never gives another.
+    if (Object.values(found.gifts).some((list) => list.length)) await setSetting('gifts', mergeCollections(await getSetting('gifts'), found.gifts));
   } catch {
     settingsSaved = false;
   }

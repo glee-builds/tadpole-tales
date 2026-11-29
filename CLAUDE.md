@@ -23,6 +23,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 - **Writing:** the writer makes up the story and writes the words themself. Spelling never interrupts writing. Offering spelling corrections is only ever at the end of a book.
 - **No grammar:** grammar and punctuation are never taught, checked, or corrected.
 - **No AI** in the app for now.
+- **Sticker gifts:** the first time a book reaches Finish's kind message it gives one gift: a new sticker for the sticker book (`src/gifts.js`, the `gifts` setting, in backups). Never during writing, and no counts of books, streaks or points. Collected stickers are only for looking at.
 - **Pictures:** stickers only. No freehand drawing. Writing comes first: a page's picture is made from its words when the writer leaves the page (`src/autopicture.js`), and in a lesson book changed by hand only at the end, in Finish's "Fix up your pictures". The writer's own book ("✏️ My own book", `own: true`, no lesson) can also change a page's picture while writing, with "🎨 Picture".
 
 ## Design rules
@@ -42,7 +43,7 @@ This project also adds:
 ## Repo layout
 
 ```
-index.html               the one page: the bookshelf's markup; app.js fills it in; links styles.css and src/stickers.css
+index.html               the one page: the bookshelf's markup (with its 📒 Stickers button); app.js fills it in; links styles.css and the src/*.css files
 styles.css               all the app's styles except the picture area
 sw.js                    the service worker: lets the app open offline; lists every file to save (FILES)
 manifest.webmanifest     the home-screen install settings (name, icons, portrait)
@@ -84,6 +85,9 @@ src/polish-screen.js     the Polish step's screen ("Spelling check"): loads the 
 src/voice.js             picks the best English voice on the device (or the one a grown-up chose); never an online one
 src/finish.js            after Finish (showFinish): title, "Fix up your pictures", author name, cover, then hear your book, the self-check,
                          one "make it better" job (or "Pick one thing to add") and the kind message (from data/lessons.json, once it is there)
+src/gifts.js             sticker gifts as plain functions: the sticker book's pages, the next gift (never a repeat; then shiny, then rainbow), one gift per book, backup merge
+src/gift-book.js         drawing the gift at the end of Finish and the sticker book screen (#gifts: covers, then a page); copied from Lily Pad
+src/gift-book.css        styles for those (prefix gb-)
 src/grownup.js           the grown-up page, one function per section: device check, Tell it switch, backup and restore, books, start over
 src/reading-voice.js     the grown-up page's "Reading voice": which voice Read to me uses (better or basic), Try the voice, choose a voice, how to download a better one
 src/record.js            Tell it: recording a page (start, stop, isSupported, the 2-minute limit), playing it back, its row on the page screen (mountTellIt)

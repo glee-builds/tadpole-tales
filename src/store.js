@@ -4,7 +4,8 @@
 //   books       one record per book (see src/book.js), keyed by its id
 //   recordings  one Tell it recording per page: { id: '<book id>/<page id>', bytes, type },
 //               the sound as plain bytes (an ArrayBuffer) and its mime type. Never in a backup.
-//   settings    { key, value }: author, progress, lastBackup, tellIt (true once a grown-up turns Tell it on), voice (the voiceURI a grown-up chose for Read to me)
+//   settings    { key, value }: author, progress, lastBackup, tellIt (true once a grown-up turns Tell it on), voice (the voiceURI a grown-up chose for Read to me),
+//               gifts (the sticker book: src/gifts.js)
 //
 // Saving happens by itself. A screen calls saveSoon(book) after every change;
 // the book is saved 1 second after the last change, and at once when the app

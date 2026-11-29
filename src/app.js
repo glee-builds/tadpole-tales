@@ -9,6 +9,7 @@
 //   '#pick/<id>'          pick a lesson to keep in mind, once every lesson is done
 //   '#grown-ups'          the grown-up page
 //   '#lessons'            the Lessons screen: the lesson path and Tadpole's books (src/lessons-screen.js)
+//   '#gifts', '#gifts/<page>'   the sticker book: its covers, or one page (src/gift-book.js)
 //   '#lesson/...', '#kit/...', '#plan/...', '#example/...'   the lesson screens (src/lesson-screens.js)
 
 import { make, button, saveMark, plural } from './ui.js';
@@ -31,6 +32,8 @@ import { lessonsRow, showLessons, showCurrent } from './lessons-screen.js';
 import { currentLesson, pickOptions, withPickedLesson } from './lessons.js';
 import { setPlanAnswer, ideaCards } from './plan.js';
 import { tellItOn, mountTellIt } from './record.js';
+import { collectionOf } from './gifts.js';
+import { showGiftBook } from './gift-book.js';
 
 // The service worker (sw.js) saves the app's files so it opens without
 // internet. If the phone can't run one, the app works as before, online.
@@ -164,6 +167,9 @@ lessonButton.addEventListener('click', async () => {
   const pick = !lesson && pickOptions(progress, lessons.lessons).length > 0; // after the last lesson: pick one first
   location.hash = lesson ? `lesson/${book.id}/${lesson.id}/new` : pick ? `pick/${book.id}` : `plan/${book.id}/0`;
 });
+
+// "📒 Stickers" in the shelf's top row opens the sticker book.
+shelf.querySelector('.gb-shelf-button').addEventListener('click', () => { location.hash = 'gifts'; });
 
 // Not opened from the Home Screen: tell a grown-up the books may not be safe.
 if (!isInstalled()) shelf.querySelector('.install-note').textContent = INSTALL_NOTE;
@@ -561,6 +567,19 @@ async function showLessonsScreen(token) {
   showCurrent(screen);
 }
 
+// ---------- The sticker book ----------
+
+async function showGiftsScreen(page, token) {
+  let collection;
+  try { collection = collectionOf(await getSetting('gifts')); } catch { collection = collectionOf(); } // can't be read: shown empty
+  if (token !== shown) return;
+  screen = make('main', 'screen gifts-screen');
+  const at = /^\d+$/.test(page ?? '') ? Number(page) : null; // '#gifts/3': page 4; anything else: the covers
+  showGiftBook(screen, { collection, page: at, onBack: () => { location.hash = ''; } });
+  shelf.hidden = true;
+  document.body.append(screen);
+}
+
 // ---------- Choosing the screen ----------
 
 async function show() {
@@ -587,6 +606,7 @@ async function show() {
   else if (kind === 'finish' && id) await showFinishScreen(id, token);
   else if (lessonScreen && id) await showLessonRoute(parts, token);
   else if (kind === 'lessons') await showLessonsScreen(token);
+  else if (kind === 'gifts') await showGiftsScreen(id, token);
   else {
     shelf.hidden = true; // until the books are read, so an old shelf is never shown
     await showShelf(token);

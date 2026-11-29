@@ -32,6 +32,7 @@
 import { isScene } from './scenes.js';
 import { cleanKit, isPagePart } from './kit.js';
 import { planOf } from './plan.js';
+import { collectionOf } from './gifts.js';
 
 export const BOOK_FORMAT = 1; // bump only with an upgrade step in upgradeBook
 export const MAX_PAGES = 12;
@@ -277,14 +278,15 @@ export function newId() {
 
 // ---------- The backup file ----------
 //
-// { app: 'tadpole-tales', backup: 1, made, author, progress, books }
+// { app: 'tadpole-tales', backup: 1, made, author, progress, gifts, books }
+// `gifts` is the sticker book (src/gifts.js); a file made before stickers has none.
 // No recordings, ever. Restoring only adds books that aren't on the shelf.
 
 export const BACKUP_FORMAT = 1; // bump only with a matching step in readBackup
 
 /** The backup object for these books, made at `now` (ms). */
-export function makeBackup({ books, author = '', progress = {} }, now) {
-  return { app: 'tadpole-tales', backup: BACKUP_FORMAT, made: new Date(now).toISOString(), author, progress, books };
+export function makeBackup({ books, author = '', progress = {}, gifts }, now) {
+  return { app: 'tadpole-tales', backup: BACKUP_FORMAT, made: new Date(now).toISOString(), author, progress, gifts: collectionOf(gifts), books };
 }
 
 /** tadpole-tales-backup-YYYY-MM-DD.json, with the device's own date. */
@@ -295,7 +297,7 @@ export function backupName(now) {
 }
 
 /**
- * Read a backup file's text. Returns { books, author, progress, unreadable }
+ * Read a backup file's text. Returns { books, author, progress, gifts, unreadable }
  * (`unreadable` counts books in the file that couldn't be read), or throws
  * an Error whose message is a short sentence for a grown-up.
  */
@@ -323,6 +325,7 @@ export function readBackup(text) {
     books,
     author: asText(data.author).slice(0, NAME_LIMIT),
     progress: progressOf(data.progress),
+    gifts: collectionOf(data.gifts), // the sticker book, made safe (empty if the file has none)
     unreadable: data.books.length - books.length,
   };
 }
