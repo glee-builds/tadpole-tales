@@ -627,6 +627,14 @@ button { font-family: inherit; }
 .gu-voice-pick { display: flex; width: 100%; justify-content: flex-start; text-align: left; }
 .gu-voice-pick[aria-pressed="true"] { border-color: #166534; color: #166534; font-weight: 700; }
 .gu-voice-pick[aria-pressed="true"]::before { content: '✓'; }
+.gu-all-voices { margin: 8px 0; }
+.gu-all-title { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.gu-all-voice { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid #e5e7eb; }
+.gu-all-using .gu-all-name { color: #166534; }
+.gu-all-words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gu-all-name { font-weight: 700; overflow-wrap: anywhere; }
+.gu-all-detail { font-size: 0.85rem; color: #555; }
+.gu-all-try, .gu-all-use { flex: none; min-width: 56px; }
 .gu-steps { margin: 4px 0; padding-left: 24px; color: var(--muted); }
 .gu-steps li { margin: 4px 0; }
 
