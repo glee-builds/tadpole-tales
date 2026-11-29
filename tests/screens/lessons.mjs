@@ -60,7 +60,9 @@ export const tryLessons = withKits(async () => {
   // The example story's own address still works (the shelf uses it): read it, find it (a page), any tap lights the place, Done returns to the card.
   await evaluate(`location.hash = location.hash.replace('#lesson/', '#example/')`);
   if (!await waitFor(`document.querySelector('.read-page') && document.querySelector('.screen-title')?.textContent === "Dot's Snow Friend"`, 3)) return 'the example story did not open';
-  if (await evaluate(`document.querySelectorAll('.read-art .sticker').length`) < 1) return 'the example story shows no stickers';
+  // Lesson 1's story is drawn (assets/stories/): the drawing loads, in place of the stickers.
+  if (!await waitFor(`document.querySelector('.read-art img.drawing')?.naturalWidth > 0`, 3)) return 'the example story shows no drawing';
+  if (await evaluate(`document.querySelectorAll('.read-art .sticker').length`) > 0) return 'the example story shows stickers over its drawing';
   if (!await evaluate(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Read to me')) || document.querySelector('.read-voice').hidden`)) return 'no Read to me';
   if (await fitProblem()) return `the example story: ${await fitProblem()}`;
   await tapButton('Find it');

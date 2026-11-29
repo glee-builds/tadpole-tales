@@ -34,7 +34,11 @@ export async function tryTeachPath(w) {
   await tapButton('Learn it with Tadpole');
   if (!await waitFor(`${SCREEN('Watch Tadpole')} && location.hash.endsWith('/new/watch')`, 3)) return 'Learn it with Tadpole did not open Watch Tadpole';
   if (await text('.read-count') !== `Page 1 of ${example.pages.length}`) return `Watch Tadpole starts on "${await text('.read-count')}"`;
-  if (await evaluate(`document.querySelectorAll('.teach-art .sticker').length`) < 1) return 'Watch Tadpole shows no picture';
+  // A drawn page (assets/stories/) shows its drawing; any other page its stickers.
+  const pictured = example.pages[0].drawing
+    ? `document.querySelector('.teach-art img.drawing')?.naturalWidth > 0`
+    : `document.querySelectorAll('.teach-art .sticker').length > 0`;
+  if (!await waitFor(pictured, 3)) return 'Watch Tadpole shows no picture';
   if (await text('.think-mark') !== example.think[0].sentence) return `the marked sentence is "${await text('.think-mark')}"`;
   if (await text('.say-main') !== example.think[0].say) return `Tadpole says "${await text('.say-main')}"`;
   if (!await evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Prev')).disabled`)) return '‹ Prev works on page 1';
