@@ -35,6 +35,26 @@ test('a finished book finished again (after Edit) opens no lesson, even after an
   assert.equal(openedLessons(progress, lessons).length, 3);
 });
 
+test("the writer's own book gets no lesson and moves no lesson on", () => {
+  const progress = { 'lesson-beginning-middle-end': true };
+  const own = { ...book('own-1', 'x'), own: true };
+  const done = finishLesson(own, progress, lessons);
+  assert.equal(done.lesson, null);
+  assert.equal(done.progress, progress); // the same progress: nothing to save
+  assert.equal(currentLesson(done.progress, lessons).id, lessons[0].id);
+  assert.equal(finishLesson(own, undefined, lessons).progress, undefined);
+  assert.ok(!Object.keys(finishLesson(own, progress, lessons).progress).some((key) => key.startsWith('done-')));
+});
+
+test("the writer's own book has no self-check, spiral or job, even with a lesson field from a damaged backup", () => {
+  const own = { ...book('own-2', 'one', 'two', 'three'), own: true, lesson: lessons[1].id };
+  const plan = lessonPlan(lessons, own);
+  assert.deepEqual(plan, { lesson: null, check: null, spiral: null, job: null, moves: [] });
+  assert.deepEqual(stepsFor('pip', data, plan), ['title', 'pictures', 'cover', 'hear', 'polish', 'kind']);
+  assert.deepEqual(stepsFor('', data, plan), ['title', 'pictures', 'name', 'cover', 'hear', 'polish', 'kind']);
+  assert.equal(kindWords(data, plan.lesson, []), data.messages.finished);
+});
+
 test('after the last lesson a book gets no lesson and nothing more opens', () => {
   const all = openLessonAfterFinish(openAllLessons({}, lessons), lessons, 'last'); // every lesson done
   const done = finishLesson(book('z', 'x'), all, lessons);

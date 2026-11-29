@@ -193,15 +193,28 @@ Tell it records the writer telling a page out loud. It is off until a grown-up t
 
 ## 20. The Lessons row and the Lessons screen
 
-The bookshelf keeps to your books. Lessons take one row there, **📖 Lessons**, just above **+ Make a new book**; it opens the Lessons screen with every lesson and Tadpole's books. Do this on both devices.
+The bookshelf keeps to your books. Lessons take one row there, **📖 Lessons**, just above **📖 Next lesson** and **✏️ My own book**; it opens the Lessons screen with every lesson and Tadpole's books. Do this on both devices.
 
-1. Start over (or use a device with no books). The bookshelf shows the heading, "No books yet", the **📖 Lessons** row, **+ Make a new book**, and the grown-up and Refresh buttons, all without scrolling. The row says **Lesson 1 of 24 · Beginning, middle, end**.
+1. Start over (or use a device with no books). The bookshelf shows the heading, "No books yet", the **📖 Lessons** row, **📖 Next lesson** and **✏️ My own book**, and the grown-up and Refresh buttons, all without scrolling. The row says **Lesson 1 of 24 · Beginning, middle, end**.
 2. Make 4 books and finish them. The shelf still fits without scrolling (each card has its small cover, **✓ Finished**, the page count and **✎ Edit**). With more books, only the books list scrolls; the row and the buttons under it stay put.
 3. Tap the **📖 Lessons** row. The Lessons screen opens: **←** and "Lessons" at the top, then all 24 lessons in their units (Story shape, What makes it go, Bring it to life, Bigger stories, Author's choices), two across. The lesson for the next book has an orange edge, a **★** and "· Next". Lessons already open have a teal **✓**. The rest are grey with a dashed edge and a **🔒**, with "🔒 Finish a book to open the next lesson." under them. Below them is **🐸 Tadpole's books**. Only the list scrolls; **←** stays at the top.
 4. Tap a **🔒** lesson. It wiggles a little and nothing opens.
 5. Tap the **★** lesson. Its lesson card opens; tap **✓ Done** to go back to the Lessons screen. Tap **←** to go back to the shelf.
 6. Press and hold **For grown-ups**. Under **Lessons** it says how many are open and which lesson the next new book teaches. Tap **Open the next lesson**: the count goes up by one. Tap **←**: the shelf's row now names the next lesson and says **✓ 1 done**; on the Lessons screen the old **★** lesson now has a **✓**, and the next one has the **★**.
 7. Optional (it can only be undone with **Start over**): on the grown-up page tap **Open all lessons…**, then **Yes, open all**. On the Lessons screen all are open; the last lesson has the **★**.
+
+## 21. My own book
+
+The bookshelf has two buttons under the Lessons row: **📖 Next lesson** and **✏️ My own book**. Do this on both devices.
+
+1. Start over. The shelf shows both buttons side by side, with no scrolling.
+2. Tap **✏️ My own book**. Page 1 opens straight away: no lesson card, no story cards, no planning, no lesson line at the top. The top row has **←**, **🎨 Picture** and **✓ Finish**.
+3. Type "a cat at the beach". Tap **🎨 Picture**. The page's picture opens with the sticker tray: a cat and a beach are already there (made from the words), and the words show under the picture. Add a sticker, move it, make it bigger.
+4. Tap **✓ Done**. The words come back, and the small picture shows the stickers. Tap the small picture: the picture opens again. Tap **←** to go back to the words.
+5. Type more words and go to the next page with **Next ›**. Go back: page 1's picture is still the one you made.
+6. Tap **✓ Finish**. The steps are the title, Fix up your pictures, the author name (first time only), the cover, Hear your book and the kind message. There is no "tap a page" check and no "Make it better" job.
+7. Back on the shelf, the **📖 Lessons** row still names the same lesson as before: an own book never moves the lessons on.
+8. Tap **📖 Next lesson**: the lesson card opens as before. In a lesson book there is no **🎨 Picture** button.
 
 ## Results
 

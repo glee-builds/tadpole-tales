@@ -19,6 +19,8 @@
 // Both are there only when true.
 // A story kit book (kit.js) also has `kit` ({ <story part>: <card id> }, the cards picked)
 // and its pages a `part` (beginning, middle, end ...). Both are optional, so still format 1.
+// `own: true` marks the writer's own book ("✏️ My own book" on the shelf): no lesson, no story kit,
+// no planning, and the page screen has a 🎨 Picture button. Only there when true, so still format 1.
 // The 300-character limit per page is kept by typing.js while the writer types.
 // setPageText stores whatever it is given, so a book's words are never cut.
 
@@ -45,6 +47,12 @@ export function newBook(id, now) {
     pages: [newPage()],
   };
 }
+
+/** A new book of the writer's own (no lesson): one empty page, marked `own`. */
+export const newOwnBook = (id, now) => ({ ...newBook(id, now), own: true });
+
+/** True for the writer's own book (see newOwnBook): pictures can be made while writing, and Finish opens no lesson. */
+export const isOwnBook = (book) => book?.own === true;
 
 export const canAddPage = (book) => book.pages.length < MAX_PAGES;
 
@@ -150,7 +158,7 @@ export const isNewer = (book) => book.format > BOOK_FORMAT;
  * numeric x, y and size is left out, `finished` is true or false, and the
  * dates are numbers. A page's or the cover's `scene` is kept only if it is
  * a scene id this version knows (scenes.js); anything else is dropped, so it
- * never reaches a class name. A page's `pictureByWriter` and `autoPicture` are kept only if
+ * never reaches a class name. The book's `own`, a page's `pictureByWriter` and `autoPicture` are kept only if
  * exactly true. A story kit's `kit` keeps only known parts with a card-like id, and a page's
  * `part` only a known part (kit.js). Every page gets a unique id (see newPage). Throws
  * 'not a book' without a good id (see ID).
@@ -173,11 +181,12 @@ export function upgradeBook(record) {
       ...(page?.autoPicture === true && { autoPicture: true }),
     }, page?.scene), page?.part);
   });
-  const { kit: _kit, ...rest } = record;
+  const { kit: _kit, own: _own, ...rest } = record;
   const kit = cleanKit(record.kit);
   return {
     ...rest,
     ...(kit && { kit }),
+    ...(record.own === true && { own: true }), // only exactly true: anything else is dropped
     format: BOOK_FORMAT,
     created,
     changed: time(record.changed) ?? created,
