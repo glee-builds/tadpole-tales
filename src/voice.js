@@ -55,15 +55,37 @@ export function isBetterVoice(voice) {
   return /siri/i.test(text) || (/premium|enhanced|natural/i.test(text) && !COMPACT.test(text));
 }
 
-/** The best voice in a list (from speechSynthesis.getVoices()), or null if the device has none that is good enough (the app then says nothing). */
+// Voices that were asked to speak and never started. Some iPads list a voice
+// that gives no sound at all, so it is remembered (by voiceURI, in
+// localStorage: a small list, not the writer's books) and pickVoice skips it
+// from then on. A voice a grown-up chose is still used.
+const SILENT_KEY = 'tadpole-tales.silentVoices';
+const sessionSilent = new Set(); // also kept here, for when storage is off
+export function silentVoices() {
+  try { return new Set([...JSON.parse(localStorage.getItem(SILENT_KEY) || '[]'), ...sessionSilent]); } catch { return new Set(sessionSilent); }
+}
+export function markSilent(uri) {
+  if (!uri) return;
+  sessionSilent.add(uri);
+  try { localStorage.setItem(SILENT_KEY, JSON.stringify([...silentVoices()])); } catch { /* storage is off: skipped until the app closes */ }
+}
+export const isSilent = (voice) => silentVoices().has(voice.voiceURI);
+
+/** How long a line may take to start before its voice counts as silent. */
+export const START_WAIT = 1200;
+
+/** The best voice in a list (from speechSynthesis.getVoices()), or null if the device has none that is good enough (the app then says nothing). Silent voices are skipped, unless every voice is silent. */
 export function pickVoice(voices) {
-  let best = null;
-  let bestScore = 0;
-  for (const voice of voices) {
-    const score = scoreVoice(voice);
-    if (score > bestScore) [best, bestScore] = [voice, score];
-  }
-  return best;
+  const best = (skip) => {
+    let found = null;
+    let foundScore = 0;
+    for (const voice of voices) {
+      const score = scoreVoice(voice);
+      if (score > foundScore && !(skip && isSilent(voice))) [found, foundScore] = [voice, score];
+    }
+    return found;
+  };
+  return best(true) ?? best(false);
 }
 
 /** The voices a grown-up may choose from: usable ones only, best first, each voiceURI once, at most `most`. */

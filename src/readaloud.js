@@ -5,7 +5,7 @@
 // speaker (queueOf, wordSpan) is plain functions with tests.
 
 import { splitSentences } from './sentences.js';
-import { chooseVoice, canSpeak } from './voice.js';
+import { chooseVoice, chosenVoice, canSpeak, markSilent, START_WAIT } from './voice.js';
 
 const HAS_SOUND = /[\p{L}\p{N}]/u; // "..." or "?" alone has nothing to say
 
@@ -58,7 +58,8 @@ export function wordSpan(sentence, charIndex, charLength) {
 export function readAloud(pages, { onSentence, onWord, onDone, sound } = {}) {
   const queue = queueOf(pages);
   const synth = canSpeak() ? window.speechSynthesis : null;
-  const voice = synth ? chooseVoice(synth.getVoices()) : null;
+  let voice = synth ? chooseVoice(synth.getVoices()) : null;
+  let retried = false; // a silent voice is swapped once per reading
   if (!voice || !queue.length) { onDone?.(); return () => {}; }
   const how = { ...READING, ...sound };
 
@@ -88,6 +89,25 @@ export function readAloud(pages, { onSentence, onWord, onDone, sound } = {}) {
     const { pageIndex, start, end, text } = queue[i];
     onSentence?.(pageIndex, { start, end, text });
     const utterance = new SpeechSynthesisUtterance(text);
+    // A voice the device lists but never speaks with: if the first sentence hasn't started in time,
+    // skip that voice from now on and start again with the next best one (only for the automatic pick).
+    let started = false;
+    utterance.onstart = () => { started = true; };
+    if (i === 0 && !retried && voice.voiceURI !== chosenVoice()) {
+      setTimeout(() => {
+        if (stopped || started || synth.speaking) return;
+        retried = true;
+        markSilent(voice.voiceURI);
+        const other = chooseVoice(synth.getVoices());
+        if (!other || other === voice) return;
+        voice = other;
+        playing.delete(utterance);
+        utterance.onend = utterance.onerror = null;
+        synth.cancel();
+        // A line spoken right after a cancel can be swallowed on iPhones: wait a moment first.
+        setTimeout(() => next(0), 150);
+      }, START_WAIT);
+    }
     utterance.voice = voice;
     utterance.lang = voice.lang;
     utterance.rate = how.rate;
@@ -99,6 +119,7 @@ export function readAloud(pages, { onSentence, onWord, onDone, sound } = {}) {
       if (span) onWord?.(pageIndex, span.start, span.end);
     };
     utterance.onend = () => {
+      started = true; // some browsers never say "start", but a line that ended was heard
       playing.delete(utterance);
       const wait = pauseAfter(queue, i, how);
       if (wait > 0) pause = setTimeout(() => next(i + 1), wait);

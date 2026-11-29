@@ -121,6 +121,17 @@ test('chooseVoice keeps the grown-up\'s voice while it is usable, and otherwise 
   assert.equal(chooseVoice([], daniel), null);
 });
 
+test('pickVoice skips a voice marked silent, but uses it if nothing else is left', async () => {
+  const { markSilent } = await import('../src/voice.js');
+  const ava = { name: 'Ava (Premium)', lang: 'en-US', localService: true, voiceURI: 'pick-silent-ava' };
+  const sam = { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 'pick-silent-sam' };
+  assert.equal(pickVoice([ava, sam]), ava);
+  markSilent(ava.voiceURI);
+  assert.equal(pickVoice([ava, sam]), sam);
+  assert.equal(pickVoice([ava]), ava); // every voice silent: still try the best one
+  assert.equal(chooseVoice([ava, sam], ava.voiceURI), ava); // a grown-up's choice is kept
+});
+
 test('voiceKind and voiceDetails describe each voice in the full list', async () => {
   const { voiceKind, voiceDetails } = await import('../src/reading-voice.js');
   const premium = { name: 'Ava (Premium)', lang: 'en-US', localService: true, voiceURI: 'com.apple.voice.premium.en-US.Ava' };
@@ -137,4 +148,8 @@ test('voiceKind and voiceDetails describe each voice in the full list', async ()
   assert.equal(voiceDetails(online), 'en-GB · online: never used');
   assert.equal(voiceDetails(fred), 'en-US · a novelty voice: never used');
   assert.equal(voiceDetails(french), 'fr-FR · Compact · not English');
+  const { markSilent } = await import('../src/voice.js');
+  const quiet = { name: 'Nathan', lang: 'en-US', localService: true, voiceURI: 'details-silent-nathan' };
+  markSilent(quiet.voiceURI);
+  assert.equal(voiceDetails(quiet), 'en-US · gave no sound here: skipped by automatic');
 });
