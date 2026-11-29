@@ -5,6 +5,7 @@
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
 
 import { evaluate, waitFor, settle, HOME, open, press, typed, tapOn, tapButton, noFields, fitProblem, STORE, saveNow, shot, lessonFiles } from './lib.mjs';
+import { tryTeachPath } from './teach.mjs';
 
 const text = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? null`);
 const hashIs = (start) => waitFor(`location.hash.startsWith(${JSON.stringify(start)})`, 3);
@@ -31,13 +32,15 @@ export const tryLessons = async () => {
   for (const part of ['Beginning, middle, end', 'Every story starts', 'Before', 'Dot planted a seed.', 'After', 'At last, a tall sunflower grew!']) {
     if (!card.includes(part)) return `the lesson card lacks "${part}"`;
   }
-  if (await evaluate(`!document.querySelector('.back') || ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('Look at an example')) || ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('Try it in your book'))`)) return 'the card lacks its buttons';
+  if (await evaluate(`!document.querySelector('.back') || ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('Learn it with Tadpole')) || ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('Try it in your book'))`)) return 'the card lacks its buttons';
+  if (await evaluate(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Look at an example'))`)) return 'the card still offers "Look at an example" (Watch Tadpole shows it)';
+  if (await evaluate(`[...document.querySelectorAll('.lesson-step')].map((s) => s.textContent).join('|')`) !== '👀 Watch|🤝 Together|✏️ Your book') return 'the card does not show the three steps';
   if (await fitProblem()) return `the lesson card: ${await fitProblem()}`;
   if (!await noFields()) return 'a text field on the lesson card';
   await shot('lesson-card-lessons', w);
 
-  // Look at an example: read it, find it (a page), any tap lights the place, Done returns to the card.
-  await tapButton('Look at an example');
+  // The example story's own address still works (the shelf uses it): read it, find it (a page), any tap lights the place, Done returns to the card.
+  await evaluate(`location.hash = location.hash.replace('#lesson/', '#example/')`);
   if (!await waitFor(`document.querySelector('.read-page') && document.querySelector('.screen-title')?.textContent === "Dot's Snow Friend"`, 3)) return 'the example story did not open';
   if (await evaluate(`document.querySelectorAll('.read-art .sticker').length`) < 1) return 'the example story shows no stickers';
   if (!await evaluate(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Read to me')) || document.querySelector('.read-voice').hidden`)) return 'no Read to me';
@@ -54,8 +57,11 @@ export const tryLessons = async () => {
   await tapButton('Done');
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 1'`, 3)) return 'Done did not go back to the lesson card';
 
+  // I do and we do, then Try it (you do).
+  const teach = await tryTeachPath(w);
+  if (teach) return teach;
+
   // Try it: Plan your story, five questions, one at a time.
-  await tapButton('Try it in your book');
   if (!await waitFor(`document.querySelector('.plan-question')?.textContent === 'Who is in your story? Give them a name.'`, 3)) return 'planning did not start with the first question';
   if (!await noFields()) return 'a text field on the planning screen';
   if (await fitProblem()) return `planning: ${await fitProblem()}`;
@@ -150,7 +156,7 @@ export const tryLessonPaths = async () => {
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'a shelf lesson button did not open its card';
   if (!(await text('.lesson-card')).includes('Bo the bear sat by the river.')) return 'the shelf lesson card shows the wrong lesson';
   if (await evaluate(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Try it'))`)) return 'a lesson reread from the shelf offers "Try it in your book"';
-  await tapButton('Look at an example');
+  await evaluate(`location.hash = location.hash.replace('#lesson/', '#example/')`); // the card has Watch Tadpole instead; the example's own address still works
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Pip and the Stars'`, 3)) return 'the example did not open from the lesson card';
   await tapOn('.read-action');
   if (!await waitFor(`document.querySelector('.find-prompt')?.textContent === 'Tap where Pip wants something.'`, 3)) return 'the sentence prompt is wrong';
@@ -164,7 +170,7 @@ export const tryLessonPaths = async () => {
   await tapButton('Done');
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'Done did not return to the lesson card';
   // Skip is there too, and leaves with nothing lit.
-  await tapButton('Look at an example');
+  await evaluate(`location.hash = location.hash.replace('#lesson/', '#example/')`);
   await waitFor(SHOWS('.read-action'), 3);
   await tapOn('.read-action');
   await waitFor(SHOWS('.find-prompt'), 3);

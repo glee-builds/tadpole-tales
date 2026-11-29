@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { splitSentences } from '../src/sentences.js';
 import { LIMIT } from '../src/typing.js';
+import { thinkStops, weDoOf } from '../src/teach.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 const { planning, lessons, messages } = load('lessons.json');
@@ -73,5 +74,49 @@ test('examples: one per lesson, stickers that exist, short pages, and a find tha
       const found = splitSentences(e.pages[f.page].text).filter((s) => s.text === f.sentence);
       assert.equal(found.length, 1, `${at}.find.sentence "${f.sentence}" must be exactly one sentence on page ${f.page + 1}`);
     }
+  }
+});
+
+// I do, we do (src/teach.js). Short is the point: I do and we do together should take about 3 minutes.
+const short = (value, most, where) => {
+  words(value, where);
+  assert.ok(value.length <= most, `${where} has ${value.length} characters; keep it to ${most}`);
+};
+
+test('I do: every example has 2 or 3 think-aloud stops, each on its own page, pointing at one real sentence', () => {
+  for (const e of examples) {
+    const at = `example "${e.lesson}"`;
+    assert.ok(Array.isArray(e.think) && e.think.length >= 2 && e.think.length <= 3, `${at}.think must be a list of 2 or 3 stops`);
+    assert.equal(new Set(e.think.map((t) => t.page)).size, e.think.length, `${at}.think: one stop per page at most`);
+    e.think.forEach((t, i) => {
+      const where = `${at}.think[${i}]`;
+      assert.ok(Number.isInteger(t.page) && t.page >= 0 && t.page < e.pages.length, `${where}.page must be 0 to ${e.pages.length - 1}`);
+      const found = splitSentences(e.pages[t.page].text).filter((s) => s.text === t.sentence);
+      assert.equal(found.length, 1, `${where}.sentence "${t.sentence}" must be exactly one sentence on page ${t.page + 1}`);
+      short(t.say, 80, `${where}.say`);
+      assert.ok(splitSentences(t.say).length <= 3, `${where}.say: one to three short sentences`);
+    });
+    assert.equal(thinkStops(e).length, e.think.length, `${at}: the app must keep every stop`);
+  }
+});
+
+test('we do: every lesson has a short shared story with a gap, 3 choices with kind replies, a sentence to write, and an ending', () => {
+  for (const l of lessons) {
+    const at = `lesson ${l.number} (${l.id}).weDo`;
+    const w = l.weDo;
+    assert.ok(w && typeof w === 'object', `${at} is missing`);
+    short(w.prompt, 80, `${at}.prompt`);
+    assert.ok(Array.isArray(w.story) && w.story.length >= 2 && w.story.length <= 3, `${at}.story must be 2 or 3 lines (with the gap and the writer's line, 4 or 5)`);
+    w.story.forEach((line, i) => short(line, 50, `${at}.story[${i}]`));
+    assert.ok(Number.isInteger(w.gap) && w.gap >= 0 && w.gap <= w.story.length, `${at}.gap must be 0 to ${w.story.length}`);
+    assert.equal(w.choices?.length, 3, `${at}.choices must be 3`);
+    w.choices.forEach((c, i) => { short(c.text, 50, `${at}.choices[${i}].text`); short(c.reply, 50, `${at}.choices[${i}].reply`); });
+    assert.equal(new Set(w.choices.map((c) => c.text)).size, 3, `${at}.choices must be different from each other`);
+    short(w.write, 50, `${at}.write`);
+    short(w.hint, 40, `${at}.hint`);
+    short(w.done, 70, `${at}.done`);
+    assert.ok(weDoOf(l), `${at}: the app must accept it`);
+    // Every choice is fine: no reply may sound like a mark.
+    for (const c of w.choices) assert.doesNotMatch(c.reply, /\b(wrong|right|correct|incorrect|try again|no,)\b/i, `${at}: "${c.reply}" sounds like a mark`);
   }
 });

@@ -27,14 +27,17 @@ The device check asks this device what it can really do.
 3. Each line shows a tick (worked) or a cross (didn't) and a short reason. Tap **Copy results**.
 4. Copy each tick or cross into the table at the end, with a note for any cross.
 
-## 4. The lesson card and the example
+## 4. The lesson card, Watch Tadpole and Let's write together
 
-1. On the bookshelf, tap **+ Make a new book**. A lesson card opens: **Lesson 1** at the top, a lesson title, one sentence about the idea, and two lines marked **✏️ Before** and **✨ After**. Check the words are easy to read on this device.
-2. Tap **👀 Look at an example**. The example story opens, laid out like a finished book.
-3. Tap **🔍 Find it** at the top. A question about the idea appears. Tap a page (or a sentence, for some lessons). The place where the idea is lights up with **👀 Here**, and the top-right button changes to **✓ Done**. Nothing is marked right or wrong. To read the story again, tap **‹ Story** at the top left.
-4. Tap **✓ Done** (or **✕ Skip**) to go back to the lesson card. Tap **←** at the top left to go back again.
-5. Once a book is open, the top of its page screen shows **📖** and a short reminder of the lesson. Tap it to open the card again.
-6. On the bookshelf, each lesson you have opened is a card under **🐸 Tadpole's books**, with **📖 Read it** (the example story) and **💡 Lesson** (the card).
+1. On the bookshelf, tap **+ Make a new book**. A lesson card opens: **Lesson 1** at the top, a lesson title, one sentence about the idea, two lines marked **✏️ Before** and **✨ After**, and three small steps: **👀 Watch › 🤝 Together › ✏️ Your book**. Check the words are easy to read on this device.
+2. Tap **🐸 Learn it with Tadpole**. **Watch Tadpole** opens: the example story, one page at a time, with its picture. On some pages one sentence is marked (a pale yellow mark, an orange underline and 👉), and Tadpole's green bubble under it says how the writer used the idea.
+3. Tap **🔊** (beside the page count). The device reads the page, then Tadpole's words, underlining each sentence as it goes. Tap it again (now **⏹**) to stop. If the device has no English voice, there is no 🔊. Tap **Next ›** and **‹ Prev** to turn pages; turning a page stops the reading.
+4. On the last page, tap **Next ›**. **Let's write together** opens: Tadpole asks a question, a short story shows with a dashed **❓ …** box where a line is missing, and three lines to pick from. Tap any one. It fills the gap with ✨, and Tadpole answers kindly. Nothing is marked right or wrong. **←** shows the three lines again.
+5. Tap **✏️ Now you write ›**. The app's own keyboard shows (never the phone's). Type one sentence. The button says **Skip ›** while it is empty and **✓ Done** once something is there. Tap it: the whole story shows, with your sentence last and a ⭐. Tap **✏️ Try it in your book** to go on to planning.
+6. **Skip ›** at the top right of both screens always goes on (Watch → Together → planning). **←** at the top left goes one step back. Time Lesson 1 from the card to planning at a normal pace with Read to me: it should be about 3 minutes.
+7. The old example with **🔍 Find it** is still on the shelf (step 9 below): tap a page or sentence, and the place lights up with **👀 Here**; **✓ Done** or **✕ Skip** leaves it.
+8. Once a book is open, the top of its page screen shows **📖** and a short reminder of the lesson. Tap it to open the card again.
+9. On the bookshelf, each lesson you have opened is a card under **🐸 Tadpole's books**, with **📖 Read it** (the example story and Find it) and **💡 Lesson** (the card, which ends with **✓ Done** instead of Try it, here and at the end of Let's write together).
 
 ## 5. Plan your story and the Ideas panel
 

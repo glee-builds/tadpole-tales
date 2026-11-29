@@ -26,14 +26,21 @@ const TYPES = {
 
 // The real data/lessons.json and data/examples.json are served like any file. Only the "lesson files
 // missing" check sets `missing`, and then the server answers 404 for them, as it would if they were gone.
-export const lessonFiles = { missing: false };
+// `plain` serves them without the I do and we do parts (`think`, `weDo`), as they were before those parts.
+export const lessonFiles = { missing: false, plain: false };
 const LESSON_URL = /^\/data\/(lessons|examples)\.json$/;
+const withoutTeaching = (body, path) => {
+  const data = JSON.parse(body);
+  const strip = ({ think, weDo, ...rest }) => rest;
+  return JSON.stringify(path.includes('lessons') ? { ...data, lessons: data.lessons.map(strip) } : data.map(strip));
+};
 
 let serverIsOff = false;
 export const server = createServer(async (request, response) => {
   let file;
+  let path = '';
   try {
-    const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+    path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
     file = resolve(ROOT, lessonFiles.missing && LESSON_URL.test(path)
       ? 'no-such-file'
       : `.${path.endsWith('/') ? `${path}index.html` : path}`);
@@ -43,7 +50,8 @@ export const server = createServer(async (request, response) => {
     return;
   }
   try {
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (lessonFiles.plain && LESSON_URL.test(path)) body = withoutTeaching(body, path);
     response.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     response.end(body);
   } catch {

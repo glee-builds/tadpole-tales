@@ -26,6 +26,19 @@
       },
       "praise": "You gave your story a beginning on page {page}.",
       "job": "Add one more thing that happens in the middle.",
+      "weDo": {
+        "prompt": "Let's write a story together! It needs a middle. What happens? Pick one.",
+        "story": ["Lu took a little boat to the pond.", "Lu pushed it into the water."],
+        "gap": 2,
+        "choices": [
+          { "text": "A frog hopped into the boat!", "reply": "A frog! Now something happens in the middle." },
+          { "text": "The wind blew the boat far away!", "reply": "Whoosh! What a fun middle." },
+          { "text": "The boat got stuck in the mud!", "reply": "Stuck! Now the middle has a problem." }
+        ],
+        "write": "Now you! Write the end. How does it finish?",
+        "hint": "At last, Lu went home happy.",
+        "done": "Our story has a beginning, a middle, and an end!"
+      },
       "tip": null
     },
     {
@@ -45,6 +58,19 @@
       },
       "praise": "Your character wanted something on page {page}.",
       "job": "Add why your character wants it.",
+      "weDo": {
+        "prompt": "Let's write together! What does Bo want? Pick one.",
+        "story": ["Bo the bear woke up hungry.", "Bo walked to the river."],
+        "gap": 1,
+        "choices": [
+          { "text": "Bo wanted a big, shiny fish.", "reply": "Yum! Now we know what Bo wants." },
+          { "text": "Bo wanted sweet berries for lunch.", "reply": "Berries! Now Bo has something to look for." },
+          { "text": "Bo wanted a friend to eat with.", "reply": "A friend! I hope Bo finds one." }
+        ],
+        "write": "Now you! What does Bo do to get it?",
+        "hint": "Bo looked under a big rock.",
+        "done": "Bo wants something, so the story starts moving!"
+      },
       "tip": null
     },
     {
@@ -64,6 +90,19 @@
       },
       "praise": "On page {page}, something got in the way. That makes it exciting!",
       "job": "Add one thing your character tries.",
+      "weDo": {
+        "prompt": "Let's write together! What gets in Nell's way? Pick one.",
+        "story": ["Nell had a new red kite.", "Nell ran up the hill to fly it."],
+        "gap": 2,
+        "choices": [
+          { "text": "But a tall tree grabbed the kite!", "reply": "Oh no, a tree! What will Nell do?" },
+          { "text": "But there was no wind at all.", "reply": "No wind! That's a tricky problem." },
+          { "text": "But a goat ate the kite's tail!", "reply": "A goat! What a funny problem." }
+        ],
+        "write": "Now you! What does Nell try?",
+        "hint": "Nell jumped up high.",
+        "done": "Something got in the way. Now the story is exciting!"
+      },
       "tip": { "check": "and-then", "job": "Find an \"and then\" and start that sentence a new way." }
     },
     {
@@ -84,6 +123,19 @@
       },
       "praise": "Your trouble starts on page {page}. Readers will want to know what happens!",
       "job": "Make the trouble a little bigger before it gets solved.",
+      "weDo": {
+        "prompt": "Let's write together! The trouble starts. How does it get bigger? Pick one.",
+        "story": ["Pip made a sandcastle by the sea.", "Then a wave knocked one tower down."],
+        "gap": 2,
+        "choices": [
+          { "text": "Then a bigger wave washed it all away!", "reply": "Oh no, all of it! The trouble got bigger." },
+          { "text": "Then a dog ran over it. Stomp, stomp!", "reply": "Stomp! Now the trouble is even bigger." },
+          { "text": "Then the rain came and made it mushy!", "reply": "Mushy! That's bigger trouble." }
+        ],
+        "write": "Now you! How does the trouble get solved?",
+        "hint": "A crab helped Pip build a new one.",
+        "done": "The trouble started, got bigger, and got solved. Three acts!"
+      },
       "tip": { "check": "under-three-pages", "job": "Add a page in the middle where the trouble gets bigger." }
     },
     {
@@ -103,6 +155,19 @@
       },
       "praise": "Your words on page {page} help readers feel like they're there.",
       "job": "Add one detail to a page, like a sound or a smell.",
+      "weDo": {
+        "prompt": "Let's write together! What can Dot hear, smell, or feel? Pick one.",
+        "story": ["Dot went to the beach.", "Dot dug a big hole in the sand."],
+        "gap": 1,
+        "choices": [
+          { "text": "The waves went swish, swish.", "reply": "Swish! Now we can hear the beach." },
+          { "text": "The sand felt warm on Dot's toes.", "reply": "Warm sand! Now we can feel it." },
+          { "text": "The air smelled salty, like the sea.", "reply": "Salty! Now we can smell the sea." }
+        ],
+        "write": "Now you! What does Dot see or hear next?",
+        "hint": "A bird went squawk!",
+        "done": "Our words help readers feel like they're at the beach!"
+      },
       "tip": null
     },
     {
@@ -122,6 +187,19 @@
       },
       "praise": "Someone talks on page {page}. Readers can hear your characters!",
       "job": "Add one thing someone says.",
+      "weDo": {
+        "prompt": "Let's write together! What does someone say? Pick one.",
+        "story": ["Tam found a big box.", "Lu came over to look."],
+        "gap": 2,
+        "choices": [
+          { "text": "\"What is inside?\" Lu asked.", "reply": "Now we can hear Lu! I want to know too." },
+          { "text": "\"Let's make it a car!\" Tam said.", "reply": "A car! Now we can hear Tam's big idea." },
+          { "text": "\"Can I hop in too?\" Lu said.", "reply": "Hop in! Now Lu is talking." }
+        ],
+        "write": "Now you! What does Tam say back?",
+        "hint": "Yes, come in!",
+        "done": "Our characters talked. Now readers can hear them!"
+      },
       "tip": { "check": "no-talking", "job": "Add one thing someone says." }
     },
     {
@@ -141,6 +219,19 @@
       },
       "praise": "On page {page}, readers can tell how your character feels.",
       "job": "Show how your character feels at the end.",
+      "weDo": {
+        "prompt": "Let's write together! Show how Pip feels. Pick one.",
+        "story": ["Pip found a big, dark cave.", "Something inside went BOOM!"],
+        "gap": 2,
+        "choices": [
+          { "text": "Pip's knees went wobbly.", "reply": "Wobbly knees! We can tell Pip is scared." },
+          { "text": "Pip's eyes got big and round.", "reply": "Big eyes! We can tell Pip is surprised." },
+          { "text": "Pip jumped and hid behind a rock.", "reply": "Hiding! We can tell Pip is scared." }
+        ],
+        "write": "Now you! What does Pip's body do next?",
+        "hint": "Pip's heart went thump, thump.",
+        "done": "We showed a feeling without saying its name!"
+      },
       "tip": null
     },
     {
@@ -160,6 +251,19 @@
       },
       "praise": "Your character changed on page {page}. Readers will remember that!",
       "job": "Add one sentence about what is different now.",
+      "weDo": {
+        "prompt": "Let's write together! How is Bo different at the end? Pick one.",
+        "story": ["Bo never wanted to share.", "One day, Tam was sad and had no toys.", "Bo gave Tam a ball, and they played all day."],
+        "gap": 3,
+        "choices": [
+          { "text": "Now Bo shares every day.", "reply": "Bo changed! Bo is kinder now." },
+          { "text": "Now Bo and Tam play together all the time.", "reply": "Best friends! Bo is different now." },
+          { "text": "Now Bo knows sharing can be fun.", "reply": "Bo learned something. What a great ending!" }
+        ],
+        "write": "Now you! What does Bo do the next day?",
+        "hint": "Bo shared a snack too.",
+        "done": "Bo changed by the end. Readers will remember that!"
+      },
       "tip": { "check": "dream-ending", "job": "Try an ending where the problem really gets solved." }
     }
   ],
