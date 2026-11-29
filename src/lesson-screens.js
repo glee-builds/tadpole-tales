@@ -8,11 +8,15 @@
 //   lesson/<book>/<lesson>/<from>   the lesson card. <from> is where it was opened:
 //                                   'new' (a new book: "Try it" goes on to planning), 'shelf', or a page number
 //   pick/<book>                     after the last lesson: which lesson to keep in mind (then its card, or planning)
-//   plan/<book>/<n>                 "Plan your story", question n (from 0)
+//   kit/<book>                      "Story cards": the story kit book's cards for the book's lesson (src/kit-screen.js)
+//   plan/<book>/<n>                 "Plan your story", question n (from 0) of the questions for this book (planningFor)
 //   lesson/<book>/<lesson>/<from>/watch     I do: "Watch Tadpole" (src/teach-screens.js)
 //   lesson/<book>/<lesson>/<from>/together  we do: "Let's write together", then on to the book (you do)
 //   example/<book>/<lesson>/<from>  the example story, then "Find it"; <from> as above, or 'direct' from the shelf
 // A lesson without `think` stops (examples.json) or a `weDo` block (lessons.json) skips that step.
+// A lesson with a `kit` (and data/story-cards.json there) makes a story kit book (src/kit.js):
+// "Try it in your book" goes to the story cards, then planning only for the writer's own parts
+// (none: straight to the book), then the book with its pages made from the kit.
 // Nothing here says right or wrong: a tap only lights up a place.
 
 import { make, button } from './ui.js';
@@ -23,19 +27,26 @@ import { sentencesOf, openedLessons, checkFind, pickOptions } from './lessons.js
 import { PLAN_LIMIT, planOf } from './plan.js';
 import { thinkStops, weDoOf, stepsFor, stepAfter, stepBefore } from './teach.js';
 import { showWatch, showTogether } from './teach-screens.js';
+import { kitOf, planningFor } from './kit.js';
+import { showKit } from './kit-screen.js';
 
 let loaded; // the one load of the lesson files, for this visit to the app
 
-/** { lessons, planning, messages, examples } from the lesson files, or null if they are missing or odd. */
+/**
+ * { lessons, planning, messages, examples, cards } from the lesson files, or null if they are missing or odd.
+ * `cards` (data/story-cards.json, the story card decks) is null when that file can't be loaded: then no lesson has a kit.
+ */
 export function loadLessonData() {
   loaded ??= (async () => {
     try {
-      const [lessons, examples] = await Promise.all([
+      const [lessons, examples, cards] = await Promise.all([
         fetch(new URL('../data/lessons.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)),
         fetch(new URL('../data/examples.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)),
+        fetch(new URL('../data/story-cards.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       if (!Array.isArray(lessons?.lessons) || !lessons.lessons.length || !Array.isArray(lessons.planning) || !Array.isArray(examples)) return null;
-      return { lessons: lessons.lessons, planning: lessons.planning, messages: lessons.messages, examples };
+      const decks = cards?.parts && typeof cards.parts === 'object' ? cards : null;
+      return { lessons: lessons.lessons, planning: lessons.planning, messages: lessons.messages, examples, cards: decks };
     } catch {
       return null; // offline and never saved: just no lessons
     }
@@ -45,6 +56,12 @@ export function loadLessonData() {
 
 const exampleOf = (data, lesson) => data.examples.find((one) => one.lesson === lesson.id);
 
+/** The story kit of the book's lesson (kitOf in kit.js), or null. */
+export const kitFor = (data, book) => kitOf(data?.lessons.find((one) => one.id === book?.lesson), data?.cards);
+
+/** The "Plan your story" questions for this book: with a kit, only the writer's own parts. */
+export const planningOf = (data, book) => planningFor(data.planning, kitFor(data, book));
+
 const backButton = (onClick, label) => {
   const back = button('back', '←', onClick);
   back.setAttribute('aria-label', label);
@@ -53,21 +70,37 @@ const backButton = (onClick, label) => {
 
 /**
  * Draw the screen for a lesson address into `root`. `host` has { data, book, onAnswer(id, text),
- * go(hash, replace) }. Returns false if the address names nothing that can be drawn,
+ * onPick(lessonId), onCard(part, cardId), onKitDone(), go(hash, replace) }. onKitDone makes the
+ * book's pages from its kit. Returns false if the address names nothing that can be drawn,
  * else an object with remove() (or null).
  */
-export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, go }) {
+export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, onCard, onKitDone, go }) {
   if (kind === 'pick') {
     const options = pickOptions(progress, data.lessons);
     if (!book || !options.length) return false;
     showPick(root, { options, messages: data.messages, onPick: (lesson) => { onPick(lesson?.id ?? null); go(lesson ? `lesson/${bookId}/${lesson.id}/new` : `plan/${bookId}/0`, true); }, onBack: () => go('') });
     return null;
   }
+  if (kind === 'kit') {
+    const kit = kitFor(data, book);
+    if (!kit) return false;
+    showKit(root, {
+      kit, cards: data.cards, book,
+      onPick: onCard,
+      onBack: () => go(`lesson/${bookId}/${book.lesson}/new`, true),
+      onStart: () => {
+        onKitDone();
+        go(planningOf(data, book).length ? `plan/${bookId}/0` : `book/${bookId}/0`, true);
+      },
+    });
+    return null;
+  }
   const lesson = data.lessons.find((one) => one.id === extra);
   if (kind === 'plan') {
     const index = Number(extra) || 0;
-    if (!book || index < 0 || index >= data.planning.length) return false;
-    return showPlanning(root, { planning: data.planning, book, index, onAnswer, go, bookId });
+    const planning = book ? planningOf(data, book) : [];
+    if (!book || index < 0 || index >= planning.length) return false;
+    return showPlanning(root, { planning, book, index, onAnswer, go, bookId });
   }
   if (!lesson) return false;
   const example = exampleOf(data, lesson);
@@ -78,7 +111,9 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
     return null;
   }
   const page = /^\d+$/.test(from) ? from : null; // opened from a page of the book
-  const onTry = () => go(from === 'new' ? `plan/${bookId}/0` : page === null ? '' : `book/${bookId}/${page}`, true);
+  // A new book: its story cards when the lesson has a kit, else planning.
+  const newBook = () => (book && book.lesson === lesson.id && kitOf(lesson, data.cards) ? `kit/${bookId}` : `plan/${bookId}/0`);
+  const onTry = () => go(from === 'new' ? newBook() : page === null ? '' : `book/${bookId}/${page}`, true);
   // I do and we do: each step goes on to the next, and the last one on to the book (you do).
   const steps = stepsFor(lesson, example);
   const toStep = (to) => (to === 'card' ? go(card, true) : to ? go(`${card}/${to}`, true) : onTry());
@@ -112,7 +147,7 @@ function showPick(root, { options, messages, onPick, onBack }) {
   const top = root.appendChild(make('div', 'screen-top'));
   top.append(backButton(onBack, 'Back to the bookshelf'), make('h1', 'screen-title', 'Your new book'), make('span', 'top-balance'));
   root.append(make('h2', 'plan-question', messages?.pickLesson ?? 'Pick a lesson to keep in mind'));
-  // Up to 8 lessons and None can be taller than a phone, so the list scrolls inside itself.
+  // Every lesson and None can be taller than a phone, so the list scrolls inside itself.
   const list = root.appendChild(make('div', 'lesson-actions pick-list'));
   for (const lesson of options) list.append(button('pill pick-lesson', `📖 ${lesson.title}`, () => onPick(lesson)));
   list.append(button('pill pick-none', `🚫 ${messages?.pickNone ?? 'No lesson this time'}`, () => onPick(null)));
@@ -273,21 +308,32 @@ function showFind(root, example, { onStory, onClose }) {
  * A row for the top of the page screen: the lesson's reminder (tap to open its card) and
  * "Ideas" (the plan answers as small cards, over the picture, so the keys never move).
  * `cards` is ideaCards(...); either part is left out when it has nothing to show.
+ * On a story kit page, `strip` (kitStrip in kit.js) takes the reminder's place, in the same
+ * 48px button (a phone has no room for another line above a full page): Tadpole's prompt for
+ * this page (⭐ and an orange edge on the lesson's focus, 🐸 on the others) and, under it, the
+ * story cards picked for this page. `ownIdeas` (ownIdeas in kit.js) go in the Ideas panel under
+ * `ideasHeading` ("Need an idea?").
  */
-export function lessonBar({ lesson, cards, onLesson }) {
+export function lessonBar({ lesson, cards, onLesson, strip = null, ownIdeas = [], ideasHeading = '' }) {
   const bar = make('div', 'lesson-bar');
   const row = bar.appendChild(make('div', 'lesson-row'));
-  if (lesson) {
+  if (lesson && strip) row.append(kitButton(strip, onLesson));
+  else if (lesson) {
     const reminder = row.appendChild(button('pill lesson-reminder', '', onLesson));
     reminder.append(make('span', 'bar-icon', '📖'), make('span', 'bar-words', lesson.reminder));
     reminder.setAttribute('aria-label', `Lesson reminder: ${lesson.reminder}. Open the lesson.`);
   }
-  if (cards.length) {
+  if (cards.length || ownIdeas.length) {
     const panel = bar.appendChild(make('div', 'ideas-panel'));
     panel.hidden = true;
-    for (const card of cards) {
+    const addCard = (card) => {
       const one = panel.appendChild(make('div', 'idea-card'));
       one.append(make('span', 'idea-label', `${card.icon} ${card.label}`), make('span', 'idea-text', card.text));
+    };
+    cards.forEach(addCard);
+    if (ownIdeas.length) {
+      panel.append(make('p', 'ideas-heading', `💡 ${ideasHeading || 'Need an idea?'}`));
+      ownIdeas.forEach(addCard);
     }
     const ideas = row.appendChild(button('pill ideas-button', '💡 Ideas', () => {
       panel.hidden = !panel.hidden;
@@ -296,6 +342,23 @@ export function lessonBar({ lesson, cards, onLesson }) {
     ideas.setAttribute('aria-expanded', 'false');
   }
   return bar;
+}
+
+/** The story kit line on a page, as the reminder button: the prompt, then the picked cards (one line each). */
+function kitButton(strip, onLesson) {
+  const box = button(`pill lesson-reminder kit-strip${strip.focus ? ' kit-focus' : ''}${strip.cards.length ? ' kit-has-cards' : ''}`, '', onLesson);
+  const prompt = box.appendChild(make('span', 'kit-prompt'));
+  prompt.append(make('span', 'kit-prompt-icon', strip.focus ? '⭐' : '🐸'), make('span', 'kit-prompt-words', strip.prompt));
+  if (strip.cards.length) {
+    const chips = box.appendChild(make('span', 'kit-chips'));
+    for (const card of strip.cards) {
+      const chip = chips.appendChild(make('span', 'kit-chip'));
+      chip.append(make('span', 'kit-chip-emoji', card.emoji), make('span', 'kit-chip-words', card.words));
+    }
+  }
+  const said = strip.cards.map((card) => `${card.label} card: ${card.words}.`).join(' ');
+  box.setAttribute('aria-label', `${strip.focus ? 'Your job: ' : ''}${strip.prompt} ${said} Open the lesson.`.replace(/\s+/g, ' '));
+  return box;
 }
 
 // ---------- The second shelf ----------

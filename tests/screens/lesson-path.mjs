@@ -10,7 +10,10 @@ const setProgress = (progress) => evaluate(`(async () => { ${STORE} await store.
 const getProgress = () => evaluate(`(async () => { ${STORE} return await store.getSetting('progress'); })()`);
 /** How many lessons the saved progress has open (one `lesson-<id>: true` entry each). */
 const openCount = async () => Object.entries((await getProgress()) ?? {}).filter(([key, value]) => key.startsWith('lesson-') && value === true).length;
-const lessonCount = async () => (await evaluate(`fetch('data/lessons.json').then((r) => r.json())`)).lessons.length;
+const lessonIds = async () => (await evaluate(`fetch('data/lessons.json').then((r) => r.json())`)).lessons.map((l) => l.id);
+const lessonCount = async () => (await lessonIds()).length;
+/** Progress with these lessons done (and so open), in the id form. */
+const doneWith = (ids) => Object.fromEntries(ids.flatMap((id) => [[`lesson-${id}`, true], [`done-${id}`, true]]));
 
 /** The tiles as one letter each (d done, c current, l locked), and what each shows. */
 const tiles = () => evaluate(`[...document.querySelectorAll('.path-step')].map((t) => ({
@@ -41,8 +44,8 @@ export async function tryLessonPath() {
   if (!await evaluate(`document.querySelector('.path-hint')?.textContent.includes('Finish a book to open the next lesson')`)) return 'no "Finish a book" hint under the path';
   const problem = await fitProblem();
   if (problem) return `the shelf with the path: ${problem}`;
-  // With no books yet the whole path is on the screen without scrolling the list.
-  if (await evaluate(`(() => { const list = document.querySelector('.books').getBoundingClientRect(); const last = [...document.querySelectorAll('.path-step')].pop().getBoundingClientRect(); return last.bottom > list.bottom + 0.5; })()`)) return 'with no books, the last lesson tile is not on the screen';
+  // With no books yet the first lesson is on the screen, and the books list scrolls to the last one.
+  if (await evaluate(`(() => { const list = document.querySelector('.books'); const box = () => list.getBoundingClientRect(); const first = document.querySelector('.path-step').getBoundingClientRect(); if (first.bottom > box().bottom + 0.5) return true; list.scrollTop = list.scrollHeight; const last = [...document.querySelectorAll('.path-step')].pop().getBoundingClientRect(); list.scrollTop = 0; return last.bottom > box().bottom + 0.5; })()`)) return 'with no books, the first lesson tile is not on the screen, or the last cannot be scrolled to';
   await shot('shelf-lesson-path', await evaluate('innerWidth'));
 
   // A locked tile: a wiggle and the hint, and nothing opens.
@@ -56,14 +59,15 @@ export async function tryLessonPath() {
   if (!await waitFor(`${SHOWS('.path-step')} && !document.querySelector('.shelf').hidden`, 3)) return 'Done did not go back to the shelf';
 
   // Part way: two done (✓), lesson 3 current; a done tile opens its card.
-  if (!await shelfWith({ lessonsOpened: 3 }, count)) return 'the path did not draw with 3 lessons open';
+  const ids = await lessonIds();
+  if (!await shelfWith(doneWith(ids.slice(0, 2)), count)) return 'the path did not draw with 3 lessons open';
   if (await states() !== 'ddc' + 'l'.repeat(count - 3)) return `with 3 open the path is "${await states()}"`;
   if ((await tiles())[0].icon !== '✓') return 'a done lesson has no ✓';
   await tapOn('.path-done', 1);
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'a done tile did not open its card';
 
   // After the last lesson: every tile ✓, no hint.
-  if (!await shelfWith({ lessonsOpened: count + 1 }, count)) return 'the path did not draw after the last lesson';
+  if (!await shelfWith(doneWith(ids), count)) return 'the path did not draw after the last lesson';
   if (await states() !== 'd'.repeat(count)) return `after the last lesson the path is "${await states()}"`;
   if (await evaluate(SHOWS('.path-hint'))) return 'the "Finish a book" hint shows with nothing locked';
   const after = await fitProblem();

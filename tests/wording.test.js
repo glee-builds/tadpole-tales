@@ -1,4 +1,4 @@
-// Checks the real lesson wording (data/lessons.json and data/examples.json) field by field, so a slip
+// Checks the real lesson wording (data/lessons.json, data/examples.json and data/story-cards.json) field by field, so a slip
 // while editing it shows up here with a clear message. Run all tests with: node --test
 
 import { test } from 'node:test';
@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import { splitSentences } from '../src/sentences.js';
 import { LIMIT } from '../src/typing.js';
 import { thinkStops, weDoOf } from '../src/teach.js';
+import { kitOf } from '../src/kit.js';
+import { SCENE_IDS } from '../src/scenes.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 const { planning, lessons, messages } = load('lessons.json');
@@ -118,5 +120,99 @@ test('we do: every lesson has a short shared story with a gap, 3 choices with ki
     assert.ok(weDoOf(l), `${at}: the app must accept it`);
     // Every choice is fine: no reply may sound like a mark.
     for (const c of w.choices) assert.doesNotMatch(c.reply, /\b(wrong|right|correct|incorrect|try again|no,)\b/i, `${at}: "${c.reply}" sounds like a mark`);
+  }
+});
+
+// ---------- The story kit (src/kit.js, data/story-cards.json) ----------
+
+const cards = load('story-cards.json');
+const PARTS = ['who', 'where', 'happens', 'wants', 'problem', 'tries', 'solved', 'ending'];
+const PAGE_PARTS = ['beginning', 'middle', 'end', ...PARTS];
+// Emoji 12.0 (2019) and later in the blocks the decks draw from (as tests/stickers.test.js): an old iPad shows a box.
+const NEWER = [
+  [0x1f6d5, 0x1f6df], [0x1f6fa, 0x1f6ff], [0x1f7e0, 0x1f7ff], [0x1f90c, 0x1f90f], [0x1f93f, 0x1f93f],
+  [0x1f971, 0x1f972], [0x1f977, 0x1f979], [0x1f97b, 0x1f97b], [0x1f9a3, 0x1f9af], [0x1f9ba, 0x1f9bf],
+  [0x1f9c3, 0x1f9cf], [0x1fa00, 0x1faff],
+];
+const BANNED = ['🔪', '🗡', '⚔', '🔫', '🏹', '💣', '🍺', '🍻', '🍷', '🍸', '🍹', '🥂', '🥃', '🍶', '🚬', '💀', '☠', '🧟', '🧛', '👹', '👺', '🤡', '🕷', '🦂', '💉', '💊', '🩸', '👻'];
+
+test('story cards: the screen words, and a deck of 8 to 12 cards for every story part', () => {
+  for (const key of ['title', 'say', 'surprise', 'start', 'ideas']) short(cards.screen?.[key], key === 'say' ? 80 : 20, `story-cards.json screen.${key}`);
+  assert.deepEqual(Object.keys(cards.parts), PARTS, 'story-cards.json parts: one deck for each part, in this order');
+  for (const part of PARTS) {
+    const deck = cards.parts[part];
+    short(deck.label, 14, `${part}.label`);
+    words(deck.icon, `${part}.icon`);
+    assert.ok(deck.cards.length >= 8 && deck.cards.length <= 12, `${part} has ${deck.cards.length} cards; keep it to 8 to 12`);
+    assert.equal(new Set(deck.cards.map((c) => c.id)).size, deck.cards.length, `${part}: card ids must be different from each other`);
+    assert.equal(new Set(deck.cards.map((c) => c.emoji)).size, deck.cards.length, `${part}: no emoji twice in one deck`);
+  }
+});
+
+test('story cards: each an idea (a few words and one emoji), never a sentence, and safe for an old iPad', () => {
+  const seg = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
+  for (const part of PARTS) for (const card of cards.parts[part].cards) {
+    const at = `${part} card "${card.id}"`;
+    assert.match(card.id, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${at}: id must be kebab-case`);
+    short(card.words, 26, `${at}.words`);
+    assert.doesNotMatch(card.words, /[.!?]$|^[A-Z]/, `${at}: words are an idea, not a sentence (no capital at the start, no end mark)`);
+    if (seg) assert.equal([...seg.segment(card.emoji)].length, 1, `${at}: one emoji`);
+    assert.ok(!card.emoji.includes('‍'), `${at} is a joined sequence`);
+    for (const char of card.emoji) {
+      const code = char.codePointAt(0);
+      assert.ok(!NEWER.some(([from, to]) => code >= from && code <= to), `${at} uses U+${code.toString(16)}, newer than Emoji 11.0`);
+    }
+    for (const bad of BANNED) assert.ok(!card.emoji.includes(bad), `${at} is ${bad}`);
+    assert.ok(!('sticker' in card) || part === 'who', `${at}: only who cards carry a sticker`);
+    assert.ok(!('scene' in card) || part === 'where', `${at}: only where cards carry a scene`);
+  }
+  for (const card of cards.parts.who.cards) assert.ok(stickerIds.has(card.sticker), `who card "${card.id}": sticker "${card.sticker}" is not in data/stickers.json`);
+  for (const card of cards.parts.where.cards) assert.ok(SCENE_IDS.has(card.scene), `where card "${card.id}": scene "${card.scene}" is not in src/scenes.js`);
+});
+
+test('kits: lessons 1 to 4 have one, every part named has a deck, and the app accepts it', () => {
+  for (const l of lessons.slice(0, 4)) assert.ok(l.kit, `lesson ${l.number} (${l.id}) needs a kit`);
+  for (const l of lessons.filter((one) => one.kit)) {
+    const at = `lesson ${l.number} (${l.id}).kit`;
+    const { kit } = l;
+    for (const key of ['cards', 'own']) for (const part of kit[key]) assert.ok(PARTS.includes(part) && cards.parts[part], `${at}.${key}: "${part}" has no deck`);
+    for (const part of kit.focus) assert.ok(PAGE_PARTS.includes(part), `${at}.focus: "${part}" is not a part`);
+    assert.ok(kit.focus.length > 0, `${at}.focus: name what the lesson teaches`);
+    const named = [...kit.cards, ...kit.own];
+    assert.equal(new Set(named).size, named.length, `${at}: a part is a card or the writer's own, not both`);
+    for (const part of kit.focus) assert.ok(!named.includes(part), `${at}: the focus "${part}" is the writer's job, never a card or an own part`);
+    assert.ok(kit.pages.length >= 2 && kit.pages.length <= 6, `${at}.pages: 2 to 6 pages`);
+    assert.equal(new Set(kit.pages.map((p) => p.part)).size, kit.pages.length, `${at}.pages: each part once`);
+    const used = new Set();
+    kit.pages.forEach((p, i) => {
+      assert.ok(PAGE_PARTS.includes(p.part), `${at}.pages[${i}].part "${p.part}" is not a part`);
+      short(p.prompt, 36, `${at}.pages[${i}].prompt`); // one line beside 💡 Ideas on a phone
+      for (const part of p.uses) {
+        assert.ok(named.includes(part) || kit.focus.includes(part), `${at}.pages[${i}].uses "${part}": not a card, own or focus part`);
+        used.add(part);
+      }
+    });
+    for (const part of named) assert.ok(used.has(part), `${at}: "${part}" is on no page`);
+    assert.ok(kitOf(l, cards), `${at}: the app must accept it`);
+    assert.ok(kit.pages.some((page) => kit.focus.includes(page.part) || page.uses.some((part) => kit.focus.includes(part))), `${at}: the focus must be on a page`);
+  }
+});
+
+test('spiral: from lesson 2 on, a kit lesson asks again about an earlier lesson', () => {
+  lessons.forEach((l, i) => {
+    if (l.spiral === undefined) {
+      assert.ok(!l.kit || i === 0, `lesson ${l.number} (${l.id}) has a kit, so it needs a spiral (an earlier lesson's id)`);
+      return;
+    }
+    const at = lessons.findIndex((one) => one.id === l.spiral);
+    assert.ok(at >= 0 && at < i, `lesson ${l.number} (${l.id}).spiral "${l.spiral}" must be an earlier lesson`);
+  });
+});
+
+test('examples: a page scene is one the app has', () => {
+  for (const e of examples) {
+    e.pages.forEach((p, i) => {
+      if (p.scene !== undefined) assert.ok(SCENE_IDS.has(p.scene), `example "${e.lesson}" page ${i + 1}: scene "${p.scene}" is not in src/scenes.js`);
+    });
   }
 });

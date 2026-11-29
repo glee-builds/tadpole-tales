@@ -36,6 +36,113 @@
     ]
   },
   {
+    "lesson": "who-is-in-it",
+    "title": "Pip Can Hop",
+    "pages": [
+      {
+        "text": "Pip was a small green frog with very long legs. Pip could hop higher than anyone at the pond.",
+        "stickers": [
+          { "id": "frog", "x": 0.4, "y": 0.7, "size": 1.5 },
+          { "id": "sun", "x": 0.8, "y": 0.2, "size": 1 }
+        ]
+      },
+      {
+        "text": "One day, a red ball flew up into a tall tree. The ducks could not reach it. The turtle could not reach it.",
+        "stickers": [
+          { "id": "tree", "x": 0.55, "y": 0.5, "size": 3 },
+          { "id": "ball", "x": 0.6, "y": 0.25, "size": 0.75 },
+          { "id": "duck", "x": 0.2, "y": 0.78, "size": 1 },
+          { "id": "turtle", "x": 0.85, "y": 0.8, "size": 1 }
+        ]
+      },
+      {
+        "text": "Pip took a big hop and got the ball down. Everyone cheered for Pip!",
+        "stickers": [
+          { "id": "frog", "x": 0.35, "y": 0.6, "size": 1.5 },
+          { "id": "ball", "x": 0.6, "y": 0.7, "size": 1 },
+          { "id": "party-popper", "x": 0.8, "y": 0.25, "size": 1 }
+        ]
+      }
+    ],
+    "find": { "kind": "sentence", "prompt": "Tap the sentence where we meet Pip.", "page": 0, "sentence": "Pip was a small green frog with very long legs." },
+    "think": [
+      { "page": 0, "sentence": "Pip was a small green frog with very long legs.", "say": "Here we meet Pip. We get a name and one thing: long legs!" },
+      { "page": 2, "sentence": "Pip took a big hop and got the ball down.", "say": "See? Those long legs matter in the story!" }
+    ]
+  },
+  {
+    "lesson": "where-and-when",
+    "title": "Lu's Snow Day",
+    "pages": [
+      {
+        "text": "On the first snowy morning of winter, Lu stood on the big hill behind the school. Everything was white and quiet.",
+        "scene": "snow",
+        "stickers": [
+          { "id": "child", "x": 0.4, "y": 0.62, "size": 1.5 },
+          { "id": "school", "x": 0.8, "y": 0.4, "size": 1.5 }
+        ]
+      },
+      {
+        "text": "Lu sat on a red sled. Whoosh! Down the hill Lu went, faster and faster.",
+        "scene": "snow",
+        "stickers": [
+          { "id": "sled", "x": 0.5, "y": 0.72, "size": 1.5 },
+          { "id": "child", "x": 0.5, "y": 0.55, "size": 1 }
+        ]
+      },
+      {
+        "text": "At the bottom, Lu laughed and laughed. Then Lu ran back up the hill to go again.",
+        "scene": "snow",
+        "stickers": [
+          { "id": "child", "x": 0.35, "y": 0.65, "size": 1.5 },
+          { "id": "sparkles", "x": 0.7, "y": 0.3, "size": 1 }
+        ]
+      }
+    ],
+    "find": { "kind": "sentence", "prompt": "Tap the sentence that tells where and when.", "page": 0, "sentence": "On the first snowy morning of winter, Lu stood on the big hill behind the school." },
+    "think": [
+      { "page": 0, "sentence": "On the first snowy morning of winter, Lu stood on the big hill behind the school.", "say": "This tells when: a snowy morning. And where: a big hill!" },
+      { "page": 1, "sentence": "Down the hill Lu went, faster and faster.", "say": "We can picture that hill, so the ride feels real." }
+    ]
+  },
+  {
+    "lesson": "review-shape-1",
+    "title": "Tam's Red Balloon",
+    "pages": [
+      {
+        "text": "Tam was a puppy with floppy ears. One sunny day at the park, Tam had a big red balloon.",
+        "stickers": [
+          { "id": "dog", "x": 0.35, "y": 0.7, "size": 1.5 },
+          { "id": "balloon", "x": 0.6, "y": 0.3, "size": 1.5 },
+          { "id": "tree", "x": 0.85, "y": 0.55, "size": 2 }
+        ]
+      },
+      {
+        "text": "Then the wind pulled the balloon away! It got stuck high in a tree.",
+        "stickers": [
+          { "id": "tree", "x": 0.55, "y": 0.5, "size": 3 },
+          { "id": "balloon", "x": 0.62, "y": 0.22, "size": 1 },
+          { "id": "wind", "x": 0.2, "y": 0.3, "size": 1 },
+          { "id": "dog", "x": 0.2, "y": 0.78, "size": 1 }
+        ]
+      },
+      {
+        "text": "A kind owl flew up and brought it back. Tam wagged and wagged.",
+        "stickers": [
+          { "id": "owl", "x": 0.65, "y": 0.3, "size": 1.5 },
+          { "id": "balloon", "x": 0.4, "y": 0.3, "size": 1 },
+          { "id": "dog", "x": 0.4, "y": 0.72, "size": 1.5 }
+        ]
+      }
+    ],
+    "find": { "kind": "page", "prompt": "Tap the page where the middle starts.", "page": 1 },
+    "think": [
+      { "page": 0, "sentence": "One sunny day at the park, Tam had a big red balloon.", "say": "The beginning. We meet Tam, and we know where and when." },
+      { "page": 1, "sentence": "Then the wind pulled the balloon away!", "say": "The middle. Something happens! What will Tam do?" },
+      { "page": 2, "sentence": "A kind owl flew up and brought it back.", "say": "The end. The balloon is back, and the story feels done." }
+    ]
+  },
+  {
     "lesson": "wants-something",
     "title": "Pip and the Stars",
     "pages": [

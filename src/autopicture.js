@@ -13,6 +13,11 @@
 // when the words change. A page with a picture and neither mark (made by hand
 // before this file existed) is treated as the writer's.
 //
+// A page can have a seed, { stickers: [id], scene }: what the picture starts
+// from whatever the words say (a story kit page's who sticker and where scene,
+// from kitSeed in kit.js). Seed stickers come first; a scene word on the page
+// wins over the seed's scene.
+//
 // Plain functions only, so tests/autopicture.test.js runs them in Node.
 
 import { clampPosition } from './stickers.js';
@@ -96,9 +101,16 @@ export function placeStickers(ids) {
   return spots.map(([x, y, size], i) => ({ id: ids[i], ...clampPosition(x, y, size), size }));
 }
 
-/** The picture for these words: { stickers, scene } (scene is null when no scene word is there). */
-export function autoPictureFor(text, list) {
-  return { stickers: placeStickers(matchStickers(text, list)), scene: matchScene(text) };
+/**
+ * The picture for these words: { stickers, scene } (scene is null when no scene word is there).
+ * With a `seed` ({ stickers: [id], scene }), its stickers come first and its scene is used when
+ * the words have none.
+ */
+export function autoPictureFor(text, list, seed = null) {
+  const first = Array.isArray(seed?.stickers) ? seed.stickers.filter((id) => typeof id === 'string') : [];
+  const ids = [...new Set([...first, ...matchStickers(text, list)])].slice(0, AUTO_MAX);
+  const scene = matchScene(text) ?? (typeof seed?.scene === 'string' ? seed.scene : null);
+  return { stickers: placeStickers(ids), scene };
 }
 
 /** True when the picture may be made (again) from the words: the writer never changed it, and it is empty or made here. */
@@ -111,13 +123,14 @@ const sameStickers = (a = [], b = []) => JSON.stringify(a) === JSON.stringify(b)
 
 /**
  * The book with page `index`'s picture made from its words, if it may be (see
- * canAutoPicture). Words that match nothing leave the page with no picture.
- * Returns the same book, unchanged, when the picture would not change or the list is missing.
+ * canAutoPicture). Words that match nothing leave the page with no picture (or just the seed's,
+ * see autoPictureFor). Returns the same book, unchanged, when the picture would not change or the
+ * list is missing.
  */
-export function applyAutoPicture(book, index, list, now) {
+export function applyAutoPicture(book, index, list, now, seed = null) {
   const page = book.pages[index];
   if (!page || !Array.isArray(list) || !list.length || !canAutoPicture(page)) return book;
-  const { stickers, scene } = autoPictureFor(page.text, list);
+  const { stickers, scene } = autoPictureFor(page.text, list, seed);
   const made = stickers.length > 0 || Boolean(scene);
   const { scene: _scene, autoPicture: _auto, ...rest } = page;
   const next = { ...rest, stickers, ...(scene && { scene }), ...(made && { autoPicture: true }) };
@@ -125,5 +138,6 @@ export function applyAutoPicture(book, index, list, now) {
   return { ...book, pages: book.pages.map((one, i) => (i === index ? next : one)), changed: now };
 }
 
-/** applyAutoPicture on every page (at Finish). The same book if nothing changes. */
-export const applyAutoPictures = (book, list, now) => book.pages.reduce((next, _page, index) => applyAutoPicture(next, index, list, now), book);
+/** applyAutoPicture on every page (at Finish). `seedOf(page)` gives a page's seed. The same book if nothing changes. */
+export const applyAutoPictures = (book, list, now, seedOf = () => null) =>
+  book.pages.reduce((next, page, index) => applyAutoPicture(next, index, list, now, seedOf(page)), book);

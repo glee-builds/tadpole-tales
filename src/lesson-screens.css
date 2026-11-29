@@ -184,3 +184,56 @@
 .teach-writing .teach-say { padding: 4px 8px; }
 .teach-writing .say-main { font-size: 1rem; }
 .teach-writing .say-small { font-size: 0.9rem; }
+
+/* ---------- Story cards (src/kit-screen.js) ---------- */
+
+.kit-say { margin: 0 4px; }
+.kit-say .say-main { font-size: 1rem; }
+.kit-say .teach-face { width: 34px; }
+
+/* The rows take the room left; on a short screen they scroll inside themselves, never the page. */
+.kit-rows { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 2px 4px; }
+.kit-row { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.kit-row-title { margin: 0; font-size: 1rem; line-height: 1.2; }
+.kit-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.kit-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 76px;
+  padding: 6px 4px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  box-shadow: 0 2px 0 var(--edge-deep);
+  -webkit-tap-highlight-color: transparent;
+}
+.kit-card-emoji { font-size: 1.6rem; line-height: 1.1; }
+.kit-card-words { font-size: 0.8rem; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.kit-surprise { border-style: dashed; background: var(--tint); }
+/* The picked card: a purple ring and a ✓ badge (not color alone). */
+.kit-picked { border-color: var(--words-ink); border-style: solid; background: #eeebfb; box-shadow: 0 0 0 2px var(--words-ink); }
+.kit-check { position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%; background: var(--words-ink); color: var(--surface); font-size: 0.85rem; font-weight: 800; line-height: 22px; text-align: center; }
+.kit-dice { position: absolute; top: -7px; left: -5px; font-size: 0.95rem; }
+.kit-actions .pill { min-height: 56px; }
+
+/* ---------- The page screen: the story kit line (in the reminder's place: prompt, then picked cards) ---------- */
+
+.lesson-row .kit-strip { flex-direction: column; align-items: stretch; justify-content: center; gap: 1px; padding: 2px 10px; border-radius: 16px; }
+/* The lesson's focus page: an orange edge and a ⭐ (not color alone). */
+.lesson-row .kit-focus { border-color: var(--go); background: #fff3d6; }
+.kit-prompt { display: flex; gap: 5px; align-items: flex-start; min-width: 0; font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
+.kit-prompt-icon { flex: none; }
+/* Two lines without cards, one with them; the whole prompt is in the button's label and on the lesson card. */
+.kit-prompt-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; }
+.kit-has-cards .kit-prompt-words { -webkit-line-clamp: 1; }
+.kit-chips { display: flex; gap: 4px; min-width: 0; overflow: hidden; }
+.kit-chip { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 999px; background: var(--surface); font-size: 0.75rem; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+.kit-chip-emoji { flex: none; }
+.kit-chip-words { overflow: hidden; text-overflow: ellipsis; }
+.ideas-heading { flex: 1 1 100%; margin: 2px 0 0; font-size: 0.85rem; font-weight: 800; color: var(--size-ink); }

@@ -222,7 +222,7 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Lesson card: Look at an example, Find it, ✓ Done | | | |
 | Plan your story: Next, Skip ›, Skip planning | | | |
 | Ideas: the answers show as cards and hide again | | | |
-| Pick a lesson after 8 lessons (may wait) | | | |
+| Pick a lesson after the last lesson (may wait) | | | |
 | Typing: fast, no letters lost | | | |
 | Typing: tap moves the cursor | | | |
 | Typing: hold backspace | | | |
@@ -260,6 +260,12 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Tell it: record again replaces it; stops by itself at 2 minutes (Phase 4) | | | |
 | Tell it: microphone dot goes off after Stop, Next, Home Screen (Phase 4) | | | |
 | Tell it: still there after leaving the book (Phase 4) | | | |
-| Lesson path: all 8 lessons on the shelf, ✓ ★ 🔒; 🔒 only wiggles | | | |
+| Lesson path: all 11 lessons on the shelf, ✓ ★ 🔒; 🔒 only wiggles | | | |
 | Lesson path: Open the next lesson on the grown-up page | | | |
 </content>
+| Story cards: tap a card (ring and ✓), 🎲 Surprise me, ← keeps the picks | | | |
+| Story cards: every card's emoji shows (no empty boxes) | | | |
+| Story kit book: 3 pages, each with Tadpole's line and its cards; ⭐ on the lesson's job | | | |
+| Story kit book: the who sticker and the where scene are in the picture | | | |
+| Lesson 3: 💡 Ideas shows "Need an idea?" cards | | | |
+| Finish in lesson 2: the second check asks where the story begins and ends | | | |

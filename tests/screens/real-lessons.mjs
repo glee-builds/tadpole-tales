@@ -41,25 +41,26 @@ async function goOnToShelf() {
   return waitFor(`location.hash === ''`, 3);
 }
 
-/** A 3-page book made through the lesson card and planning (planning skipped): reload, find it on the shelf, read it, Refresh. */
+/** A 3-page book made through the lesson card and the story cards (lesson 1's kit makes the 3 pages): reload, find it on the shelf, read it, Refresh. */
 export async function tryLessonBook() {
   await fresh();
   await tap('.go');
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return 'Make a new book did not show the lesson card';
   await tapButton('Try it in your book');
-  if (!await waitFor(SHOWS('.plan-question'), 3)) return 'Try it in your book did not start planning';
-  await tapButton('Skip planning');
-  if (!await waitFor(SHOWS('.keyboard'), 3)) return 'Skip planning did not open the page';
+  if (!await waitFor(SHOWS('.kit-rows'), 3)) return 'Try it in your book did not open the story cards';
+  await tapButton('Start writing');
+  if (!await waitFor(SHOWS('.keyboard'), 3)) return 'Start writing did not open the page';
   if (!await evaluate(SHOWS('.lesson-reminder'))) return 'the page has no lesson reminder';
+  if (!await evaluate(SCREEN('Page 1 of 3'))) return 'the story kit did not make 3 pages';
 
   // Three pages, on the app's keys.
   await press('p', 'i', 'p');
   if (await typed() !== 'pip') return `page 1 holds "${await typed()}"`;
-  await tapButton('Add page');
-  if (!await waitFor(SCREEN('Page 2 of 2'), 3)) return 'Add page did not open page 2';
+  await tapButton('Next');
+  if (!await waitFor(SCREEN('Page 2 of 3'), 3)) return 'Next did not open page 2';
   await press('h', 'o', 'p', 's');
-  await tapButton('Add page');
-  if (!await waitFor(SCREEN('Page 3 of 3'), 3)) return 'Add page did not open page 3';
+  await tapButton('Next');
+  if (!await waitFor(SCREEN('Page 3 of 3'), 3)) return 'Next did not open page 3';
   await press('h', 'o', 'm', 'e');
   if (await typed() !== 'home') return `page 3 holds "${await typed()}"`;
   await tap('.back');
@@ -84,7 +85,7 @@ export async function tryLessonBook() {
   await tap('.book-card:not(.example-card)');
   if (!await waitFor(SHOWS('.read-page'), 3)) return 'a finished book did not open in the reading view';
   if (!await noFields()) return 'a text field is on the reading view';
-  const readPage = () => evaluate(`document.querySelector('.read-page').textContent + '|' + document.querySelector('.read-count').textContent`);
+  const readPage = () => evaluate(`document.querySelector('.read-text').textContent + '|' + document.querySelector('.read-count').textContent`);
   if (await readPage() !== 'pip|Page 1 of 3') return `reading page 1 shows "${await readPage()}"`;
   await tapButton('Next');
   await tapButton('Next');
@@ -126,7 +127,7 @@ export async function tryShelfFits() {
   await fresh();
   await evaluate(`(async () => { ${STORE}
     await store.setSetting('author', 'Pip');
-    await store.setSetting('progress', { lessonsOpened: 3 });
+    await store.setSetting('progress', { 'done-beginning-middle-end': true, 'done-who-is-in-it': true }); // lesson 3 is next: three lessons open
     for (let i = 1; i <= 6; i++) {
       const one = book.setPageText(book.newBook('made-up-shelf-' + i, 1000 + i), 0, 'Story ' + i + ' is here.', 1000 + i);
       await store.saveBook(i % 2 ? { ...one, finished: true } : one);

@@ -37,6 +37,8 @@ const FILES = [
   'src/lesson-screens.css',
   'src/teach.js',
   'src/teach-screens.js',
+  'src/kit.js',
+  'src/kit-screen.js',
   'src/lesson-path.js',
   'src/lesson-path.css',
   'src/plan.js',
@@ -59,6 +61,7 @@ const FILES = [
   'data/stickers.json',
   'data/lessons.json',
   'data/examples.json',
+  'data/story-cards.json',
   'assets/fonts/andika-latin-400-normal.woff2',
   'assets/fonts/andika-latin-700-normal.woff2',
 ];

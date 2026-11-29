@@ -13,6 +13,16 @@ const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)})
 const width = () => evaluate('innerWidth');
 const books = () => evaluate(`(async () => { ${STORE} return (await store.loadBooks()).map((b) => ({ plan: b.plan, lesson: b.lesson, finished: b.finished })); })()`);
 const fresh = async () => { await open('', HOME); await evaluate(`(async () => { ${STORE} await store.startOver(); })()`); await open('', HOME); };
+/** Progress with these lessons done (and so open), in the id form. */
+const doneWith = (ids) => Object.fromEntries(ids.flatMap((id) => [[`lesson-${id}`, true], [`done-${id}`, true]]));
+// The first four lessons make a story kit book (no full planning); "Someone wants something" (lesson 5) has no kit yet.
+const KIT_LESSONS = ['beginning-middle-end', 'who-is-in-it', 'where-and-when', 'review-shape-1'];
+/** Start over with the four kit lessons done, so the next book's lesson asks all five planning questions. */
+const freshAtPlanning = async () => {
+  await fresh();
+  await evaluate(`(async () => { ${STORE} await store.setSetting('progress', ${JSON.stringify(doneWith(KIT_LESSONS))}); })()`);
+  await open('', HOME);
+};
 
 /** The whole path: shelf, card, example, planning, page screen with reminder and ideas. */
 export const tryLessons = async () => {
@@ -61,7 +71,15 @@ export const tryLessons = async () => {
   const teach = await tryTeachPath(w);
   if (teach) return teach;
 
-  // Try it: Plan your story, five questions, one at a time.
+  // Try it: lesson 1 makes a story kit book: its story cards, then the book, with no planning (tests/screens/kit.mjs checks them).
+  await tapButton('Start writing');
+  if (!await waitFor(SHOWS('.keyboard'), 3)) return 'lesson 1: Start writing did not open the book';
+
+  // Planning: a lesson with no kit yet (lesson 5) asks five questions, one at a time.
+  await freshAtPlanning();
+  await tapOn('.go');
+  if (!await waitFor(SHOWS('.lesson-card'), 3)) return 'lesson 5: no lesson card';
+  await tapButton('Try it in your book');
   if (!await waitFor(`document.querySelector('.plan-question')?.textContent === 'Who is in your story? Give them a name.'`, 3)) return 'planning did not start with the first question';
   if (!await noFields()) return 'a text field on the planning screen';
   if (await fitProblem()) return `planning: ${await fitProblem()}`;
@@ -80,13 +98,13 @@ export const tryLessons = async () => {
   if (!await waitFor(`document.querySelectorAll('.book-card.unfinished').length === 1`, 3)) return 'closing mid-planning left no book on the shelf';
   await saveNow();
   const [saved] = await books();
-  if (JSON.stringify(saved.plan) !== '{"who":"pip","want":"to fly"}' || saved.lesson !== 'beginning-middle-end') return `the saved plan is ${JSON.stringify(saved)}`;
+  if (JSON.stringify(saved.plan) !== '{"who":"pip","want":"to fly"}' || saved.lesson !== 'wants-something') return `the saved plan is ${JSON.stringify(saved)}`;
 
   // Reopen: the page screen, with the reminder and the idea cards; nothing is shown twice.
   await tapOn('.book-card.unfinished .book-open');
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'the book did not open';
   if (!await waitFor(SHOWS('.lesson-bar'), 3)) return 'the page screen has no reminder row';
-  if (await text('.lesson-reminder') !== '📖Beginning, middle, end') return `the reminder says "${await text('.lesson-reminder')}"`;
+  if (await text('.lesson-reminder') !== '📖What does your character want?') return `the reminder says "${await text('.lesson-reminder')}"`;
   if (await evaluate(`document.querySelector('.ideas-panel').hidden`) !== true) return 'the idea cards start open';
   await tapOn('.ideas-button');
   if (await evaluate(`document.querySelector('.ideas-panel').hidden`)) return 'Ideas did not open the idea cards';
@@ -102,7 +120,7 @@ export const tryLessons = async () => {
   await press('h', 'i');
   // The reminder opens the lesson card; "Try it in your book" comes back to this page.
   await tapOn('.lesson-reminder');
-  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 1'`, 3)) return 'the reminder did not open the lesson card';
+  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 5'`, 3)) return 'the reminder did not open the lesson card';
   await tapButton('Try it in your book');
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'Try it did not return to the page';
   if (await typed() !== 'hi') return `the page holds "${await typed()}" after the lesson card`;
@@ -111,7 +129,7 @@ export const tryLessons = async () => {
 
 /** Skip planning, finish planning, the sentence kind of find, the second shelf with more lessons open. */
 export const tryLessonPaths = async () => {
-  await fresh();
+  await freshAtPlanning(); // a lesson with no kit: planning as before
   const cards = () => evaluate(`document.querySelectorAll('.book-card.unfinished').length`);
   // "Skip planning": straight to writing, no idea cards, and no book saved until something is written.
   await tapOn('.go');
@@ -149,22 +167,22 @@ export const tryLessonPaths = async () => {
   await waitFor(HOME, 3);
 
   // More lessons open: their examples join the second shelf; a sentence-kind example lights the sentence.
-  await evaluate(`(async () => { ${STORE} await store.setSetting('progress', { lessonsOpened: 3 }); })()`);
+  await evaluate(`(async () => { ${STORE} await store.setSetting('progress', ${JSON.stringify(doneWith(KIT_LESSONS.slice(0, 2)))}); })()`);
   await open('', HOME);
   if (!await waitFor(`document.querySelectorAll('.example-card').length === 3`, 3)) return 'three open lessons should give three example stories';
-  await tapOn('.example-card .card-edit', 1); // the lesson button of "Pip and the Stars"
+  await tapOn('.example-card .card-edit', 1); // the lesson button of "Pip Can Hop"
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'a shelf lesson button did not open its card';
-  if (!(await text('.lesson-card')).includes('Bo the bear sat by the river.')) return 'the shelf lesson card shows the wrong lesson';
+  if (!(await text('.lesson-card')).includes('A bear went for a walk.')) return 'the shelf lesson card shows the wrong lesson';
   if (await evaluate(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Try it'))`)) return 'a lesson reread from the shelf offers "Try it in your book"';
   await evaluate(`location.hash = location.hash.replace('#lesson/', '#example/')`); // the card has Watch Tadpole instead; the example's own address still works
-  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Pip and the Stars'`, 3)) return 'the example did not open from the lesson card';
+  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Pip Can Hop'`, 3)) return 'the example did not open from the lesson card';
   await tapOn('.read-action');
-  if (!await waitFor(`document.querySelector('.find-prompt')?.textContent === 'Tap where Pip wants something.'`, 3)) return 'the sentence prompt is wrong';
+  if (!await waitFor(`document.querySelector('.find-prompt')?.textContent === 'Tap the sentence where we meet Pip.'`, 3)) return 'the sentence prompt is wrong';
   if (await fitProblem()) return `the sentence find: ${await fitProblem()}`;
   const first = await text('.find-sentence');
-  await tapOn('.find-sentence', 0); // some other sentence, on page 1
+  await tapOn('.find-sentence', 1); // some other sentence, on page 1
   if (!await waitFor(`document.querySelector('.find-prompt').textContent.includes("Here's where I see it.")`, 3)) return 'no "Here\'s where I see it." after a sentence tap';
-  if (await text('.found') !== 'Pip wanted to see the stars up close.👀 Here' || await text('.read-count') !== 'Page 2 of 4') return `the lit sentence is "${await text('.found')}" on "${await text('.read-count')}" (the writer tapped "${first}")`;
+  if (await text('.found') !== 'Pip was a small green frog with very long legs.👀 Here' || await text('.read-count') !== 'Page 1 of 3') return `the lit sentence is "${await text('.found')}" on "${await text('.read-count')}" (the writer tapped "${first}")`;
   if (await fitProblem()) return `the sentence find, after a tap: ${await fitProblem()}`;
   await shot('example-sentence-lessons', await width());
   await tapButton('Done');
@@ -179,7 +197,7 @@ export const tryLessonPaths = async () => {
   // A shelf example opens straight to the story, and Close returns to the shelf.
   await open('', HOME);
   await tapOn('.example-card .book-open', 2);
-  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Tam and the Bridge' || document.querySelector('.read-page')`, 3)) return 'a shelf example did not open';
+  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === "Lu's Snow Day" || document.querySelector('.read-page')`, 3)) return 'a shelf example did not open';
   await tapButton('Close');
   if (!await waitFor(`document.querySelector('.shelf-heading') !== null && !document.querySelector('.shelf').hidden`, 3)) return 'Close did not return to the shelf';
   return '';
@@ -222,7 +240,8 @@ export async function tryPlanAfterLessons() {
   const count = async () => evaluate(`document.querySelectorAll('.pick-lesson').length`);
   const start = async () => {
     await fresh();
-    await evaluate(`(async () => { ${STORE} await store.setSetting('progress', { lessonsOpened: 99 }); })()`); // every lesson finished, however many there are
+    const ids = (await evaluate(`fetch('data/lessons.json').then((r) => r.json())`)).lessons.map((l) => l.id);
+    await evaluate(`(async () => { ${STORE} await store.setSetting('progress', ${JSON.stringify(doneWith(ids))}); })()`); // every lesson finished, however many there are
     await open('', HOME);
     await tapOn('.go');
     return waitFor(SHOWS('.pick-none'), 3);

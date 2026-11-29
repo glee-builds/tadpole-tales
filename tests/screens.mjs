@@ -20,6 +20,7 @@
 //   tell-it.mjs                      Tell it: recording a page out loud, with a pretend microphone
 //   polish.mjs                       the spelling check before the kind message
 //   teach.mjs                        Watch Tadpole (I do) and Let's write together (we do), and the lesson files without them
+//   kit.mjs                          the story kit book: the story cards, the pages made from them, planning only for the writer's parts, Need an idea?
 //   lesson-path.mjs                  the lesson path on the shelf (every lesson, ✓ ★ 🔒) and opening lessons ahead on the grown-up page
 //   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with both shelves, finish and Edit, the lesson row
 // To find a check, look for its label below, then for the function it runs.
@@ -40,6 +41,7 @@ import { tryPageFits } from './screens/page-fit.mjs';
 import { tryLessonPath, tryOpenLessonsAhead } from './screens/lesson-path.mjs';
 import { tryLessonBook, tryShelfFits, tryFinishAndEdit, tryTapWithLessonRow } from './screens/real-lessons.mjs';
 import { tryTeachSkips, tryTeachFits, tryTeachMissing } from './screens/teach.mjs';
+import { tryKitBooks, tryKitFits } from './screens/kit.mjs';
 
 try {
   await checkWith('Test server: nothing outside the repo', tryServerLock);
@@ -77,6 +79,8 @@ try {
   await checkWith('Pictures from words: made on leaving a page, follow new words, every page at Finish, cover, never over the writer\'s (phone)', tryAutoPictures);
   await checkWith('Fix up your pictures: no Picture mode on the page, add, drag, two-tap move, bigger, remove, 12 limit, save, reorder pages, Prev/Next (phone)', tryStickers);
   await checkWith('Scenes and tray tabs: pick a scene, shelf cover, page screen, reading view, No scene (phone)', tryScenes);
+  await checkWith('Story kit: cards, Surprise me, back keeps picks, pages with prompt, cards and picture, planning only for own parts, Need an idea? (phone)', tryKitBooks);
+  await checkWith('Story kit: the story cards and every kit page fit, for every kit lesson (phone)', tryKitFits);
   await checkWith('Tell it: switch, record, stop, limit, play, again, microphone off, delete with page and book, not in backups, refused, no recorder (phone)', tryTellIt);
   await checkWith('Device check: Record 3 seconds and Play it back use Tell it\'s own recorder, microphone off at once (phone)', tryDeviceCheckRecord);
   await checkWith('Tell it fits: keys never move; full page, put-back bar, lesson row (phone)', tryTellItFits);
@@ -98,6 +102,7 @@ try {
     await checkWith(`Finish (${tablet})`, withoutLessons(tryFinish));
     await checkWith(`Lesson screens fit (${tablet})`, tryLessonFits);
     await checkWith(`I do, we do fit (${tablet})`, tryTeachFits);
+    await checkWith(`Story kit fits (${tablet})`, tryKitFits);
     await checkWith(`Lesson path (${tablet})`, tryLessonPath);
     await checkWith(`Finish with lessons (${tablet})`, tryLessonSteps);
     await checkWith(`Finish with lessons: two pages, not yet (${tablet})`, tryNotYet);
