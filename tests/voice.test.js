@@ -120,3 +120,14 @@ test('chooseVoice keeps the grown-up\'s voice while it is usable, and otherwise 
   assert.equal(chooseVoice(MAC_CHROME, null).name, 'Ava (Premium)');
   assert.equal(chooseVoice([], daniel), null);
 });
+
+test('pickVoice skips a voice marked silent, but uses it if nothing else is left', async () => {
+  const { markSilent } = await import('../src/voice.js');
+  const ava = { name: 'Ava (Premium)', lang: 'en-US', localService: true, voiceURI: 'pick-silent-ava' };
+  const sam = { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 'pick-silent-sam' };
+  assert.equal(pickVoice([ava, sam]), ava);
+  markSilent(ava.voiceURI);
+  assert.equal(pickVoice([ava, sam]), sam);
+  assert.equal(pickVoice([ava]), ava); // every voice silent: still try the best one
+  assert.equal(chooseVoice([ava, sam], ava.voiceURI), ava); // a grown-up's choice is kept
+});

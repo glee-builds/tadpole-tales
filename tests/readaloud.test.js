@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { queueOf, wordSpan, readAloud, pauseAfter, READING } from '../src/readaloud.js';
-import { setChosenVoice } from '../src/voice.js';
+import { setChosenVoice, START_WAIT } from '../src/voice.js';
 
 const NOW = { sentencePause: 0, pagePause: 0 }; // no breaths between sentences, so the tests can play events by hand
 
@@ -191,4 +191,47 @@ test('reads with the voice the grown-up chose, and with the best one once that v
   } finally {
     setChosenVoice(null);
   }
+});
+
+test('a voice that never starts is skipped, and the reading starts again with the next best', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const ava = { name: 'Ava (Premium)', lang: 'en-US', localService: true, voiceURI: 'read-silent-ava' };
+  const sam = { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 'read-silent-sam' };
+  const { spoken } = fakeDevice({ voices: [ava, sam] });
+  readAloud(['Hi. Bye.'], { sound: NOW });
+  assert.equal(spoken[0].voice, ava);
+  t.mock.timers.tick(START_WAIT);
+  assert.equal(spoken.length, 2);
+  assert.equal(spoken[1].voice, sam);
+  assert.equal(spoken[1].text, 'Hi.');
+  spoken[0].onend?.(); // the silent one finishing late changes nothing
+  assert.equal(spoken.length, 2);
+  t.mock.timers.tick(START_WAIT); // the new voice gets no second swap
+  assert.equal(spoken.length, 2);
+});
+
+test('a voice that starts in time is kept', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const ava = { name: 'Ava (Premium)', lang: 'en-US', localService: true, voiceURI: 'read-ok-ava' };
+  const sam = { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 'read-ok-sam' };
+  const { spoken } = fakeDevice({ voices: [ava, sam] });
+  readAloud(['Hi. Bye.'], { sound: NOW });
+  spoken[0].onstart();
+  t.mock.timers.tick(START_WAIT);
+  assert.equal(spoken.length, 1);
+  spoken[0].onend();
+  assert.equal(spoken[1].voice, ava);
+});
+
+test("a grown-up's chosen voice is never swapped", (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const ava = { name: 'Ava (Premium)', lang: 'en-US', localService: true, voiceURI: 'read-chosen-ava' };
+  const sam = { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 'read-chosen-sam' };
+  const { spoken } = fakeDevice({ voices: [ava, sam] });
+  setChosenVoice(ava.voiceURI);
+  try {
+    readAloud(['Hi.'], { sound: NOW });
+    t.mock.timers.tick(START_WAIT);
+    assert.equal(spoken.length, 1);
+  } finally { setChosenVoice(null); }
 });
