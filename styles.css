@@ -15,7 +15,64 @@
   --words-ink: #5644c4;  /* purple text on cream or white (6:1) */
   --size-ink: #12705f;   /* teal text (5.9:1 on white) */
   --water: #cdeef5;
-  --full: 100vh;         /* the screen's height */
+
+  /* Scene colors: the background scenes behind a picture's stickers (src/scenes.js draws them, src/stickers.css colors them). Soft, so stickers stand out. */
+  --scene-sky-top: #b9e3f4;  /* a day sky, top to bottom */
+  --scene-sky: #eaf7fb;
+  --scene-sun: #ffd66b;
+  --scene-cloud: #ffffff;
+  --scene-hill: #c5e4ad;     /* far hills */
+  --scene-grass: #a5d88a;
+  --scene-leaf: #72c178;
+  --scene-leaf-light: #95d58d;
+  --scene-leaf-dark: #4f9a6a;
+  --scene-trunk: #a9805c;
+  --scene-wood: #c99c6c;
+  --scene-sea: #7fcbe0;      /* the sea on the beach; the deep water under the sea */
+  --scene-deep: #4f9fc4;
+  --scene-weed: #5aae78;
+  --scene-sand: #f3dca6;
+  --scene-sand-dark: #e2c084;
+  --scene-stone: #d9d3e2;
+  --scene-stone-dark: #c2b9d2;
+  --scene-space-top: #1d2246; /* space and the night sky */
+  --scene-space: #3b3372;
+  --scene-night-top: #22305c;
+  --scene-night: #4f5f96;
+  --scene-star: #fff6c8;
+  --scene-moon: #fff1b8;
+  --scene-planet: #f4a77c;
+  --scene-ring: #ffd9a8;
+  --scene-moon-ground: #c9c4d6;
+  --scene-crater: #aaa3bd;
+  --scene-night-hill: #36527c;
+  --scene-night-ground: #2b4466;
+  --scene-night-tree: #203852;
+  --scene-building-a: #f2c6a0;
+  --scene-building-b: #c9c1ec;
+  --scene-building-c: #a9d6cf;
+  --scene-window: #fff7d6;
+  --scene-road: #8f8a99;
+  --scene-pavement: #d8d2c8;
+  --scene-barn: #e58a7a;
+  --scene-roof: #b85c55;
+  --scene-snow: #ffffff;
+  --scene-snow-shade: #dce8f5;
+  --scene-snow-sky: #dbe7f2;
+  --scene-desert-sky: #ffdcae;
+  --scene-dune: #f6d39a;
+  --scene-dune-dark: #ebbd7d;
+  --scene-mesa: #e3a072;
+  --scene-cactus: #7fbf7a;
+  --scene-school-wall: #fbefc9;
+  --scene-home-wall: #fde3d8;
+  --scene-floor: #e2c79f;
+  --scene-floor-line: #cfae80;
+  --scene-board: #4f8a6e;
+  --scene-curtain: #f6a7a1;
+  --scene-rug: #c9c1ec;
+
+  --full: 100vh;        /* the screen's height */
   --zoom: 1;             /* the tablet rule below makes it 1.3 */
   --vh: calc(var(--full) / var(--zoom));
 }

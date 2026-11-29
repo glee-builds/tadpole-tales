@@ -19,7 +19,7 @@ import { showReading } from './reading.js';
 import { showPolish, namesFrom } from './polish-screen.js';
 import { canSpeak, voiceMissing } from './voice.js';
 import { getSetting, setSetting, saveNow } from './store.js';
-import { TITLE_LIMIT, setTitle, setCoverStickers } from './book.js';
+import { TITLE_LIMIT, setTitle, setCoverStickers, setCoverScene } from './book.js';
 import { currentLesson, openLessonAfterFinish, selfCheckFor, jobFor, praiseFor, sentencesOf } from './lessons.js';
 
 export const NAME_LIMIT = 20;
@@ -137,15 +137,18 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
         onChange: (text) => { author = text.trim(); onAuthor(author); label(Boolean(author)); },
       });
     } else if (step === 'cover') {
+      const madeCover = () => (book.cover?.stickers ?? []).length > 0 || Boolean(book.cover?.scene); // "Next" once there is something on it
       const cover = screen.appendChild(make('div', 'finish-cover'));
       cover.append(make('p', 'finish-title', book.title.trim() || 'My book'));
       picture = mountPicture(cover, {
         stickers: book.cover?.stickers ?? [],
+        scene: book.cover?.scene,
         editable: true,
-        onChange: (stickers) => { book = setCoverStickers(book, stickers, Date.now()); onBook(book); label(stickers.length > 0); },
+        onChange: (stickers) => { book = setCoverStickers(book, stickers, Date.now()); onBook(book); label(madeCover()); },
+        onScene: (scene) => { book = setCoverScene(book, scene, Date.now()); onBook(book); label(madeCover()); },
       });
       if (author) picture.node.after(make('p', 'finish-by', `by ${author}`));
-      label((book.cover?.stickers ?? []).length > 0);
+      label(madeCover());
     } else if (step === 'hear') {
       label(false);
       const area = screen.appendChild(make('div', 'finish-hear'));

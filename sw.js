@@ -42,6 +42,7 @@ const FILES = [
   'src/polish-screen.js',
   'src/readaloud.js',
   'src/stickers.js',
+  'src/scenes.js',
   'src/record.js',
   'src/stickers.css',
   'data/known-words.txt',

@@ -2,8 +2,8 @@
 //
 // A book is { format, id, created, changed, finished, title, cover, pages }.
 // `title` is text (at most TITLE_LIMIT characters when typed); `cover` is null
-// or { stickers: [...] }, the same sticker shape as a page's.
-// `pages` is a list of { id, text, stickers }, 1 to 12 long (a hand-made backup
+// or { stickers: [...], scene? }, the same sticker shape as a page's.
+// `pages` is a list of { id, text, stickers, scene? }, 1 to 12 long (a hand-made backup
 // can hold more: they are kept, and no page can be added). Every function
 // returns a new book and sets `changed` to `now`; none changes the one passed in.
 // A page's stickers are { id, x, y, size } (see stickers.js); the format number stays 1
@@ -11,8 +11,12 @@
 // A page's `id` never changes, so a Tell it recording (kept apart, by book id and
 // page id) stays with its page when pages move. A page saved before ids existed
 // gets 'p' + its place when read (upgradeBook), and keeps that once the book is saved.
+// `scene` (on a page or the cover) is a background scene's id from scenes.js;
+// no scene means no `scene` field. It is still format 1: an old book simply has none.
 // The 300-character limit per page is kept by typing.js while the writer types.
 // setPageText stores whatever it is given, so a book's words are never cut.
+
+import { isScene } from './scenes.js';
 
 export const BOOK_FORMAT = 1; // bump only with an upgrade step in upgradeBook
 export const MAX_PAGES = 12;
@@ -73,11 +77,27 @@ export const setPageText = (book, index, text, now) => updatePage(book, index, {
 
 export const setTitle = (book, title, now) => ({ ...book, title, changed: now });
 
-/** The cover's stickers (the title is separate). */
-export const setCoverStickers = (book, stickers, now) => ({ ...book, cover: { stickers }, changed: now });
+/** The cover's stickers (the title is separate). Its scene stays. */
+export const setCoverStickers = (book, stickers, now) => ({ ...book, cover: withScene({ stickers }, book.cover?.scene), changed: now });
+
+/** The cover's background scene: an id from scenes.js, or null for none. Its stickers stay. */
+export const setCoverScene = (book, scene, now) => ({ ...book, cover: withScene({ stickers: book.cover?.stickers ?? [] }, scene), changed: now });
 
 /** Replace page `index`'s stickers (a list of { id, x, y, size }, kept by stickers.js). */
 export const setPageStickers = (book, index, stickers, now) => updatePage(book, index, { stickers }, now);
+
+/** Page `index`'s background scene: an id from scenes.js, or null for none (an unknown id is none too). */
+export function setPageScene(book, index, scene, now) {
+  if (!book.pages[index]) return book;
+  const pages = book.pages.map((page, i) => (i === index ? withScene(page, scene) : page));
+  return { ...book, pages, changed: now };
+}
+
+/** `thing` (a page or cover) with `scene` if it is a known scene id, else with no scene field. */
+function withScene(thing, scene) {
+  const { scene: _old, ...rest } = thing;
+  return isScene(scene) ? { ...rest, scene } : rest;
+}
 
 /** Move page `from` to place `to` (both 0 to pages - 1). Out of range: unchanged. Never loses a page. */
 export function movePage(book, from, to, now) {
@@ -97,8 +117,8 @@ export function bookTitle(book, limit) {
   return words.length > limit ? `${words.slice(0, limit)}…` : words;
 }
 
-/** True when no page has any words or stickers. */
-export const isBlank = (book) => book.pages.every((page) => page.text === '' && page.stickers.length === 0);
+/** True when no page has any words, stickers or a scene. */
+export const isBlank = (book) => book.pages.every((page) => page.text === '' && page.stickers.length === 0 && !page.scene);
 
 /** True for a book made by a newer version of the app: shown on the shelf, never opened or changed. */
 export const isNewer = (book) => book.format > BOOK_FORMAT;
@@ -111,7 +131,9 @@ export const isNewer = (book) => book.format > BOOK_FORMAT;
  * wrong type (from a damaged or hand-edited backup) is mended: words and the
  * title that aren't text become '', a sticker without a string id and
  * numeric x, y and size is left out, `finished` is true or false, and the
- * dates are numbers. Every page gets a unique id (see newPage). Throws
+ * dates are numbers. A page's or the cover's `scene` is kept only if it is
+ * a scene id this version knows (scenes.js); anything else is dropped, so it
+ * never reaches a class name. Every page gets a unique id (see newPage). Throws
  * 'not a book' without a good id (see ID).
  */
 export function upgradeBook(record) {
@@ -125,7 +147,7 @@ export function upgradeBook(record) {
     let id = typeof page?.id === 'string' && ID.test(page.id) && !ids.has(page.id) ? page.id : `p${i}`;
     while (ids.has(id)) id += 'x';
     ids.add(id);
-    return { ...(isObject(page) ? page : {}), id, text: asText(page?.text), stickers: stickersOf(page?.stickers) };
+    return withScene({ ...(isObject(page) ? page : {}), id, text: asText(page?.text), stickers: stickersOf(page?.stickers) }, page?.scene);
   });
   return {
     ...record,
@@ -134,7 +156,7 @@ export function upgradeBook(record) {
     changed: time(record.changed) ?? created,
     finished: record.finished === true,
     title: asText(record.title).slice(0, TITLE_LIMIT),
-    cover: isObject(record.cover) ? { ...record.cover, stickers: stickersOf(record.cover.stickers) } : null,
+    cover: isObject(record.cover) ? withScene({ ...record.cover, stickers: stickersOf(record.cover.stickers) }, record.cover.scene) : null,
     pages: pages.length ? pages : [{ id: 'p0', text: '', stickers: [] }],
   };
 }

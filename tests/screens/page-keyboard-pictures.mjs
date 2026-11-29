@@ -325,3 +325,67 @@ export async function tryFits() {
 }
 
 
+
+/** Scenes and the tray's tabs: pick a scene, see it everywhere, take it away. Returns a problem, or ''. */
+export async function tryScenes() {
+  await open('', HOME);
+  await evaluate(`(async () => { ${STORE} await store.startOver();
+    let one = book.setPageText(book.newBook('made-up-scene-1', 1000), 0, 'At the beach.', 1000);
+    one = book.setPageText(book.addPage(one, 0, 1000), 1, 'At home.', 1000);
+    await store.saveBook({ ...one, finished: true, title: 'Sea day', cover: { stickers: [], scene: 'space' } });
+  })()`);
+  const pageOf = (n) => `(async () => { ${STORE} const [one] = await store.loadBooks(); return one.pages[${n}]; })()`;
+  // The shelf cover shows the cover's scene.
+  if (!await open('', 'document.querySelector(".book-card") !== null')) return 'the shelf did not draw';
+  if (!await waitFor('document.querySelector(".cover .picture .scene-space") !== null', 3)) return 'the shelf cover does not show its scene';
+  if (!await open('#book/made-up-scene-1/0', 'document.querySelector(".keyboard") !== null')) return 'the page screen did not draw';
+  await tapButton('Picture');
+  if (!await waitFor('document.querySelector(".tray-sticker .emoji") !== null', 3)) return 'Picture mode did not open';
+  const tabs = await evaluate(`[...document.querySelectorAll('.tray-tab')].map((tab) => ({ id: tab.dataset.tab, tall: tab.offsetHeight, on: tab.getAttribute('aria-pressed') }))`);
+  if (tabs.length !== 14 || tabs[0].id !== 'scenes') return `the tray has ${tabs.length} tabs (${tabs.map((tab) => tab.id).join()}), not Scenes and 13 sticker groups`;
+  if (tabs.some((tab) => tab.tall < 48)) return 'a tray tab is shorter than 48px';
+  if (tabs.find((tab) => tab.on === 'true')?.id !== 'characters') return 'the tray does not open on People';
+  // A tab shows only its own stickers.
+  await tapOn('[data-tab="sea"]');
+  if (!await waitFor('document.querySelector(".tray-sticker[data-sticker=octopus]") !== null', 2)) return 'the Sea tab does not show the octopus';
+  if (await evaluate('document.querySelector(".tray-sticker[data-sticker=baby]") !== null')) return 'the Sea tab also shows People';
+  await tapOn('.tray-sticker[data-sticker=octopus]');
+  if (await evaluate('document.querySelectorAll(".picture .sticker").length') !== 1) return 'tapping the octopus did not add it';
+  // Scenes: "No scene" first and chosen, then 12 scenes.
+  await tapOn('[data-tab="scenes"]');
+  if (!await waitFor('document.querySelectorAll(".tray-scene").length === 13', 2)) return `the Scenes tab has ${await evaluate('document.querySelectorAll(".tray-scene").length')} choices, not 13`;
+  if (await evaluate('document.querySelector(".tray-scene[aria-pressed=true]").dataset.scene') !== '') return '"No scene" is not marked on a page with no scene';
+  if (await evaluate('[...document.querySelectorAll(".tray-scene")].some((tile) => tile.offsetHeight < 48 || tile.offsetWidth < 48)')) return 'a scene choice is smaller than 48px';
+  await tapOn('.tray-scene[data-scene=beach]');
+  if (!await waitFor('document.querySelector(".picture .scene-beach") !== null', 2)) return 'picking Beach did not draw it';
+  if (await evaluate('document.querySelector(".tray-scene[aria-pressed=true]").dataset.scene') !== 'beach') return 'Beach is not marked as chosen';
+  // The sticker stays on top of the scene, and can still be tapped.
+  const onTop = await evaluate(`(() => { const box = document.querySelector('.picture .sticker').getBoundingClientRect(); return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('.sticker') !== null; })()`);
+  if (!onTop) return 'the scene covers the sticker';
+  const shape = await evaluate(`(() => { const a = document.querySelector('.picture').getBoundingClientRect(); const b = document.querySelector('.picture .scene').getBoundingClientRect(); return Math.abs(a.width - b.width - 4) < 1.5 && Math.abs(a.height - b.height - 4) < 1.5; })()`);
+  if (!shape) return 'the scene does not fill the picture';
+  await settle();
+  const problem = await fitProblem();
+  if (problem) return `the Scenes tab: ${problem}`;
+  await shot('picture mode, scenes', await evaluate('innerWidth'));
+  await saveNow();
+  const saved = await evaluate(pageOf(0));
+  if (saved.scene !== 'beach' || saved.stickers.length !== 1) return `the page saved ${JSON.stringify(saved.scene)} with ${saved.stickers.length} stickers`;
+  if ('scene' in await evaluate(pageOf(1))) return 'the scene was saved on page 2 too';
+  // After a reload: the small picture in Write mode and the reading view show it.
+  await open('#book/made-up-scene-1/0', 'document.querySelector(".keyboard") !== null');
+  if (!await waitFor('document.querySelector(".picture-slot .scene-beach") !== null', 3)) return "Write mode's small picture does not show the scene";
+  await open('#read/made-up-scene-1', 'document.querySelector(".read-page") !== null');
+  if (!await waitFor('document.querySelector(".read-art .scene-beach") !== null', 3)) return 'the reading view does not show the scene';
+  // "No scene" takes it away.
+  await open('#book/made-up-scene-1/0', 'document.querySelector(".keyboard") !== null');
+  await tapButton('Picture');
+  await waitFor('document.querySelector(".tray-tab") !== null', 3);
+  await tapOn('[data-tab="scenes"]');
+  await waitFor('document.querySelector(".tray-scene") !== null', 2);
+  await tapOn('.tray-scene[data-scene=""]');
+  if (!await waitFor('document.querySelector(".picture .scene") === null', 2)) return '"No scene" did not take the scene away';
+  await saveNow();
+  if ('scene' in await evaluate(pageOf(0))) return '"No scene" left a scene in the saved page';
+  return '';
+}

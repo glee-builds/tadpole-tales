@@ -85,6 +85,12 @@ Open a book and go to its picture.
 3. Move it with two taps: tap the sticker, then tap a new spot.
 4. Tap a sticker, then tap **Bigger** twice, **Smaller** once, and **Remove**. Each does what it says.
 5. Add stickers until the app says the picture is full (12).
+6. The tray has a row of tabs at the top (**🏞️ Scenes**, **🧒 People**, **🧚 Magic**, **🐶 Animals** and more). Swipe the row sideways with one finger, then tap a few tabs. Each shows only its own stickers, and the tiles scroll inside the tray, never the whole screen.
+7. Scroll through every tab and look for an empty box or a question mark instead of a picture. If you see one, note the tab and where it was: that sticker is too new for this device.
+8. Tap **🏞️ Scenes**, then **Forest**. The forest fills the picture behind the stickers, and Forest gets a purple ring and a ✓. Your stickers are still on top and can still be dragged.
+9. Try a few more scenes (Space, Under the sea, Castle). Each one fills the whole picture, with no gap or white edge.
+10. Tap **Write** at the top. The small picture shows the same scene. Go to another page: it has no scene until you pick one there.
+11. Go back to Picture, tap **🏞️ Scenes**, then **No scene**. The scene goes away and the stickers stay.
 
 ## 11. Read to me (from Phase 2)
 
@@ -99,7 +105,7 @@ Open a book you wrote in and tap **✓ Finish** at the top right.
 
 1. The first question is "What's your book called?". Type a title. The button reads **Skip** while the box is empty, and **Next ›** once something is there.
 2. Tap **Next ›**. The next question is "What's your author name?". It is asked only the first time: once a name is saved, this step is left out. Type a name, or tap **Skip**.
-3. Next is "Add stickers to your cover". Tap stickers from the tray, or tap **Skip** to leave the cover plain.
+3. Next is "Add stickers to your cover". Tap stickers from the tray, or tap **🏞️ Scenes** and pick one for behind the title's picture, or tap **Skip** to leave the cover plain. With only a scene, the button reads **Next ›**.
 4. Tap **Next ›** (or **Skip**). The steps after the cover are in sections 13 to 15.
 
 ## 13. After Finish: hear your book, the self-check, make it better
@@ -152,6 +158,7 @@ Use a book with stickers on a page, that the iPad does not have yet.
 2. On the phone, open the grown-up page and tap **Back up all books**. Save the file somewhere both devices can reach.
 3. On the iPad, press and hold **For grown-ups**, tap **Restore from a file…**, and pick the file. Open the same book.
 4. The same sticker should sit in the same place, at the same size, on the same page, on both devices.
+5. Give a page and the cover a scene before the backup. After the restore, both have the same scene on the iPad, on the page, in the reading view and on the shelf cover.
 
 ## 19. Tell it (from Phase 4)
 
@@ -211,6 +218,9 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Restore on the iPad: books appear, nothing replaced | | | |
 | Stickers: add and drag (Phase 2) | | | |
 | Stickers: two taps, bigger, smaller, remove (Phase 2) | | | |
+| Sticker tabs: swipe, tap, every sticker shows (no empty boxes) | | | |
+| Scenes: pick, fills the picture, stickers on top, No scene | | | |
+| Scenes: Write mode, reading view, shelf cover, finish cover | | | |
 | Read to me: hear it, underline, Stop (Phase 2) | | | |
 | Underline follows: sentence / word | | | |
 | Finish: title, author name, cover, Skip on each step (Phase 2) | | | |
@@ -228,6 +238,7 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Next › on the last page makes a new page; on an empty page it only wiggles | | | |
 | Reading stops: Next, Close, or leaving the app (Phase 2) | | | |
 | Stickers: same place after backup and restore (Phase 2) | | | |
+| Scenes: same after backup and restore | | | |
 | Tell it: switch on; Allow; record, Stop, Hear it (Phase 4) | | | |
 | Tell it: loudspeaker, normal loudness (Phase 4) | | | |
 | Tell it: record again replaces it; stops by itself at 2 minutes (Phase 4) | | | |
