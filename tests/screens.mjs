@@ -23,6 +23,7 @@
 //   kit.mjs                          the story kit book: the story cards, the pages made from them, planning only for the writer's parts, Need an idea?
 //   lesson-path.mjs                  the shelf's Lessons row, the Lessons screen (every lesson, ✓ ★ 🔒, Tadpole's books), a shelf that does not scroll, and opening lessons ahead on the grown-up page
 //   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with six books and Tadpole's books on the Lessons screen, finish and Edit, the lesson row
+//   reading-voice.mjs                the grown-up page's Reading voice: which voice, better or basic, Try the voice, choosing one, a voice that has gone
 // To find a check, look for its label below, then for the function it runs.
 
 import { PHONE, TABLETS, page, problems, checked, checkScreen, checkWith, shutDown, withoutLessons } from './screens/lib.mjs';
@@ -42,6 +43,7 @@ import { tryLessonPath, tryShelfNoScroll, tryOpenLessonsAhead } from './screens/
 import { tryLessonBook, tryShelfFits, tryFinishAndEdit, tryTapWithLessonRow } from './screens/real-lessons.mjs';
 import { tryTeachSkips, tryTeachFits, tryTeachMissing } from './screens/teach.mjs';
 import { tryKitBooks, tryKitFits } from './screens/kit.mjs';
+import { tryReadingVoice } from './screens/reading-voice.mjs';
 
 try {
   await checkWith('Test server: nothing outside the repo', tryServerLock);
@@ -64,6 +66,7 @@ try {
   await checkWith('A book from a newer version: shown with a note, never opened or changed', tryNewer);
   await checkWith('Damaged books: the good book still shows; page, reading and grown-up screens draw', tryHostile);
   await checkWith('Grown-up page: hold to open, every device check, delete a book, start over', tryGrownup);
+  await checkWith('Grown-up page: Reading voice: better or basic, Try the voice, choose one, kept, gone falls back, none (phone)', tryReadingVoice);
   await checkWith('Backup: back up, start over, restore, restore again, broken file', tryBackup);
   await checkWith('Keyboard: type, tap to move the cursor, hold backspace, 300 fit (phone)', withoutLessons(tryKeyboard));
   await checkWith('Lessons: shelf, card, example and find, planning, close mid-planning, reminder and idea cards (phone)', tryLessons);
