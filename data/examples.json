@@ -323,6 +323,7 @@
     "pages": [
       {
         "text": "Fig was a little pig on a farm. Fig saw a big red apple at the top of a tree. Fig wanted it!",
+        "drawing": "assets/stories/fig-and-the-apple-1.svg",
         "scene": "farm",
         "stickers": [
           { "id": "tree", "x": 0.4, "y": 0.46, "size": 2.6 },
@@ -334,6 +335,7 @@
       },
       {
         "text": "Fig jumped up high, but the apple was too far. Hop, hop! Still too far.",
+        "drawing": "assets/stories/fig-and-the-apple-2.svg",
         "scene": "farm",
         "stickers": [
           { "id": "tree", "x": 0.4, "y": 0.46, "size": 2.6 },
@@ -345,6 +347,7 @@
       },
       {
         "text": "Fig bumped the tree with a big push. The leaves shook, but the apple did not fall.",
+        "drawing": "assets/stories/fig-and-the-apple-3.svg",
         "scene": "farm",
         "stickers": [
           { "id": "tree", "x": 0.4, "y": 0.46, "size": 2.6 },
@@ -357,6 +360,7 @@
       },
       {
         "text": "Then Fig pushed a box under the tree and climbed up. Fig reached and reached. Crunch! Yum!",
+        "drawing": "assets/stories/fig-and-the-apple-4.svg",
         "scene": "farm",
         "stickers": [
           { "id": "tree", "x": 0.4, "y": 0.46, "size": 2.6 },
@@ -381,6 +385,7 @@
     "pages": [
       {
         "text": "Bo the bear had a little toy boat. Bo wanted to sail it on the pond all day.",
+        "drawing": "assets/stories/bos-little-boat-1.svg",
         "scene": "pond",
         "stickers": [
           { "id": "butterfly", "x": 0.16, "y": 0.4, "size": 0.5 },
@@ -392,6 +397,7 @@
       },
       {
         "text": "Then the wind pushed the boat far out. Bo could not reach it.",
+        "drawing": "assets/stories/bos-little-boat-2.svg",
         "scene": "pond",
         "stickers": [
           { "id": "wind", "x": 0.16, "y": 0.34, "size": 0.9 },
@@ -403,6 +409,7 @@
       },
       {
         "text": "Bo tried a short stick. Too short! Bo waved and called. The boat did not come back.",
+        "drawing": "assets/stories/bos-little-boat-3.svg",
         "scene": "pond",
         "stickers": [
           { "id": "boat", "x": 0.78, "y": 0.56, "size": 0.55 },
@@ -414,6 +421,7 @@
       },
       {
         "text": "Then Bo had an idea. Bo tied two sticks together to make a long pole. Bo pulled the boat back!",
+        "drawing": "assets/stories/bos-little-boat-4.svg",
         "scene": "pond",
         "stickers": [
           { "id": "light-bulb", "x": 0.18, "y": 0.44, "size": 0.7 },
@@ -437,6 +445,7 @@
     "pages": [
       {
         "text": "Mo the mouse wanted to bake a cake for Lu's party.",
+        "drawing": "assets/stories/mos-party-cake-1.svg",
         "scene": "home",
         "stickers": [
           { "id": "balloon", "x": 0.1, "y": 0.5, "size": 0.6 },
@@ -448,6 +457,7 @@
       },
       {
         "text": "But there were no eggs. Not one! Mo could not make the cake.",
+        "drawing": "assets/stories/mos-party-cake-2.svg",
         "scene": "home",
         "stickers": [
           { "id": "basket", "x": 0.85, "y": 0.54, "size": 0.8 },
@@ -460,6 +470,7 @@
       },
       {
         "text": "Mo looked in every box. No eggs. Mo asked the hen, but the hen was fast asleep.",
+        "drawing": "assets/stories/mos-party-cake-3.svg",
         "scene": "home",
         "stickers": [
           { "id": "box", "x": 0.18, "y": 0.84, "size": 1 },
@@ -472,6 +483,7 @@
       },
       {
         "text": "Then Mo had an idea. Mo made a big fruit pie with no eggs at all! Lu loved it.",
+        "drawing": "assets/stories/mos-party-cake-4.svg",
         "scene": "home",
         "stickers": [
           { "id": "party-popper", "x": 0.1, "y": 0.5, "size": 0.7, "flip": true },
@@ -497,6 +509,7 @@
     "pages": [
       {
         "text": "Ollie the bear woke up with a rumbly tummy. Grrrumble! Ollie wanted honey, sweet and sticky.",
+        "drawing": "assets/stories/ollie-follows-the-smell-1.svg",
         "scene": "home",
         "stickers": [
           { "id": "sun", "x": 0.5, "y": 0.24, "size": 0.5 },
@@ -508,6 +521,7 @@
       },
       {
         "text": "But the honey pot was empty! Ollie sniffed the air. Something smelled sweet, like flowers in the sun.",
+        "drawing": "assets/stories/ollie-follows-the-smell-2.svg",
         "scene": "park",
         "stickers": [
           { "id": "honey", "x": 0.1, "y": 0.86, "size": 0.55 },
@@ -520,6 +534,7 @@
       },
       {
         "text": "Ollie followed the smell to a tall tree. Bzzz! The bees buzzed loud and grumpy. Ollie felt a little scared.",
+        "drawing": "assets/stories/ollie-follows-the-smell-3.svg",
         "scene": "forest",
         "stickers": [
           { "id": "tree", "x": 0.62, "y": 0.46, "size": 2.6 },
@@ -533,6 +548,7 @@
       },
       {
         "text": "Ollie picked the bees a bunch of flowers. The bees shared a drip of warm, golden honey. It tasted like sunshine!",
+        "drawing": "assets/stories/ollie-follows-the-smell-4.svg",
         "scene": "forest",
         "stickers": [
           { "id": "tree", "x": 0.72, "y": 0.46, "size": 2.4 },
@@ -558,6 +574,7 @@
     "pages": [
       {
         "text": "Pim the rabbit packed a picnic basket. \"Let's eat by the pond!\" Pim said. Fig the fox clapped. \"Yes! I'll bring the cake.\"",
+        "drawing": "assets/stories/picnic-in-the-rain-1.svg",
         "scene": "pond",
         "stickers": [
           { "id": "rabbit", "x": 0.28, "y": 0.82, "size": 1.2 },
@@ -569,6 +586,7 @@
       },
       {
         "text": "But at the pond, dark clouds rolled in. Plip, plop! \"Oh no,\" Fig said. \"Our picnic is all soggy.\"",
+        "drawing": "assets/stories/picnic-in-the-rain-2.svg",
         "scene": "pond",
         "stickers": [
           { "id": "rain", "x": 0.3, "y": 0.16, "size": 1.2 },
@@ -582,6 +600,7 @@
       },
       {
         "text": "Pim spotted a big tree with thick leaves. \"Quick, under here!\" Pim shouted. The leaves kept them dry.",
+        "drawing": "assets/stories/picnic-in-the-rain-3.svg",
         "scene": "pond",
         "stickers": [
           { "id": "rain", "x": 0.12, "y": 0.18, "size": 0.9 },
@@ -595,6 +614,7 @@
       },
       {
         "text": "They ate cake and listened to the rain. \"This is the best picnic ever,\" Fig said. Pim grinned. \"Next time, let's ask for rain!\"",
+        "drawing": "assets/stories/picnic-in-the-rain-4.svg",
         "scene": "pond",
         "stickers": [
           { "id": "rain", "x": 0.12, "y": 0.18, "size": 0.9 },
@@ -620,6 +640,7 @@
     "pages": [
       {
         "text": "Juno the cat loved to sing. Juno wanted to sing at the school show. On show day, Juno's tummy did flip-flops.",
+        "drawing": "assets/stories/juno-sings-at-the-show-1.svg",
         "scene": "school",
         "stickers": [
           { "id": "theater", "x": 0.86, "y": 0.6, "size": 0.7 },
@@ -631,6 +652,7 @@
       },
       {
         "text": "Juno peeked at the crowd. So many faces! Juno's paws shook, and Juno's voice came out as tiny as a squeak.",
+        "drawing": "assets/stories/juno-sings-at-the-show-2.svg",
         "scene": "school",
         "stickers": [
           { "id": "cat", "x": 0.5, "y": 0.42, "size": 1.1 },
@@ -643,6 +665,7 @@
       },
       {
         "text": "Then Juno spotted Pip the frog in the front row. Pip waved and gave a big thumbs-up. Juno took a deep breath.",
+        "drawing": "assets/stories/juno-sings-at-the-show-3.svg",
         "scene": "school",
         "stickers": [
           { "id": "cat", "x": 0.5, "y": 0.42, "size": 1.1 },
@@ -655,6 +678,7 @@
       },
       {
         "text": "Juno sang loud and clear. Everyone clapped and cheered! Juno's tail swished, and Juno bowed with the biggest grin.",
+        "drawing": "assets/stories/juno-sings-at-the-show-4.svg",
         "scene": "school",
         "stickers": [
           { "id": "cat", "x": 0.5, "y": 0.42, "size": 1.2 },
