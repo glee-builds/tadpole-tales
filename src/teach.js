@@ -7,6 +7,7 @@
 //                       { prompt, story, gap, choices: [{ text, reply }], write, hint, done }
 //                       `gap` is where the missing line goes in `story` (0 is before the first line)
 // You do is the book itself ("Try it in your book", then "Plan your story").
+// The shared story, as it is at the end, is kept on the book (togetherOf, book.js `together`).
 // Anything missing or odd is left out, and the lesson works as it did before these parts.
 // Nothing here says right or wrong: every choice is fine.
 
@@ -83,4 +84,21 @@ export function sharedLines(weDo, choice = null, own = '') {
   lines.splice(weDo.gap, 0, choice ? { text: choice.text, kind: 'picked' } : { text: '', kind: 'gap' });
   if (isWords(own)) lines.push({ text: own.trim(), kind: 'own' });
   return lines;
+}
+
+/**
+ * What a book keeps of "Let's write together" (its `together`, see book.js): the lesson's id and the
+ * story's lines as the end shows them, [{ text, by, picked? }]. Tadpole's lines and the picked one are
+ * by 'tadpole' (the picked one also `picked: true`); the writer's own sentence is by 'writer'.
+ * A gap (nothing picked yet) is left out.
+ */
+export function togetherOf(lessonId, lines) {
+  return {
+    lesson: lessonId,
+    lines: lines.filter((line) => line.kind !== 'gap' && isWords(line.text)).map((line) => ({
+      text: line.text,
+      by: line.kind === 'own' ? 'writer' : 'tadpole',
+      ...(line.kind === 'picked' && { picked: true }),
+    })),
+  };
 }

@@ -16,6 +16,7 @@ import { mountWriter } from './keyboard.js';
 import { LIMIT, isFull } from './typing.js';
 import {
   newBook, newOwnBook, isOwnBook, newId, addPage, removePage, putBackPage, setPageText, setPageStickers, setPageScene, canAddPage, isBlank, isNewer, bookTitle,
+  hasWork, resumeStep, setTogether,
 } from './book.js';
 import { loadBooks, saveSoon, saveNow, onSaveState, getSetting, setSetting, deleteRecordings } from './store.js';
 import { holdToOpen, showGrownup, isInstalled, INSTALL_NOTE } from './grownup.js';
@@ -23,12 +24,12 @@ import { mountPicture, loadStickerList } from './stickers.js';
 import { applyAutoPicture, applyAutoPictures } from './autopicture.js';
 import { showReading } from './reading.js';
 import { showFinish, startFinish } from './finish.js';
-import { loadLessonData, drawLessonRoute, lessonBar, kitFor, questionsOf } from './lesson-screens.js';
+import { loadLessonData, drawLessonRoute, lessonBar, kitFor, questionsOf, planningOf } from './lesson-screens.js';
 import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas, kitSeed } from './kit.js';
 import { isScene } from './scenes.js';
 import { lessonsRow, showLessons, showCurrent } from './lessons-screen.js';
 import { currentLesson, pickOptions, withPickedLesson } from './lessons.js';
-import { planOf, setPlanAnswer, ideaCards } from './plan.js';
+import { setPlanAnswer, ideaCards } from './plan.js';
 import { tellItOn, mountTellIt } from './record.js';
 
 // The service worker (sw.js) saves the app's files so it opens without
@@ -55,7 +56,18 @@ onSaveState(shelfMark.update);
 
 // ---------- The bookshelf ----------
 
-function bookCard(book) {
+/**
+ * Where an unfinished book's card opens: page 1, or, for a lesson book with nothing written yet, back
+ * into its lesson (its story cards, or planning; see resumeStep in book.js). `lessons` may be null.
+ */
+function resumeAddress(book, lessons) {
+  const kit = lessons ? kitFor(lessons, book) : null;
+  const planning = lessons ? planningOf(lessons, book).length : 0;
+  const step = resumeStep(book, { kit, planning });
+  return step === 'kit' ? `#kit/${book.id}` : step === 'plan' ? `#plan/${book.id}/0` : `#book/${book.id}/0`;
+}
+
+function bookCard(book, lessons) {
   if (isNewer(book)) { // made by a newer version of the app: shown, but never opened or edited here
     const card = make('div', 'book-card finished');
     const inside = card.appendChild(make('div', 'book-open'));
@@ -66,7 +78,7 @@ function bookCard(book) {
   }
   const card = make('div', `book-card ${book.finished ? 'finished' : 'unfinished'}`);
   const open = card.appendChild(make('a', 'book-open'));
-  open.href = book.finished ? `#read/${book.id}` : `#book/${book.id}/0`;
+  open.href = book.finished ? `#read/${book.id}` : resumeAddress(book, lessons);
   // A cover color from the id, so a book keeps its color.
   const color = [...book.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4;
   const cover = open.appendChild(make('div', `cover cover-${color}`));
@@ -83,9 +95,9 @@ function bookCard(book) {
 }
 
 /** A book's card, or none if it can't be drawn: one damaged book never hides the others. */
-function safeCard(book) {
+function safeCard(book, lessons) {
   try {
-    return [bookCard(book)];
+    return [bookCard(book, lessons)];
   } catch (error) {
     console.warn('A book could not be drawn:', error);
     return [];
@@ -126,7 +138,7 @@ async function showShelf(token) {
   // Unfinished books first, then the most recently changed.
   books.sort((a, b) => Number(a.finished) - Number(b.finished) || b.changed - a.changed);
   booksBox.replaceChildren(...(books.length
-    ? books.flatMap(safeCard)
+    ? books.flatMap((book) => safeCard(book, lessons))
     : [make('p', 'books-note', 'No books yet. Make your first one!')]));
   if (shelfMessage) booksBox.prepend(make('p', 'books-note shelf-message', `🎉 ${shelfMessage}`));
   shelfMessage = '';
@@ -147,7 +159,7 @@ lessonButton.addEventListener('click', async () => {
   const progress = await getProgress();
   const lesson = currentLesson(progress, lessons.lessons);
   const book = { ...newBook(newId(), Date.now()), ...(lesson && { lesson: lesson.id }) }; // a book remembers its lesson
-  open = { book, removed: [], stored: false }; // saved at the first word, so backing out leaves no empty book
+  open = { book, removed: [], stored: false }; // saved once the writer does something (hasWork), so backing out leaves no empty book
   // The lesson card (while lessons remain), then planning; every lesson book is offered planning.
   const pick = !lesson && pickOptions(progress, lessons.lessons).length > 0; // after the last lesson: pick one first
   location.hash = lesson ? `lesson/${book.id}/${lesson.id}/new` : pick ? `pick/${book.id}` : `plan/${book.id}/0`;
@@ -236,10 +248,10 @@ function go(index) {
   else location.hash = target;
 }
 
-/** The book changed: keep it, and save it (but never an empty book nobody wrote in). */
+/** The book changed: keep it, and save it (but never an empty book nobody did anything in). */
 function changed(next) {
   open.book = next;
-  if (open.stored || !isBlank(next) || Object.keys(planOf(next)).length || next.kit) { // a plan answer or a story card is saved too
+  if (open.stored || hasWork(next)) { // a plan answer, a story card or "Let's write together" is saved too
     open.stored = true;
     saveSoon(next);
   }
@@ -462,7 +474,7 @@ async function showRead(id, token) {
   if (token !== shown) return;
   if (!book) { location.hash = ''; return; }
   screen = make('main', 'screen reading');
-  showReading(screen, book, { onClose: () => { location.hash = ''; } });
+  showReading(screen, book, { onClose: () => { location.hash = ''; }, together: true }); // a lesson book's "Let's write together" first
   shelf.hidden = true;
   document.body.append(screen);
 }
@@ -527,6 +539,7 @@ async function showLessonRoute(parts, token) {
       const picked = pickTheRest(open.book, kit, data.cards, Date.now());
       changed(applyKit(picked, kit, data.cards, Date.now(), newId, isScene));
     },
+    onTogether: (together) => { if (open?.book.id === bookId) changed(setTogether(open.book, together, Date.now())); },
     go: (hash, replace) => (replace ? location.replace(`#${hash}`) : (location.hash = hash)),
   });
   if (drawn === false || !data) { screen.remove(); screen = null; location.hash = ''; return; }
