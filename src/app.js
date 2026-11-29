@@ -23,7 +23,7 @@ import { mountPicture, loadStickerList } from './stickers.js';
 import { applyAutoPicture, applyAutoPictures } from './autopicture.js';
 import { showReading } from './reading.js';
 import { showFinish, startFinish } from './finish.js';
-import { loadLessonData, drawLessonRoute, lessonBar, kitFor } from './lesson-screens.js';
+import { loadLessonData, drawLessonRoute, lessonBar, kitFor, questionsOf } from './lesson-screens.js';
 import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas, kitSeed } from './kit.js';
 import { isScene } from './scenes.js';
 import { lessonsRow, showLessons, showCurrent } from './lessons-screen.js';
@@ -379,7 +379,7 @@ function drawPageTools(book, index, chip) {
 function drawWriteMode(book, index, title, lessons, tellOn) {
   title.classList.add('page-label');
   const lesson = lessons?.lessons.find((one) => one.id === book.lesson);
-  const cards = ideaCards(lessons?.planning, book);
+  const cards = ideaCards(questionsOf(lessons), book); // "Plan your own way" can ask a few more
   const kit = kitFor(lessons, book); // a story kit book: this page's prompt and cards, and "Need an idea?" cards
   const strip = kit && kitStrip(kit, lessons.cards, book, index);
   const own = kit ? ownIdeas(kit, lessons.cards, book, index) : [];
@@ -475,6 +475,7 @@ async function showFinishScreen(id, token) {
   book = await findBook(id);
   try { author = await getSetting('author'); } catch { /* asked for again */ }
   const lessons = await loadLessonData();
+  const progress = lessons ? await getProgress() : undefined; // which earlier lessons' moves "Pick one thing to add" offers
   if (token !== shown) return;
   if (!book) { location.hash = ''; return; }
   screen = make('main', 'screen finish-screen');
@@ -486,6 +487,7 @@ async function showFinishScreen(id, token) {
     book,
     author,
     lessons,
+    progress,
     onBook: saveSoon,
     onAuthor: (name) => setSetting('author', name).catch(() => mark.update('not-saved')), // the name didn't save: show the mark
     onDone: async () => {
@@ -494,7 +496,7 @@ async function showFinishScreen(id, token) {
       shelfMessage = 'Your book is on the shelf!';
       location.hash = '';
     },
-    onWrite: async () => { await saveNow(); location.hash = `book/${id}/0`; }, // "Do it" or "Go back and add it"
+    onWrite: async () => { await saveNow(); location.hash = `book/${id}/0`; }, // "Do it", "Add it" or "Go back and add it"
   });
   shelf.hidden = true;
   document.body.append(screen);

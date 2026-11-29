@@ -23,6 +23,7 @@
 //   kit.mjs                          the story kit book: the story cards, the pages made from them, planning only for the writer's parts, Need an idea?
 //   lesson-path.mjs                  the shelf's Lessons row, the Lessons screen (every lesson, ✓ ★ 🔒, Tadpole's books), a shelf that does not scroll, and opening lessons ahead on the grown-up page
 //   own-book.mjs                     "✏️ My own book": straight to page 1, 🎨 Picture while writing, a Finish with no lesson steps
+//   ownway.mjs                       lessons 20 to 24: Plan your own way (the story-part tiles), and Pick one thing to add at Finish
 //   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with six books and Tadpole's books on the Lessons screen, finish and Edit, the lesson row
 // To find a check, look for its label below, then for the function it runs.
 
@@ -44,6 +45,7 @@ import { tryLessonBook, tryShelfFits, tryFinishAndEdit, tryTapWithLessonRow } fr
 import { tryTeachSkips, tryTeachFits, tryTeachMissing } from './screens/teach.mjs';
 import { tryKitBooks, tryKitFits } from './screens/kit.mjs';
 import { tryOwnBook, tryLessonBookNoPicture, tryOwnBookNoLessons, tryOwnPictureFits } from './screens/own-book.mjs';
+import { tryPlanChoose, tryPickFix } from './screens/ownway.mjs';
 
 try {
   await checkWith('Test server: nothing outside the repo', tryServerLock);
@@ -84,6 +86,8 @@ try {
   await checkWith('Scenes and tray tabs: pick a scene, shelf cover, page screen, reading view, No scene (phone)', tryScenes);
   await checkWith('Story kit: cards, Surprise me, back keeps picks, pages with prompt, cards and picture, planning only for own parts, Need an idea? (phone)', tryKitBooks);
   await checkWith('Story kit: the story cards and every kit page fit, for every kit lesson (phone)', tryKitFits);
+  await checkWith('Plan your own way: the seven tiles, plan two out of order, change one, back, Start writing, Ideas, plan nothing (phone)', tryPlanChoose);
+  await checkWith('Pick one thing to add: hear first, every earlier move, its job, back, Add it, Finish again, Not this time (phone)', tryPickFix);
   await checkWith('Tell it: switch, record, stop, limit, play, again, microphone off, delete with page and book, not in backups, refused, no recorder (phone)', tryTellIt);
   await checkWith('Device check: Record 3 seconds and Play it back use Tell it\'s own recorder, microphone off at once (phone)', tryDeviceCheckRecord);
   await checkWith('Tell it fits: keys never move; full page, put-back bar, lesson row (phone)', tryTellItFits);
@@ -110,6 +114,8 @@ try {
     await checkWith(`Lesson screens fit (${tablet})`, tryLessonFits);
     await checkWith(`I do, we do fit (${tablet})`, tryTeachFits);
     await checkWith(`Story kit fits (${tablet})`, tryKitFits);
+    await checkWith(`Plan your own way (${tablet})`, tryPlanChoose);
+    await checkWith(`Pick one thing to add (${tablet})`, tryPickFix);
     await checkWith(`Lessons screen (${tablet})`, tryLessonPath);
     await checkWith(`Shelf: no scrolling with no books or 4 books (${tablet})`, tryShelfNoScroll);
     await checkWith(`Finish with lessons (${tablet})`, tryLessonSteps);

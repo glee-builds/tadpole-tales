@@ -49,7 +49,7 @@ test("the writer's own book gets no lesson and moves no lesson on", () => {
 test("the writer's own book has no self-check, spiral or job, even with a lesson field from a damaged backup", () => {
   const own = { ...book('own-2', 'one', 'two', 'three'), own: true, lesson: lessons[1].id };
   const plan = lessonPlan(lessons, own);
-  assert.deepEqual(plan, { lesson: null, check: null, spiral: null, job: null });
+  assert.deepEqual(plan, { lesson: null, check: null, spiral: null, job: null, moves: [] });
   assert.deepEqual(stepsFor('pip', data, plan), ['title', 'pictures', 'cover', 'hear', 'polish', 'kind']);
   assert.deepEqual(stepsFor('', data, plan), ['title', 'pictures', 'name', 'cover', 'hear', 'polish', 'kind']);
   assert.equal(kindWords(data, plan.lesson, []), data.messages.finished);
@@ -85,9 +85,9 @@ test('the plan: a tip from a lesson after the book\'s own never picks the job', 
   assert.equal(lessonPlan(lessons, thens).job, inTheWay.tip.job);
 });
 
-test('the plan: no lesson (or one the wording no longer has) means no check and no job', () => {
+test('the plan: no lesson (or one the wording no longer has) means no check, no job and no moves', () => {
   for (const lesson of [undefined, null, 'gone']) {
-    assert.deepEqual(lessonPlan(lessons, { ...book('a', 'x', 'y'), lesson }), { lesson: null, check: null, spiral: null, job: null });
+    assert.deepEqual(lessonPlan(lessons, { ...book('a', 'x', 'y'), lesson }), { lesson: null, check: null, spiral: null, job: null, moves: [] });
   }
 });
 

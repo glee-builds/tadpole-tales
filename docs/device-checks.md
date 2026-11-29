@@ -288,3 +288,7 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Lesson 10 to 15: no Story cards; 3 pages; 💡 Ideas has "Need an idea?" cards on every page (2026-11-29) | | | |
 | Lesson 20: no Story cards and no "Need an idea?" cards; ⭐ on every page (2026-11-29) | | | |
 | Grown-up page: "The next new book teaches the earliest lesson not done yet." (2026-11-29) | | | |
+| Lesson 20 to 24: "Plan your own way" shows 7 tiles; tap two in any order, ✓ Done marks them ✓ with the answer (2026-11-29) | | | |
+| Plan your own way: ✏️ Start writing with nothing planned opens the book; with answers, 💡 Ideas shows them (2026-11-29) | | | |
+| Finish in lesson 20 to 24: Hear your book comes after the checks, then "Pick one thing to add" with a tile for each earlier move; every emoji shows (2026-11-29) | | | |
+| Pick one thing to add: a tile shows its job; ← back; ✏️ Add it opens the book; Not this time goes on to the end (2026-11-29) | | | |
