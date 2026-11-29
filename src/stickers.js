@@ -3,6 +3,9 @@
 // A placed sticker is { id, x, y, size }. x and y are where its middle is, as
 // parts (0 to 1) of the picture's width and height, so a page looks the same
 // on the phone, the iPad and in the reading view. size is a step from SIZES.
+// Tadpole's own pictures (data/examples.json) may also have `flip: true`, which
+// draws the emoji mirrored, so two characters can face each other. The tray
+// never sets it.
 // The picture is always 4:3. The sticker list is data/stickers.json:
 // [{ id, group, label, emoji }]. A sticker is drawn with the device's own
 // emoji (nothing to download), as text sized to the picture.
@@ -258,6 +261,7 @@ export function mountPicture(parent, { stickers: start = [], scene: startScene =
       const known = byId.get(sticker.id);
       if (!known) return; // art not in this version: kept in the book, not drawn
       const node = editable ? button('sticker') : make('span', 'sticker');
+      if (sticker.flip === true) node.classList.add('sticker-flip');
       node.append(emoji(known));
       if (editable) {
         node.dataset.index = index;

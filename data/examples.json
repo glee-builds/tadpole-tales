@@ -5,26 +5,37 @@
     "pages": [
       {
         "text": "One cold morning, Dot looked out the window. Snow covered everything! Dot wanted to build a snow friend. Dot pulled on a warm hat and ran outside.",
+        "scene": "snow",
         "stickers": [
-          { "id": "house", "x": 0.28, "y": 0.55, "size": 2 },
-          { "id": "snow", "x": 0.75, "y": 0.22, "size": 1 },
-          { "id": "child", "x": 0.7, "y": 0.72, "size": 1 }
+          { "id": "house", "x": 0.22, "y": 0.52, "size": 2 },
+          { "id": "snow", "x": 0.45, "y": 0.13, "size": 0.5 },
+          { "id": "child", "x": 0.56, "y": 0.78, "size": 1.3 },
+          { "id": "thought-bubble", "x": 0.8, "y": 0.38, "size": 1.5 },
+          { "id": "snowman", "x": 0.81, "y": 0.36, "size": 0.6 }
         ]
       },
       {
         "text": "Dot rolled a big snowball and a small one. Dot stacked them up. Then a puppy ran by and knocked the top off!",
+        "scene": "snow",
         "stickers": [
-          { "id": "child", "x": 0.25, "y": 0.68, "size": 1 },
-          { "id": "dog", "x": 0.72, "y": 0.72, "size": 1 },
-          { "id": "snow", "x": 0.5, "y": 0.22, "size": 1 }
+          { "id": "evergreen", "x": 0.9, "y": 0.5, "size": 0.6 },
+          { "id": "child", "x": 0.2, "y": 0.76, "size": 1.3 },
+          { "id": "snowman", "x": 0.5, "y": 0.66, "size": 1.5 },
+          { "id": "snow", "x": 0.56, "y": 0.36, "size": 0.45 },
+          { "id": "dog-walking", "x": 0.8, "y": 0.82, "size": 1.2 },
+          { "id": "gust", "x": 0.95, "y": 0.74, "size": 0.5 }
         ]
       },
       {
         "text": "Dot laughed. Dot and the puppy rolled a new top together. Now the snow friend was done, and Dot had a new friend.",
+        "scene": "snow",
         "stickers": [
-          { "id": "child", "x": 0.35, "y": 0.68, "size": 1 },
-          { "id": "dog", "x": 0.58, "y": 0.74, "size": 1 },
-          { "id": "sparkles", "x": 0.5, "y": 0.25, "size": 1 }
+          { "id": "evergreen", "x": 0.9, "y": 0.5, "size": 0.6 },
+          { "id": "sparkles", "x": 0.5, "y": 0.2, "size": 0.8 },
+          { "id": "snowman", "x": 0.5, "y": 0.64, "size": 1.6 },
+          { "id": "child", "x": 0.22, "y": 0.78, "size": 1.3 },
+          { "id": "heart", "x": 0.36, "y": 0.5, "size": 0.5 },
+          { "id": "dog-walking", "x": 0.78, "y": 0.84, "size": 1.1 }
         ]
       }
     ],
@@ -41,26 +52,37 @@
     "pages": [
       {
         "text": "Pip was a small green frog with very long legs. Pip could hop higher than anyone at the pond.",
+        "scene": "pond",
         "stickers": [
-          { "id": "frog", "x": 0.4, "y": 0.7, "size": 1.5 },
-          { "id": "sun", "x": 0.8, "y": 0.2, "size": 1 }
+          { "id": "butterfly", "x": 0.84, "y": 0.36, "size": 0.5 },
+          { "id": "duck", "x": 0.2, "y": 0.64, "size": 0.75, "flip": true },
+          { "id": "gust", "x": 0.5, "y": 0.6, "size": 0.6 },
+          { "id": "frog", "x": 0.5, "y": 0.34, "size": 1.2 },
+          { "id": "turtle", "x": 0.82, "y": 0.86, "size": 0.9 }
         ]
       },
       {
         "text": "One day, a red ball flew up into a tall tree. The ducks could not reach it. The turtle could not reach it.",
+        "scene": "pond",
         "stickers": [
-          { "id": "tree", "x": 0.55, "y": 0.5, "size": 3 },
-          { "id": "ball", "x": 0.6, "y": 0.25, "size": 0.75 },
-          { "id": "duck", "x": 0.2, "y": 0.78, "size": 1 },
-          { "id": "turtle", "x": 0.85, "y": 0.8, "size": 1 }
+          { "id": "tree", "x": 0.6, "y": 0.48, "size": 2.6 },
+          { "id": "ball", "x": 0.66, "y": 0.24, "size": 0.6 },
+          { "id": "duck", "x": 0.14, "y": 0.86, "size": 0.75, "flip": true },
+          { "id": "duck", "x": 0.32, "y": 0.84, "size": 0.9, "flip": true },
+          { "id": "turtle", "x": 0.88, "y": 0.88, "size": 0.9 }
         ]
       },
       {
         "text": "Pip took a big hop and got the ball down. Everyone cheered for Pip!",
+        "scene": "pond",
         "stickers": [
-          { "id": "frog", "x": 0.35, "y": 0.6, "size": 1.5 },
-          { "id": "ball", "x": 0.6, "y": 0.7, "size": 1 },
-          { "id": "party-popper", "x": 0.8, "y": 0.25, "size": 1 }
+          { "id": "party-popper", "x": 0.22, "y": 0.28, "size": 0.8, "flip": true },
+          { "id": "sparkles", "x": 0.5, "y": 0.24, "size": 0.7 },
+          { "id": "party-popper", "x": 0.78, "y": 0.28, "size": 0.8 },
+          { "id": "frog", "x": 0.5, "y": 0.66, "size": 1.4 },
+          { "id": "ball", "x": 0.68, "y": 0.74, "size": 0.6 },
+          { "id": "duck", "x": 0.16, "y": 0.84, "size": 0.8, "flip": true },
+          { "id": "turtle", "x": 0.86, "y": 0.87, "size": 0.85 }
         ]
       }
     ],
@@ -78,24 +100,33 @@
         "text": "On the first snowy morning of winter, Lu stood on the big hill behind the school. Everything was white and quiet.",
         "scene": "snow",
         "stickers": [
-          { "id": "child", "x": 0.4, "y": 0.62, "size": 1.5 },
-          { "id": "school", "x": 0.8, "y": 0.4, "size": 1.5 }
+          { "id": "sun-and-cloud", "x": 0.86, "y": 0.13, "size": 0.6 },
+          { "id": "evergreen", "x": 0.93, "y": 0.44, "size": 0.6 },
+          { "id": "child", "x": 0.66, "y": 0.46, "size": 0.8 },
+          { "id": "sled", "x": 0.78, "y": 0.52, "size": 0.5 },
+          { "id": "school", "x": 0.22, "y": 0.74, "size": 1.3 }
         ]
       },
       {
         "text": "Lu sat on a red sled. Whoosh! Down the hill Lu went, faster and faster.",
         "scene": "snow",
         "stickers": [
-          { "id": "sled", "x": 0.5, "y": 0.72, "size": 1.5 },
-          { "id": "child", "x": 0.5, "y": 0.55, "size": 1 }
+          { "id": "evergreen", "x": 0.86, "y": 0.42, "size": 0.7 },
+          { "id": "gust", "x": 0.2, "y": 0.58, "size": 0.8 },
+          { "id": "gust", "x": 0.1, "y": 0.72, "size": 0.5 },
+          { "id": "sled", "x": 0.5, "y": 0.74, "size": 1.6 },
+          { "id": "child", "x": 0.5, "y": 0.6, "size": 1.1 }
         ]
       },
       {
         "text": "At the bottom, Lu laughed and laughed. Then Lu ran back up the hill to go again.",
         "scene": "snow",
         "stickers": [
-          { "id": "child", "x": 0.35, "y": 0.65, "size": 1.5 },
-          { "id": "sparkles", "x": 0.7, "y": 0.3, "size": 1 }
+          { "id": "evergreen", "x": 0.9, "y": 0.44, "size": 0.7 },
+          { "id": "footprints", "x": 0.4, "y": 0.84, "size": 0.6 },
+          { "id": "sled", "x": 0.2, "y": 0.84, "size": 0.9 },
+          { "id": "child", "x": 0.6, "y": 0.6, "size": 1.2 },
+          { "id": "laughing", "x": 0.78, "y": 0.4, "size": 0.55 }
         ]
       }
     ],
@@ -111,27 +142,36 @@
     "pages": [
       {
         "text": "Tam was a puppy with floppy ears. One sunny day at the park, Tam had a big red balloon.",
+        "scene": "park",
         "stickers": [
-          { "id": "dog", "x": 0.35, "y": 0.7, "size": 1.5 },
-          { "id": "balloon", "x": 0.6, "y": 0.3, "size": 1.5 },
-          { "id": "tree", "x": 0.85, "y": 0.55, "size": 2 }
+          { "id": "tree", "x": 0.88, "y": 0.5, "size": 1 },
+          { "id": "butterfly", "x": 0.2, "y": 0.42, "size": 0.5 },
+          { "id": "balloon", "x": 0.58, "y": 0.38, "size": 1.1 },
+          { "id": "dog", "x": 0.42, "y": 0.74, "size": 1.5 },
+          { "id": "tulip", "x": 0.14, "y": 0.86, "size": 0.6 }
         ]
       },
       {
         "text": "Then the wind pulled the balloon away! It got stuck high in a tree.",
+        "scene": "park",
         "stickers": [
-          { "id": "tree", "x": 0.55, "y": 0.5, "size": 3 },
-          { "id": "balloon", "x": 0.62, "y": 0.22, "size": 1 },
-          { "id": "wind", "x": 0.2, "y": 0.3, "size": 1 },
-          { "id": "dog", "x": 0.2, "y": 0.78, "size": 1 }
+          { "id": "wind", "x": 0.12, "y": 0.42, "size": 1 },
+          { "id": "gust", "x": 0.34, "y": 0.32, "size": 0.6 },
+          { "id": "tree", "x": 0.68, "y": 0.46, "size": 2.6 },
+          { "id": "balloon", "x": 0.74, "y": 0.2, "size": 0.8 },
+          { "id": "dog", "x": 0.28, "y": 0.8, "size": 1.1 },
+          { "id": "surprised", "x": 0.42, "y": 0.6, "size": 0.45 }
         ]
       },
       {
         "text": "A kind owl flew up and brought it back. Tam wagged and wagged.",
+        "scene": "park",
         "stickers": [
-          { "id": "owl", "x": 0.65, "y": 0.3, "size": 1.5 },
-          { "id": "balloon", "x": 0.4, "y": 0.3, "size": 1 },
-          { "id": "dog", "x": 0.4, "y": 0.72, "size": 1.5 }
+          { "id": "tree", "x": 0.86, "y": 0.46, "size": 2 },
+          { "id": "balloon", "x": 0.42, "y": 0.3, "size": 0.9 },
+          { "id": "owl", "x": 0.56, "y": 0.4, "size": 1 },
+          { "id": "dog", "x": 0.3, "y": 0.76, "size": 1.4 },
+          { "id": "heart", "x": 0.14, "y": 0.56, "size": 0.5 }
         ]
       }
     ],
@@ -148,34 +188,48 @@
     "pages": [
       {
         "text": "Pip was a small frog in a quiet pond. Every night, Pip looked up at the twinkly stars. Pip loved them.",
+        "scene": "night",
         "stickers": [
-          { "id": "frog", "x": 0.4, "y": 0.72, "size": 1 },
-          { "id": "moon", "x": 0.8, "y": 0.2, "size": 1 },
-          { "id": "star", "x": 0.25, "y": 0.22, "size": 0.75 }
+          { "id": "glowing-star", "x": 0.3, "y": 0.18, "size": 0.6 },
+          { "id": "star", "x": 0.55, "y": 0.1, "size": 0.4 },
+          { "id": "star", "x": 0.12, "y": 0.38, "size": 0.4 },
+          { "id": "frog", "x": 0.36, "y": 0.78, "size": 1.2 },
+          { "id": "heart", "x": 0.52, "y": 0.56, "size": 0.5 }
         ]
       },
       {
         "text": "Pip wanted to see the stars up close. How many were there? Nobody in the pond knew. Pip had to find out!",
+        "scene": "night",
         "stickers": [
-          { "id": "frog", "x": 0.3, "y": 0.72, "size": 1 },
-          { "id": "star", "x": 0.6, "y": 0.2, "size": 0.75 },
-          { "id": "star", "x": 0.82, "y": 0.32, "size": 0.75 }
+          { "id": "star", "x": 0.15, "y": 0.14, "size": 0.4 },
+          { "id": "frog", "x": 0.26, "y": 0.8, "size": 1.2 },
+          { "id": "thought-bubble", "x": 0.54, "y": 0.46, "size": 1.5 },
+          { "id": "star", "x": 0.55, "y": 0.44, "size": 0.5 },
+          { "id": "question-mark", "x": 0.8, "y": 0.62, "size": 0.6 },
+          { "id": "duck", "x": 0.86, "y": 0.86, "size": 0.7 }
         ]
       },
       {
         "text": "Pip climbed the tallest tree. The stars were still far away. A kind owl offered a ride. Pip felt a bit scared, but brave too.",
+        "scene": "night",
         "stickers": [
-          { "id": "tree", "x": 0.35, "y": 0.6, "size": 2 },
-          { "id": "frog", "x": 0.4, "y": 0.3, "size": 0.75 },
-          { "id": "owl", "x": 0.72, "y": 0.3, "size": 1 }
+          { "id": "star", "x": 0.15, "y": 0.14, "size": 0.4 },
+          { "id": "star", "x": 0.88, "y": 0.48, "size": 0.35 },
+          { "id": "evergreen", "x": 0.4, "y": 0.46, "size": 3 },
+          { "id": "frog", "x": 0.42, "y": 0.2, "size": 0.75 },
+          { "id": "owl", "x": 0.64, "y": 0.22, "size": 0.9 }
         ]
       },
       {
         "text": "Up they flew, past the clouds. The stars sparkled all around. Pip counted and counted, and smiled all night long.",
+        "scene": "night",
         "stickers": [
-          { "id": "owl", "x": 0.45, "y": 0.55, "size": 1.5 },
-          { "id": "frog", "x": 0.47, "y": 0.4, "size": 0.75 },
-          { "id": "sparkles", "x": 0.82, "y": 0.22, "size": 1 }
+          { "id": "cloud", "x": 0.16, "y": 0.74, "size": 1.2 },
+          { "id": "cloud", "x": 0.86, "y": 0.8, "size": 1 },
+          { "id": "sparkles", "x": 0.2, "y": 0.24, "size": 0.6 },
+          { "id": "glowing-star", "x": 0.82, "y": 0.48, "size": 0.6 },
+          { "id": "owl", "x": 0.45, "y": 0.58, "size": 1.5 },
+          { "id": "frog", "x": 0.45, "y": 0.38, "size": 0.75 }
         ]
       }
     ],
@@ -192,34 +246,47 @@
     "pages": [
       {
         "text": "Mo the bear was sick in bed all week. Tam the rabbit felt sad for Mo. Tam wanted to cheer Mo up, so Tam baked a carrot cake.",
+        "scene": "home",
         "stickers": [
-          { "id": "rabbit", "x": 0.3, "y": 0.68, "size": 1 },
-          { "id": "cake", "x": 0.55, "y": 0.74, "size": 1 },
-          { "id": "sad", "x": 0.8, "y": 0.22, "size": 0.75 }
+          { "id": "bed", "x": 0.3, "y": 0.72, "size": 1.6 },
+          { "id": "bear", "x": 0.26, "y": 0.6, "size": 1 },
+          { "id": "cake", "x": 0.84, "y": 0.53, "size": 0.7 },
+          { "id": "carrot", "x": 0.94, "y": 0.56, "size": 0.45 },
+          { "id": "rabbit", "x": 0.66, "y": 0.78, "size": 1.1 }
         ]
       },
       {
         "text": "Tam carried the cake to the river. But the little bridge had washed away! Tam felt so worried. How could a rabbit get across?",
+        "scene": "pond",
         "stickers": [
-          { "id": "rabbit", "x": 0.2, "y": 0.6, "size": 1 },
-          { "id": "cake", "x": 0.33, "y": 0.72, "size": 0.75 },
-          { "id": "fish", "x": 0.7, "y": 0.76, "size": 1 }
+          { "id": "cottage", "x": 0.82, "y": 0.42, "size": 0.8 },
+          { "id": "ocean-wave", "x": 0.55, "y": 0.64, "size": 0.8 },
+          { "id": "rabbit", "x": 0.2, "y": 0.84, "size": 1.1 },
+          { "id": "cake", "x": 0.34, "y": 0.88, "size": 0.6 },
+          { "id": "question-mark", "x": 0.34, "y": 0.62, "size": 0.55 }
         ]
       },
       {
         "text": "Tam tried hopping on the stones, but the cake wobbled. Then a big turtle swam up. The turtle let Tam ride across, cake and all!",
+        "scene": "pond",
         "stickers": [
-          { "id": "turtle", "x": 0.5, "y": 0.75, "size": 1.5 },
-          { "id": "rabbit", "x": 0.45, "y": 0.45, "size": 1 },
-          { "id": "cake", "x": 0.62, "y": 0.5, "size": 0.75 }
+          { "id": "cottage", "x": 0.85, "y": 0.4, "size": 0.8 },
+          { "id": "splash", "x": 0.3, "y": 0.66, "size": 0.55 },
+          { "id": "turtle", "x": 0.5, "y": 0.68, "size": 1.6 },
+          { "id": "rabbit", "x": 0.46, "y": 0.5, "size": 0.9 },
+          { "id": "cake", "x": 0.6, "y": 0.52, "size": 0.5 }
         ]
       },
       {
         "text": "Mo opened the door and grinned a big bear grin. Tam felt warm and proud inside. They shared the cake with the turtle.",
+        "scene": "home",
         "stickers": [
-          { "id": "bear", "x": 0.25, "y": 0.62, "size": 1.5 },
-          { "id": "rabbit", "x": 0.55, "y": 0.7, "size": 1 },
-          { "id": "turtle", "x": 0.8, "y": 0.74, "size": 1 }
+          { "id": "door", "x": 0.18, "y": 0.55, "size": 2 },
+          { "id": "bear", "x": 0.28, "y": 0.72, "size": 1.2 },
+          { "id": "heart", "x": 0.55, "y": 0.44, "size": 0.5 },
+          { "id": "rabbit", "x": 0.56, "y": 0.76, "size": 1 },
+          { "id": "cake", "x": 0.44, "y": 0.9, "size": 0.6 },
+          { "id": "turtle", "x": 0.82, "y": 0.84, "size": 1 }
         ]
       }
     ],
@@ -238,37 +305,46 @@
         "text": "Fig was a little pig on a farm. Fig saw a big red apple at the top of a tree. Fig wanted it!",
         "scene": "farm",
         "stickers": [
-          { "id": "pig", "x": 0.3, "y": 0.75, "size": 1.25 },
-          { "id": "tree", "x": 0.65, "y": 0.5, "size": 2.5 },
-          { "id": "apple", "x": 0.66, "y": 0.22, "size": 0.75 }
+          { "id": "tree", "x": 0.4, "y": 0.46, "size": 2.6 },
+          { "id": "apple", "x": 0.42, "y": 0.18, "size": 0.55 },
+          { "id": "pig", "x": 0.2, "y": 0.8, "size": 1.1 },
+          { "id": "love", "x": 0.32, "y": 0.58, "size": 0.45 },
+          { "id": "chicken", "x": 0.88, "y": 0.84, "size": 0.7 }
         ]
       },
       {
         "text": "Fig jumped up high, but the apple was too far. Hop, hop! Still too far.",
         "scene": "farm",
         "stickers": [
-          { "id": "tree", "x": 0.6, "y": 0.5, "size": 2.5 },
-          { "id": "apple", "x": 0.61, "y": 0.22, "size": 0.75 },
-          { "id": "pig", "x": 0.35, "y": 0.55, "size": 1.25 }
+          { "id": "tree", "x": 0.4, "y": 0.46, "size": 2.6 },
+          { "id": "apple", "x": 0.42, "y": 0.18, "size": 0.55 },
+          { "id": "gust", "x": 0.24, "y": 0.72, "size": 0.6 },
+          { "id": "pig", "x": 0.24, "y": 0.5, "size": 1.1 },
+          { "id": "chicken", "x": 0.88, "y": 0.84, "size": 0.7 }
         ]
       },
       {
         "text": "Fig bumped the tree with a big push. The leaves shook, but the apple did not fall.",
         "scene": "farm",
         "stickers": [
-          { "id": "tree", "x": 0.6, "y": 0.5, "size": 2.5 },
-          { "id": "apple", "x": 0.61, "y": 0.22, "size": 0.75 },
-          { "id": "pig", "x": 0.42, "y": 0.75, "size": 1.25 },
-          { "id": "leaves", "x": 0.8, "y": 0.35, "size": 0.75 }
+          { "id": "tree", "x": 0.4, "y": 0.46, "size": 2.6 },
+          { "id": "apple", "x": 0.42, "y": 0.18, "size": 0.55 },
+          { "id": "leaves", "x": 0.18, "y": 0.26, "size": 0.6 },
+          { "id": "leaves", "x": 0.66, "y": 0.2, "size": 0.6 },
+          { "id": "fallen-leaf", "x": 0.58, "y": 0.6, "size": 0.45 },
+          { "id": "pig", "x": 0.28, "y": 0.8, "size": 1.1 }
         ]
       },
       {
         "text": "Then Fig pushed a box under the tree and climbed up. Fig reached and reached. Crunch! Yum!",
         "scene": "farm",
         "stickers": [
-          { "id": "box", "x": 0.55, "y": 0.8, "size": 1.25 },
-          { "id": "pig", "x": 0.55, "y": 0.55, "size": 1.25 },
-          { "id": "apple", "x": 0.7, "y": 0.35, "size": 0.75 }
+          { "id": "tree", "x": 0.4, "y": 0.46, "size": 2.6 },
+          { "id": "box", "x": 0.42, "y": 0.84, "size": 1 },
+          { "id": "pig", "x": 0.42, "y": 0.62, "size": 1 },
+          { "id": "apple", "x": 0.56, "y": 0.56, "size": 0.55 },
+          { "id": "yummy", "x": 0.7, "y": 0.4, "size": 0.55 },
+          { "id": "chicken", "x": 0.88, "y": 0.84, "size": 0.7 }
         ]
       }
     ],
@@ -285,35 +361,46 @@
     "pages": [
       {
         "text": "Bo the bear had a little toy boat. Bo wanted to sail it on the pond all day.",
+        "scene": "pond",
         "stickers": [
-          { "id": "bear", "x": 0.35, "y": 0.7, "size": 1.5 },
-          { "id": "boat", "x": 0.68, "y": 0.72, "size": 1 },
-          { "id": "sun", "x": 0.82, "y": 0.2, "size": 1 }
+          { "id": "butterfly", "x": 0.16, "y": 0.4, "size": 0.5 },
+          { "id": "duck", "x": 0.86, "y": 0.64, "size": 0.6 },
+          { "id": "boat", "x": 0.6, "y": 0.6, "size": 0.8 },
+          { "id": "bear", "x": 0.3, "y": 0.82, "size": 1.3 },
+          { "id": "tulip", "x": 0.08, "y": 0.88, "size": 0.6 }
         ]
       },
       {
         "text": "Then the wind pushed the boat far out. Bo could not reach it.",
+        "scene": "pond",
         "stickers": [
-          { "id": "wind", "x": 0.3, "y": 0.3, "size": 1 },
-          { "id": "boat", "x": 0.78, "y": 0.6, "size": 0.75 },
-          { "id": "bear", "x": 0.2, "y": 0.72, "size": 1.25 }
+          { "id": "wind", "x": 0.16, "y": 0.34, "size": 0.9 },
+          { "id": "gust", "x": 0.4, "y": 0.38, "size": 0.6 },
+          { "id": "boat", "x": 0.76, "y": 0.56, "size": 0.55 },
+          { "id": "bear", "x": 0.22, "y": 0.84, "size": 1.3 },
+          { "id": "worried", "x": 0.36, "y": 0.62, "size": 0.45 }
         ]
       },
       {
         "text": "Bo tried a short stick. Too short! Bo waved and called. The boat did not come back.",
+        "scene": "pond",
         "stickers": [
-          { "id": "bear", "x": 0.3, "y": 0.68, "size": 1.25 },
-          { "id": "boat", "x": 0.78, "y": 0.6, "size": 0.75 },
-          { "id": "thinking", "x": 0.5, "y": 0.25, "size": 0.75 }
+          { "id": "boat", "x": 0.78, "y": 0.56, "size": 0.55 },
+          { "id": "duck", "x": 0.6, "y": 0.66, "size": 0.5 },
+          { "id": "speech-bubble", "x": 0.42, "y": 0.42, "size": 0.9 },
+          { "id": "bear", "x": 0.25, "y": 0.82, "size": 1.3 },
+          { "id": "waving-hand", "x": 0.42, "y": 0.68, "size": 0.6 }
         ]
       },
       {
         "text": "Then Bo had an idea. Bo tied two sticks together to make a long pole. Bo pulled the boat back!",
+        "scene": "pond",
         "stickers": [
-          { "id": "light-bulb", "x": 0.3, "y": 0.22, "size": 0.75 },
-          { "id": "bear", "x": 0.35, "y": 0.68, "size": 1.25 },
-          { "id": "boat", "x": 0.62, "y": 0.72, "size": 1 },
-          { "id": "happy", "x": 0.8, "y": 0.25, "size": 0.75 }
+          { "id": "light-bulb", "x": 0.18, "y": 0.44, "size": 0.7 },
+          { "id": "sparkles", "x": 0.64, "y": 0.46, "size": 0.6 },
+          { "id": "boat", "x": 0.54, "y": 0.66, "size": 0.9 },
+          { "id": "bear", "x": 0.26, "y": 0.82, "size": 1.3 },
+          { "id": "happy", "x": 0.4, "y": 0.56, "size": 0.45 }
         ]
       }
     ],
@@ -332,37 +419,48 @@
         "text": "Mo the mouse wanted to bake a cake for Lu's party.",
         "scene": "home",
         "stickers": [
-          { "id": "mouse", "x": 0.35, "y": 0.72, "size": 1.25 },
-          { "id": "cake", "x": 0.68, "y": 0.68, "size": 1 },
-          { "id": "balloon", "x": 0.8, "y": 0.25, "size": 0.75 }
+          { "id": "balloon", "x": 0.1, "y": 0.5, "size": 0.6 },
+          { "id": "balloon", "x": 0.9, "y": 0.28, "size": 0.8 },
+          { "id": "mouse", "x": 0.32, "y": 0.8, "size": 1.2 },
+          { "id": "thought-bubble", "x": 0.62, "y": 0.48, "size": 1.5 },
+          { "id": "cake", "x": 0.63, "y": 0.46, "size": 0.6 }
         ]
       },
       {
         "text": "But there were no eggs. Not one! Mo could not make the cake.",
         "scene": "home",
         "stickers": [
-          { "id": "mouse", "x": 0.35, "y": 0.72, "size": 1.25 },
-          { "id": "egg", "x": 0.68, "y": 0.6, "size": 0.75 },
-          { "id": "worried", "x": 0.35, "y": 0.3, "size": 0.75 }
+          { "id": "basket", "x": 0.85, "y": 0.54, "size": 0.8 },
+          { "id": "question-mark", "x": 0.85, "y": 0.32, "size": 0.6 },
+          { "id": "thought-bubble", "x": 0.56, "y": 0.46, "size": 1.3 },
+          { "id": "egg", "x": 0.57, "y": 0.44, "size": 0.5 },
+          { "id": "mouse", "x": 0.3, "y": 0.8, "size": 1.2 },
+          { "id": "worried", "x": 0.16, "y": 0.56, "size": 0.45 }
         ]
       },
       {
         "text": "Mo looked in every box. No eggs. Mo asked the hen, but the hen was fast asleep.",
         "scene": "home",
         "stickers": [
-          { "id": "box", "x": 0.25, "y": 0.75, "size": 1 },
-          { "id": "mouse", "x": 0.45, "y": 0.72, "size": 1 },
-          { "id": "chicken", "x": 0.72, "y": 0.7, "size": 1.25 },
-          { "id": "zzz", "x": 0.8, "y": 0.4, "size": 0.75 }
+          { "id": "box", "x": 0.18, "y": 0.84, "size": 1 },
+          { "id": "box", "x": 0.34, "y": 0.88, "size": 0.8 },
+          { "id": "magnifying-glass", "x": 0.36, "y": 0.64, "size": 0.5 },
+          { "id": "mouse", "x": 0.52, "y": 0.8, "size": 1.1 },
+          { "id": "chicken", "x": 0.82, "y": 0.72, "size": 1.1 },
+          { "id": "zzz", "x": 0.94, "y": 0.48, "size": 0.55 }
         ]
       },
       {
         "text": "Then Mo had an idea. Mo made a big fruit pie with no eggs at all! Lu loved it.",
         "scene": "home",
         "stickers": [
-          { "id": "mouse", "x": 0.3, "y": 0.72, "size": 1.25 },
-          { "id": "cherries", "x": 0.55, "y": 0.68, "size": 1 },
-          { "id": "party-popper", "x": 0.78, "y": 0.3, "size": 0.75 }
+          { "id": "party-popper", "x": 0.1, "y": 0.5, "size": 0.7, "flip": true },
+          { "id": "balloon", "x": 0.88, "y": 0.28, "size": 0.7 },
+          { "id": "cherries", "x": 0.5, "y": 0.48, "size": 0.5 },
+          { "id": "pie", "x": 0.5, "y": 0.68, "size": 1.1 },
+          { "id": "mouse", "x": 0.24, "y": 0.8, "size": 1.1 },
+          { "id": "duck", "x": 0.78, "y": 0.8, "size": 1.1 },
+          { "id": "heart", "x": 0.7, "y": 0.56, "size": 0.45 }
         ]
       }
     ],
@@ -379,34 +477,51 @@
     "pages": [
       {
         "text": "Ollie the bear woke up with a rumbly tummy. Grrrumble! Ollie wanted honey, sweet and sticky.",
+        "scene": "home",
         "stickers": [
-          { "id": "bear", "x": 0.35, "y": 0.68, "size": 1.5 },
-          { "id": "sleepy", "x": 0.7, "y": 0.25, "size": 0.75 },
-          { "id": "sun", "x": 0.88, "y": 0.18, "size": 0.75 }
+          { "id": "sun", "x": 0.5, "y": 0.24, "size": 0.5 },
+          { "id": "bed", "x": 0.3, "y": 0.72, "size": 1.6 },
+          { "id": "bear", "x": 0.26, "y": 0.6, "size": 1 },
+          { "id": "thought-bubble", "x": 0.68, "y": 0.42, "size": 1.3 },
+          { "id": "honey", "x": 0.69, "y": 0.4, "size": 0.55 }
         ]
       },
       {
         "text": "But the honey pot was empty! Ollie sniffed the air. Something smelled sweet, like flowers in the sun.",
+        "scene": "park",
         "stickers": [
-          { "id": "bear", "x": 0.25, "y": 0.68, "size": 1.5 },
-          { "id": "flower", "x": 0.7, "y": 0.75, "size": 1 },
-          { "id": "sunflower", "x": 0.85, "y": 0.68, "size": 1 }
+          { "id": "honey", "x": 0.1, "y": 0.86, "size": 0.55 },
+          { "id": "gust", "x": 0.5, "y": 0.6, "size": 0.6, "flip": true },
+          { "id": "sunflower", "x": 0.84, "y": 0.7, "size": 1.2 },
+          { "id": "flower", "x": 0.68, "y": 0.8, "size": 0.8 },
+          { "id": "tulip", "x": 0.75, "y": 0.9, "size": 0.6 },
+          { "id": "bear", "x": 0.28, "y": 0.78, "size": 1.3 }
         ]
       },
       {
         "text": "Ollie followed the smell to a tall tree. Bzzz! The bees buzzed loud and grumpy. Ollie felt a little scared.",
+        "scene": "forest",
         "stickers": [
-          { "id": "tree", "x": 0.6, "y": 0.58, "size": 2 },
-          { "id": "bee", "x": 0.55, "y": 0.25, "size": 0.75 },
-          { "id": "bear", "x": 0.2, "y": 0.72, "size": 1 }
+          { "id": "tree", "x": 0.62, "y": 0.46, "size": 2.6 },
+          { "id": "bee", "x": 0.5, "y": 0.2, "size": 0.5 },
+          { "id": "bee", "x": 0.76, "y": 0.24, "size": 0.5 },
+          { "id": "bee", "x": 0.64, "y": 0.36, "size": 0.5 },
+          { "id": "angry", "x": 0.9, "y": 0.34, "size": 0.45 },
+          { "id": "bear", "x": 0.2, "y": 0.78, "size": 1.2 },
+          { "id": "scared", "x": 0.32, "y": 0.56, "size": 0.45 }
         ]
       },
       {
         "text": "Ollie picked the bees a bunch of flowers. The bees shared a drip of warm, golden honey. It tasted like sunshine!",
+        "scene": "forest",
         "stickers": [
-          { "id": "bear", "x": 0.3, "y": 0.68, "size": 1.5 },
-          { "id": "flower", "x": 0.55, "y": 0.72, "size": 0.75 },
-          { "id": "bee", "x": 0.72, "y": 0.35, "size": 0.75 }
+          { "id": "tree", "x": 0.72, "y": 0.46, "size": 2.4 },
+          { "id": "bee", "x": 0.56, "y": 0.4, "size": 0.5 },
+          { "id": "bee", "x": 0.7, "y": 0.24, "size": 0.5 },
+          { "id": "bear", "x": 0.3, "y": 0.76, "size": 1.3 },
+          { "id": "bouquet", "x": 0.48, "y": 0.76, "size": 0.8 },
+          { "id": "honey", "x": 0.62, "y": 0.84, "size": 0.6 },
+          { "id": "yummy", "x": 0.18, "y": 0.5, "size": 0.5 }
         ]
       }
     ],
@@ -423,34 +538,52 @@
     "pages": [
       {
         "text": "Pim the rabbit packed a picnic basket. \"Let's eat by the pond!\" Pim said. Fig the fox clapped. \"Yes! I'll bring the cake.\"",
+        "scene": "pond",
         "stickers": [
-          { "id": "rabbit", "x": 0.3, "y": 0.68, "size": 1 },
-          { "id": "fox", "x": 0.68, "y": 0.68, "size": 1 },
-          { "id": "sun", "x": 0.85, "y": 0.2, "size": 1 }
+          { "id": "rabbit", "x": 0.28, "y": 0.82, "size": 1.2 },
+          { "id": "basket", "x": 0.48, "y": 0.88, "size": 0.8 },
+          { "id": "fox", "x": 0.72, "y": 0.82, "size": 1.2 },
+          { "id": "clapping", "x": 0.72, "y": 0.58, "size": 0.5 },
+          { "id": "cake", "x": 0.88, "y": 0.9, "size": 0.55 }
         ]
       },
       {
         "text": "But at the pond, dark clouds rolled in. Plip, plop! \"Oh no,\" Fig said. \"Our picnic is all soggy.\"",
+        "scene": "pond",
         "stickers": [
-          { "id": "rain", "x": 0.5, "y": 0.22, "size": 1.5 },
-          { "id": "rabbit", "x": 0.3, "y": 0.72, "size": 1 },
-          { "id": "fox", "x": 0.65, "y": 0.72, "size": 1 }
+          { "id": "rain", "x": 0.3, "y": 0.16, "size": 1.2 },
+          { "id": "rain", "x": 0.84, "y": 0.16, "size": 1.1 },
+          { "id": "raindrop", "x": 0.52, "y": 0.4, "size": 0.45 },
+          { "id": "raindrop", "x": 0.16, "y": 0.5, "size": 0.4 },
+          { "id": "rabbit", "x": 0.28, "y": 0.82, "size": 1.2 },
+          { "id": "basket", "x": 0.5, "y": 0.9, "size": 0.7 },
+          { "id": "fox", "x": 0.72, "y": 0.82, "size": 1.2 }
         ]
       },
       {
         "text": "Pim spotted a big tree with thick leaves. \"Quick, under here!\" Pim shouted. The leaves kept them dry.",
+        "scene": "pond",
         "stickers": [
-          { "id": "tree", "x": 0.5, "y": 0.5, "size": 2.5 },
-          { "id": "rabbit", "x": 0.42, "y": 0.78, "size": 0.75 },
-          { "id": "fox", "x": 0.6, "y": 0.78, "size": 0.75 }
+          { "id": "rain", "x": 0.12, "y": 0.18, "size": 0.9 },
+          { "id": "rain", "x": 0.88, "y": 0.18, "size": 0.9 },
+          { "id": "raindrop", "x": 0.1, "y": 0.52, "size": 0.45 },
+          { "id": "raindrop", "x": 0.9, "y": 0.58, "size": 0.45 },
+          { "id": "tree", "x": 0.5, "y": 0.48, "size": 3 },
+          { "id": "rabbit", "x": 0.42, "y": 0.84, "size": 0.9 },
+          { "id": "fox", "x": 0.6, "y": 0.84, "size": 0.9 }
         ]
       },
       {
         "text": "They ate cake and listened to the rain. \"This is the best picnic ever,\" Fig said. Pim grinned. \"Next time, let's ask for rain!\"",
+        "scene": "pond",
         "stickers": [
-          { "id": "cake", "x": 0.5, "y": 0.75, "size": 1 },
-          { "id": "rabbit", "x": 0.28, "y": 0.7, "size": 1 },
-          { "id": "fox", "x": 0.72, "y": 0.7, "size": 1 }
+          { "id": "rain", "x": 0.12, "y": 0.18, "size": 0.9 },
+          { "id": "rain", "x": 0.86, "y": 0.16, "size": 0.9 },
+          { "id": "raindrop", "x": 0.9, "y": 0.56, "size": 0.45 },
+          { "id": "tree", "x": 0.5, "y": 0.48, "size": 3 },
+          { "id": "rabbit", "x": 0.36, "y": 0.84, "size": 0.9 },
+          { "id": "cake", "x": 0.5, "y": 0.9, "size": 0.55 },
+          { "id": "fox", "x": 0.64, "y": 0.84, "size": 0.9 }
         ]
       }
     ],
@@ -467,32 +600,50 @@
     "pages": [
       {
         "text": "Juno the cat loved to sing. Juno wanted to sing at the school show. On show day, Juno's tummy did flip-flops.",
+        "scene": "school",
         "stickers": [
-          { "id": "cat", "x": 0.35, "y": 0.7, "size": 1 },
-          { "id": "school", "x": 0.72, "y": 0.55, "size": 1.5 },
-          { "id": "star", "x": 0.85, "y": 0.18, "size": 0.75 }
+          { "id": "theater", "x": 0.86, "y": 0.6, "size": 0.7 },
+          { "id": "music", "x": 0.5, "y": 0.52, "size": 0.6 },
+          { "id": "cat", "x": 0.34, "y": 0.78, "size": 1.3 },
+          { "id": "microphone", "x": 0.6, "y": 0.82, "size": 0.8 },
+          { "id": "worried", "x": 0.18, "y": 0.56, "size": 0.45 }
         ]
       },
       {
         "text": "Juno peeked at the crowd. So many faces! Juno's paws shook, and Juno's voice came out as tiny as a squeak.",
+        "scene": "school",
         "stickers": [
-          { "id": "cat", "x": 0.5, "y": 0.65, "size": 1.5 },
-          { "id": "scared", "x": 0.78, "y": 0.25, "size": 0.75 }
+          { "id": "cat", "x": 0.5, "y": 0.42, "size": 1.1 },
+          { "id": "eyes", "x": 0.34, "y": 0.36, "size": 0.5 },
+          { "id": "scared", "x": 0.68, "y": 0.3, "size": 0.45 },
+          { "id": "crowd", "x": 0.2, "y": 0.84, "size": 1.2 },
+          { "id": "crowd", "x": 0.5, "y": 0.88, "size": 1.2 },
+          { "id": "crowd", "x": 0.8, "y": 0.84, "size": 1.2 }
         ]
       },
       {
         "text": "Then Juno spotted Pip the frog in the front row. Pip waved and gave a big thumbs-up. Juno took a deep breath.",
+        "scene": "school",
         "stickers": [
-          { "id": "cat", "x": 0.3, "y": 0.45, "size": 1.25 },
-          { "id": "frog", "x": 0.68, "y": 0.75, "size": 1 }
+          { "id": "cat", "x": 0.5, "y": 0.42, "size": 1.1 },
+          { "id": "microphone", "x": 0.66, "y": 0.48, "size": 0.55 },
+          { "id": "crowd", "x": 0.18, "y": 0.84, "size": 1.1 },
+          { "id": "frog", "x": 0.5, "y": 0.86, "size": 1 },
+          { "id": "thumbs-up", "x": 0.66, "y": 0.74, "size": 0.55 },
+          { "id": "crowd", "x": 0.82, "y": 0.84, "size": 1.1 }
         ]
       },
       {
         "text": "Juno sang loud and clear. Everyone clapped and cheered! Juno's tail swished, and Juno bowed with the biggest grin.",
+        "scene": "school",
         "stickers": [
-          { "id": "cat", "x": 0.5, "y": 0.6, "size": 1.5 },
-          { "id": "sparkles", "x": 0.25, "y": 0.22, "size": 1 },
-          { "id": "frog", "x": 0.8, "y": 0.78, "size": 0.75 }
+          { "id": "cat", "x": 0.5, "y": 0.42, "size": 1.2 },
+          { "id": "music", "x": 0.72, "y": 0.28, "size": 0.65 },
+          { "id": "music", "x": 0.28, "y": 0.28, "size": 0.55 },
+          { "id": "crowd", "x": 0.18, "y": 0.84, "size": 1.1 },
+          { "id": "clapping", "x": 0.66, "y": 0.7, "size": 0.55 },
+          { "id": "frog", "x": 0.5, "y": 0.86, "size": 1 },
+          { "id": "crowd", "x": 0.82, "y": 0.84, "size": 1.1 }
         ]
       }
     ],
@@ -511,27 +662,35 @@
         "text": "Kit the fox was far from home. Dark clouds filled the sky. Kit wanted to get home before the rain.",
         "scene": "forest",
         "stickers": [
-          { "id": "fox", "x": 0.35, "y": 0.72, "size": 1.25 },
-          { "id": "cloud", "x": 0.7, "y": 0.2, "size": 1.25 },
-          { "id": "house", "x": 0.85, "y": 0.6, "size": 0.75 }
+          { "id": "cloud", "x": 0.24, "y": 0.14, "size": 1 },
+          { "id": "cloud", "x": 0.56, "y": 0.1, "size": 0.8 },
+          { "id": "house", "x": 0.84, "y": 0.56, "size": 0.6 },
+          { "id": "fox", "x": 0.22, "y": 0.8, "size": 1.1 }
         ]
       },
       {
         "text": "Kit dashed through the tall grass. Kit leaped over a log. Splash! Kit hopped across the stones in the river.",
-        "scene": "forest",
+        "scene": "pond",
         "stickers": [
-          { "id": "fox", "x": 0.45, "y": 0.6, "size": 1.25 },
-          { "id": "running", "x": 0.2, "y": 0.3, "size": 0.75 },
-          { "id": "ocean-wave", "x": 0.72, "y": 0.8, "size": 1 }
+          { "id": "cloud", "x": 0.3, "y": 0.12, "size": 0.9 },
+          { "id": "tall-grass", "x": 0.12, "y": 0.84, "size": 1 },
+          { "id": "tall-grass", "x": 0.9, "y": 0.84, "size": 0.9 },
+          { "id": "splash", "x": 0.38, "y": 0.68, "size": 0.55 },
+          { "id": "gust", "x": 0.32, "y": 0.5, "size": 0.5 },
+          { "id": "fox", "x": 0.52, "y": 0.58, "size": 1 }
         ]
       },
       {
         "text": "Drip, drop. The rain began! Kit zoomed up the hill and dove into a warm den, just in time.",
         "scene": "forest",
         "stickers": [
-          { "id": "rain", "x": 0.3, "y": 0.2, "size": 1.25 },
-          { "id": "fox", "x": 0.6, "y": 0.68, "size": 1.25 },
-          { "id": "happy", "x": 0.82, "y": 0.35, "size": 0.75 }
+          { "id": "rain", "x": 0.24, "y": 0.15, "size": 1 },
+          { "id": "rain", "x": 0.64, "y": 0.13, "size": 1 },
+          { "id": "raindrop", "x": 0.14, "y": 0.5, "size": 0.4 },
+          { "id": "hole", "x": 0.68, "y": 0.86, "size": 1.2 },
+          { "id": "fox", "x": 0.62, "y": 0.76, "size": 0.9 },
+          { "id": "gust", "x": 0.42, "y": 0.74, "size": 0.55 },
+          { "id": "happy", "x": 0.86, "y": 0.6, "size": 0.45 }
         ]
       }
     ],
@@ -550,29 +709,33 @@
         "text": "Thump, thump, thump! Something was inside the big box. Tam leaned in close to listen.",
         "scene": "home",
         "stickers": [
-          { "id": "box", "x": 0.6, "y": 0.68, "size": 1.5 },
-          { "id": "child", "x": 0.3, "y": 0.7, "size": 1.25 },
-          { "id": "question-mark", "x": 0.6, "y": 0.25, "size": 0.75 }
+          { "id": "question-mark", "x": 0.62, "y": 0.36, "size": 0.8 },
+          { "id": "box", "x": 0.58, "y": 0.74, "size": 1.8 },
+          { "id": "child", "x": 0.24, "y": 0.76, "size": 1.3 },
+          { "id": "ear", "x": 0.38, "y": 0.6, "size": 0.5 }
         ]
       },
       {
         "text": "Tam lifted the lid a tiny bit. Out popped a puppy with a red bow!",
         "scene": "home",
         "stickers": [
-          { "id": "box", "x": 0.6, "y": 0.75, "size": 1.25 },
-          { "id": "dog", "x": 0.6, "y": 0.45, "size": 1.25 },
-          { "id": "child", "x": 0.28, "y": 0.7, "size": 1.25 },
-          { "id": "surprised", "x": 0.82, "y": 0.25, "size": 0.75 }
+          { "id": "sparkles", "x": 0.82, "y": 0.34, "size": 0.6 },
+          { "id": "box", "x": 0.56, "y": 0.8, "size": 1.8 },
+          { "id": "dog", "x": 0.56, "y": 0.52, "size": 1.1 },
+          { "id": "bow", "x": 0.62, "y": 0.62, "size": 0.5 },
+          { "id": "child", "x": 0.2, "y": 0.78, "size": 1.3 },
+          { "id": "surprised", "x": 0.28, "y": 0.52, "size": 0.45 }
         ]
       },
       {
         "text": "The puppy was a gift from Grandpa. Tam named the puppy Biscuit, and they played all day.",
         "scene": "home",
         "stickers": [
-          { "id": "grandpa", "x": 0.25, "y": 0.68, "size": 1.25 },
-          { "id": "child", "x": 0.5, "y": 0.72, "size": 1.25 },
-          { "id": "dog", "x": 0.72, "y": 0.75, "size": 1 },
-          { "id": "heart", "x": 0.5, "y": 0.25, "size": 0.75 }
+          { "id": "heart", "x": 0.5, "y": 0.48, "size": 0.6 },
+          { "id": "grandpa", "x": 0.8, "y": 0.7, "size": 1.4 },
+          { "id": "child", "x": 0.24, "y": 0.76, "size": 1.3 },
+          { "id": "ball", "x": 0.38, "y": 0.88, "size": 0.55 },
+          { "id": "dog", "x": 0.52, "y": 0.82, "size": 1 }
         ]
       }
     ],
@@ -590,27 +753,36 @@
         "text": "Drip, drop! Rain tapped on the window. Dot looked out at the gray sky.",
         "scene": "home",
         "stickers": [
-          { "id": "rain", "x": 0.7, "y": 0.22, "size": 1.25 },
-          { "id": "child", "x": 0.35, "y": 0.7, "size": 1.25 },
-          { "id": "raindrop", "x": 0.55, "y": 0.45, "size": 0.5 }
+          { "id": "rain", "x": 0.5, "y": 0.24, "size": 0.6 },
+          { "id": "raindrop", "x": 0.43, "y": 0.38, "size": 0.3 },
+          { "id": "raindrop", "x": 0.57, "y": 0.38, "size": 0.3 },
+          { "id": "couch", "x": 0.84, "y": 0.78, "size": 1 },
+          { "id": "child", "x": 0.46, "y": 0.76, "size": 1.3 }
         ]
       },
       {
         "text": "\"I want to play outside,\" Dot said. Dot's shoulders drooped.",
         "scene": "home",
         "stickers": [
-          { "id": "child", "x": 0.4, "y": 0.7, "size": 1.25 },
-          { "id": "sad", "x": 0.62, "y": 0.35, "size": 0.75 },
-          { "id": "speech-bubble", "x": 0.25, "y": 0.3, "size": 0.75 }
+          { "id": "rain", "x": 0.5, "y": 0.24, "size": 0.6 },
+          { "id": "couch", "x": 0.86, "y": 0.78, "size": 1 },
+          { "id": "child", "x": 0.36, "y": 0.76, "size": 1.3 },
+          { "id": "speech-bubble", "x": 0.6, "y": 0.5, "size": 1.2 },
+          { "id": "ball", "x": 0.61, "y": 0.48, "size": 0.45 },
+          { "id": "sad", "x": 0.2, "y": 0.54, "size": 0.45 }
         ]
       },
       {
         "text": "Then Dot grabbed a coat and boots and stomped into every puddle. Splash! Dot giggled and giggled.",
+        "scene": "park",
         "stickers": [
-          { "id": "umbrella", "x": 0.4, "y": 0.3, "size": 1.25 },
-          { "id": "child", "x": 0.4, "y": 0.7, "size": 1.25 },
-          { "id": "laughing", "x": 0.75, "y": 0.35, "size": 0.75 },
-          { "id": "raindrop", "x": 0.7, "y": 0.8, "size": 0.5 }
+          { "id": "rain", "x": 0.15, "y": 0.15, "size": 1 },
+          { "id": "rain", "x": 0.82, "y": 0.15, "size": 0.9 },
+          { "id": "umbrella", "x": 0.46, "y": 0.42, "size": 1 },
+          { "id": "child", "x": 0.46, "y": 0.72, "size": 1.3 },
+          { "id": "splash", "x": 0.3, "y": 0.88, "size": 0.7 },
+          { "id": "splash", "x": 0.62, "y": 0.9, "size": 0.6 },
+          { "id": "laughing", "x": 0.72, "y": 0.52, "size": 0.45 }
         ]
       }
     ],
@@ -627,34 +799,49 @@
     "pages": [
       {
         "text": "Kit the fox won a red balloon at the fair. Kit tied the string to one paw and skipped home, humming.",
+        "scene": "park",
         "stickers": [
-          { "id": "fox", "x": 0.35, "y": 0.7, "size": 1 },
-          { "id": "balloon", "x": 0.5, "y": 0.3, "size": 1 },
-          { "id": "sun", "x": 0.85, "y": 0.2, "size": 1 }
+          { "id": "ferris-wheel", "x": 0.86, "y": 0.44, "size": 1 },
+          { "id": "circus-tent", "x": 0.66, "y": 0.5, "size": 0.7 },
+          { "id": "balloon", "x": 0.42, "y": 0.4, "size": 1 },
+          { "id": "fox", "x": 0.3, "y": 0.76, "size": 1.3 },
+          { "id": "music", "x": 0.14, "y": 0.5, "size": 0.5 }
         ]
       },
       {
         "text": "Then a gust of wind tugged the string loose. The balloon floated up into a tall tree!",
+        "scene": "park",
         "stickers": [
-          { "id": "fox", "x": 0.25, "y": 0.72, "size": 1 },
-          { "id": "tree", "x": 0.65, "y": 0.6, "size": 2 },
-          { "id": "balloon", "x": 0.7, "y": 0.3, "size": 0.75 }
+          { "id": "wind", "x": 0.12, "y": 0.42, "size": 0.9 },
+          { "id": "gust", "x": 0.34, "y": 0.34, "size": 0.6 },
+          { "id": "tree", "x": 0.7, "y": 0.46, "size": 2.6 },
+          { "id": "balloon", "x": 0.74, "y": 0.2, "size": 0.8 },
+          { "id": "fox", "x": 0.3, "y": 0.8, "size": 1.2 },
+          { "id": "surprised", "x": 0.44, "y": 0.6, "size": 0.45 }
         ]
       },
       {
         "text": "Kit climbed up to grab it, but the wind blew harder. Whoosh! The balloon sailed over the hill, toward the dark clouds. Kit wanted to cry.",
+        "scene": "park",
         "stickers": [
-          { "id": "fox", "x": 0.2, "y": 0.72, "size": 1 },
-          { "id": "mountain", "x": 0.6, "y": 0.66, "size": 1.5 },
-          { "id": "balloon", "x": 0.8, "y": 0.22, "size": 0.75 }
+          { "id": "storm", "x": 0.86, "y": 0.13, "size": 0.9 },
+          { "id": "balloon", "x": 0.74, "y": 0.3, "size": 0.5 },
+          { "id": "gust", "x": 0.48, "y": 0.3, "size": 0.6 },
+          { "id": "tree", "x": 0.22, "y": 0.5, "size": 2.4 },
+          { "id": "fox", "x": 0.24, "y": 0.42, "size": 0.8 },
+          { "id": "crying", "x": 0.38, "y": 0.24, "size": 0.45 }
         ]
       },
       {
         "text": "Kit ran up the hill, faster and faster. Kit jumped high and caught the string! Kit hugged the balloon and held on tight all the way home.",
+        "scene": "park",
         "stickers": [
-          { "id": "fox", "x": 0.35, "y": 0.7, "size": 1 },
-          { "id": "balloon", "x": 0.5, "y": 0.3, "size": 1 },
-          { "id": "sparkles", "x": 0.82, "y": 0.22, "size": 1 }
+          { "id": "house", "x": 0.88, "y": 0.54, "size": 0.6 },
+          { "id": "sparkles", "x": 0.76, "y": 0.2, "size": 0.6 },
+          { "id": "balloon", "x": 0.56, "y": 0.28, "size": 1 },
+          { "id": "gust", "x": 0.3, "y": 0.68, "size": 0.6 },
+          { "id": "fox", "x": 0.5, "y": 0.64, "size": 1.3 },
+          { "id": "hug", "x": 0.7, "y": 0.56, "size": 0.45 }
         ]
       }
     ],
@@ -671,35 +858,50 @@
     "pages": [
       {
         "text": "Olo was a little owl with a big problem. Olo was scared of the dark! Every night, Olo hid in the nest with a lantern.",
+        "scene": "night",
         "stickers": [
-          { "id": "owl", "x": 0.4, "y": 0.6, "size": 1.25 },
-          { "id": "lantern", "x": 0.62, "y": 0.66, "size": 0.75 },
-          { "id": "moon", "x": 0.85, "y": 0.18, "size": 0.75 }
+          { "id": "star", "x": 0.12, "y": 0.12, "size": 0.4 },
+          { "id": "tree", "x": 0.35, "y": 0.5, "size": 2.8 },
+          { "id": "owl", "x": 0.35, "y": 0.36, "size": 0.9 },
+          { "id": "lantern", "x": 0.48, "y": 0.42, "size": 0.55 },
+          { "id": "scared", "x": 0.2, "y": 0.22, "size": 0.45 }
         ]
       },
       {
         "text": "Olo's friends flew off to see the moon. Olo wanted to go too. So Olo held the lantern tight and flew out slowly.",
+        "scene": "night",
         "stickers": [
-          { "id": "evergreen", "x": 0.25, "y": 0.62, "size": 2 },
-          { "id": "owl", "x": 0.55, "y": 0.6, "size": 1 },
-          { "id": "lantern", "x": 0.68, "y": 0.68, "size": 0.5 },
-          { "id": "moon", "x": 0.82, "y": 0.2, "size": 1 }
+          { "id": "tree", "x": 0.15, "y": 0.56, "size": 2.4 },
+          { "id": "owl", "x": 0.62, "y": 0.22, "size": 0.45 },
+          { "id": "owl", "x": 0.68, "y": 0.34, "size": 0.4 },
+          { "id": "owl", "x": 0.42, "y": 0.52, "size": 1 },
+          { "id": "lantern", "x": 0.54, "y": 0.62, "size": 0.55 }
         ]
       },
       {
         "text": "Then, puff! The wind blew the lantern out. Olo shivered. But slowly, Olo's big eyes could see. The moon made the leaves shine silver.",
+        "scene": "night",
         "stickers": [
-          { "id": "owl", "x": 0.45, "y": 0.6, "size": 1.25 },
-          { "id": "evergreen", "x": 0.78, "y": 0.62, "size": 1.5 },
-          { "id": "moon", "x": 0.2, "y": 0.2, "size": 1 }
+          { "id": "evergreen", "x": 0.12, "y": 0.64, "size": 1.4 },
+          { "id": "leaves", "x": 0.22, "y": 0.26, "size": 0.6 },
+          { "id": "sparkles", "x": 0.34, "y": 0.18, "size": 0.5 },
+          { "id": "sparkles", "x": 0.88, "y": 0.5, "size": 0.4 },
+          { "id": "gust", "x": 0.26, "y": 0.5, "size": 0.6 },
+          { "id": "lantern", "x": 0.38, "y": 0.68, "size": 0.55 },
+          { "id": "owl", "x": 0.54, "y": 0.48, "size": 1.1 }
         ]
       },
       {
         "text": "Olo flapped up to the friends by the moon. Now Olo loves the dark, and the lantern stays home.",
+        "scene": "night",
         "stickers": [
-          { "id": "owl", "x": 0.4, "y": 0.45, "size": 1 },
-          { "id": "owl", "x": 0.62, "y": 0.42, "size": 1 },
-          { "id": "moon", "x": 0.8, "y": 0.2, "size": 1.25 }
+          { "id": "tree", "x": 0.15, "y": 0.62, "size": 1.8 },
+          { "id": "lantern", "x": 0.14, "y": 0.58, "size": 0.45 },
+          { "id": "star", "x": 0.4, "y": 0.14, "size": 0.4 },
+          { "id": "owl", "x": 0.62, "y": 0.2, "size": 0.7 },
+          { "id": "owl", "x": 0.88, "y": 0.4, "size": 0.7 },
+          { "id": "owl", "x": 0.64, "y": 0.44, "size": 0.8 },
+          { "id": "heart", "x": 0.44, "y": 0.56, "size": 0.5 }
         ]
       }
     ],
@@ -718,39 +920,47 @@
         "text": "Bo the bear wanted the last apple on the tree. It was big, red, and sweet.",
         "scene": "forest",
         "stickers": [
-          { "id": "bear", "x": 0.3, "y": 0.72, "size": 1.25 },
-          { "id": "tree", "x": 0.65, "y": 0.5, "size": 2.5 },
-          { "id": "apple", "x": 0.66, "y": 0.22, "size": 0.75 }
+          { "id": "tree", "x": 0.6, "y": 0.46, "size": 2.6 },
+          { "id": "apple", "x": 0.62, "y": 0.18, "size": 0.6 },
+          { "id": "sparkles", "x": 0.72, "y": 0.12, "size": 0.4 },
+          { "id": "bear", "x": 0.22, "y": 0.78, "size": 1.3 },
+          { "id": "yummy", "x": 0.32, "y": 0.52, "size": 0.45 }
         ]
       },
       {
         "text": "But Fig the fox wanted it too! Bo and Fig both ran to the tree.",
         "scene": "forest",
         "stickers": [
-          { "id": "bear", "x": 0.25, "y": 0.72, "size": 1.25 },
-          { "id": "fox", "x": 0.82, "y": 0.75, "size": 1.25 },
-          { "id": "tree", "x": 0.55, "y": 0.5, "size": 2.5 },
-          { "id": "apple", "x": 0.56, "y": 0.22, "size": 0.75 }
+          { "id": "tree", "x": 0.5, "y": 0.46, "size": 2.6 },
+          { "id": "apple", "x": 0.52, "y": 0.18, "size": 0.6 },
+          { "id": "gust", "x": 0.06, "y": 0.78, "size": 0.5 },
+          { "id": "bear", "x": 0.2, "y": 0.8, "size": 1.2 },
+          { "id": "fox", "x": 0.8, "y": 0.8, "size": 1.2 },
+          { "id": "gust", "x": 0.94, "y": 0.78, "size": 0.5, "flip": true }
         ]
       },
       {
         "text": "The apple was too high for Bo. It was too high for Fig, too.",
         "scene": "forest",
         "stickers": [
-          { "id": "tree", "x": 0.5, "y": 0.5, "size": 2.5 },
-          { "id": "apple", "x": 0.51, "y": 0.2, "size": 0.75 },
-          { "id": "bear", "x": 0.3, "y": 0.75, "size": 1 },
-          { "id": "fox", "x": 0.72, "y": 0.75, "size": 1 }
+          { "id": "tree", "x": 0.5, "y": 0.46, "size": 2.6 },
+          { "id": "apple", "x": 0.52, "y": 0.18, "size": 0.6 },
+          { "id": "question-mark", "x": 0.26, "y": 0.52, "size": 0.5 },
+          { "id": "question-mark", "x": 0.74, "y": 0.52, "size": 0.5 },
+          { "id": "bear", "x": 0.34, "y": 0.8, "size": 1.2 },
+          { "id": "fox", "x": 0.66, "y": 0.8, "size": 1.2 }
         ]
       },
       {
         "text": "\"Let's help each other,\" said Bo. Fig stood on Bo's back and picked it. They shared the apple.",
         "scene": "forest",
         "stickers": [
-          { "id": "bear", "x": 0.4, "y": 0.72, "size": 1.25 },
-          { "id": "fox", "x": 0.6, "y": 0.72, "size": 1.25 },
-          { "id": "apple", "x": 0.5, "y": 0.45, "size": 0.75 },
-          { "id": "heart", "x": 0.5, "y": 0.2, "size": 0.75 }
+          { "id": "tree", "x": 0.5, "y": 0.46, "size": 2.6 },
+          { "id": "bear", "x": 0.45, "y": 0.8, "size": 1.3 },
+          { "id": "fox", "x": 0.45, "y": 0.56, "size": 1 },
+          { "id": "apple", "x": 0.57, "y": 0.44, "size": 0.55 },
+          { "id": "heart", "x": 0.76, "y": 0.6, "size": 0.55 },
+          { "id": "hug", "x": 0.2, "y": 0.6, "size": 0.5 }
         ]
       }
     ],
@@ -767,29 +977,38 @@
     "pages": [
       {
         "text": "Nell's friends were very busy. Lu hid something behind the door. Bo had flour on both paws.",
+        "scene": "home",
         "stickers": [
-          { "id": "rabbit", "x": 0.25, "y": 0.72, "size": 1.25 },
-          { "id": "cat", "x": 0.55, "y": 0.72, "size": 1 },
-          { "id": "bear", "x": 0.8, "y": 0.72, "size": 1.25 },
-          { "id": "door", "x": 0.55, "y": 0.35, "size": 1 }
+          { "id": "door", "x": 0.18, "y": 0.55, "size": 2 },
+          { "id": "gift", "x": 0.3, "y": 0.84, "size": 0.6 },
+          { "id": "cat", "x": 0.36, "y": 0.72, "size": 1 },
+          { "id": "bread", "x": 0.84, "y": 0.54, "size": 0.6 },
+          { "id": "gust", "x": 0.68, "y": 0.5, "size": 0.5 },
+          { "id": "bear", "x": 0.7, "y": 0.74, "size": 1.2 }
         ]
       },
       {
         "text": "\"What are you up to?\" Nell asked. Lu and Bo just smiled.",
+        "scene": "home",
         "stickers": [
-          { "id": "rabbit", "x": 0.25, "y": 0.72, "size": 1.25 },
-          { "id": "thinking", "x": 0.25, "y": 0.3, "size": 0.75 },
-          { "id": "cat", "x": 0.6, "y": 0.72, "size": 1 },
-          { "id": "bear", "x": 0.8, "y": 0.72, "size": 1.25 }
+          { "id": "rabbit", "x": 0.22, "y": 0.76, "size": 1.2 },
+          { "id": "speech-bubble", "x": 0.32, "y": 0.44, "size": 0.9 },
+          { "id": "question-mark", "x": 0.32, "y": 0.42, "size": 0.4 },
+          { "id": "cat", "x": 0.6, "y": 0.76, "size": 1.1 },
+          { "id": "bear", "x": 0.82, "y": 0.76, "size": 1.2 }
         ]
       },
       {
         "text": "That night, Nell opened the door. Surprise! Lu and Bo had baked a big cake for Nell's birthday.",
+        "scene": "home",
         "stickers": [
-          { "id": "cake", "x": 0.5, "y": 0.6, "size": 1.25 },
-          { "id": "party-popper", "x": 0.2, "y": 0.25, "size": 0.75 },
-          { "id": "rabbit", "x": 0.25, "y": 0.75, "size": 1 },
-          { "id": "bear", "x": 0.78, "y": 0.72, "size": 1.25 }
+          { "id": "door", "x": 0.1, "y": 0.55, "size": 1.8 },
+          { "id": "balloon", "x": 0.4, "y": 0.3, "size": 0.7 },
+          { "id": "party-popper", "x": 0.62, "y": 0.3, "size": 0.8 },
+          { "id": "rabbit", "x": 0.22, "y": 0.76, "size": 1.1 },
+          { "id": "cake", "x": 0.46, "y": 0.8, "size": 1.1 },
+          { "id": "cat", "x": 0.68, "y": 0.76, "size": 1 },
+          { "id": "bear", "x": 0.88, "y": 0.74, "size": 1 }
         ]
       }
     ],
@@ -806,40 +1025,50 @@
     "pages": [
       {
         "text": "Juno the turtle and Tam the puppy found an old map. It showed a big X by the lake.",
-        "scene": "forest",
+        "scene": "pond",
         "stickers": [
-          { "id": "turtle", "x": 0.3, "y": 0.75, "size": 1.25 },
-          { "id": "dog", "x": 0.7, "y": 0.72, "size": 1.25 },
-          { "id": "map", "x": 0.5, "y": 0.35, "size": 1 }
+          { "id": "evergreen", "x": 0.1, "y": 0.42, "size": 0.6 },
+          { "id": "map", "x": 0.5, "y": 0.84, "size": 1.1 },
+          { "id": "sparkles", "x": 0.62, "y": 0.68, "size": 0.4 },
+          { "id": "turtle", "x": 0.22, "y": 0.86, "size": 1, "flip": true },
+          { "id": "dog", "x": 0.8, "y": 0.82, "size": 1.1 }
         ]
       },
       {
         "text": "They dug by the lake, but they found only mud. Then the wind blew the map into the water!",
-        "scene": "forest",
+        "scene": "pond",
         "stickers": [
-          { "id": "wind", "x": 0.25, "y": 0.25, "size": 1 },
-          { "id": "map", "x": 0.65, "y": 0.6, "size": 0.75 },
-          { "id": "ocean-wave", "x": 0.7, "y": 0.8, "size": 1.25 },
-          { "id": "turtle", "x": 0.25, "y": 0.78, "size": 1 }
+          { "id": "wind", "x": 0.18, "y": 0.24, "size": 0.9 },
+          { "id": "gust", "x": 0.4, "y": 0.3, "size": 0.5 },
+          { "id": "map", "x": 0.7, "y": 0.62, "size": 0.7 },
+          { "id": "splash", "x": 0.8, "y": 0.66, "size": 0.5 },
+          { "id": "hole", "x": 0.3, "y": 0.9, "size": 0.9 },
+          { "id": "turtle", "x": 0.12, "y": 0.86, "size": 0.9, "flip": true },
+          { "id": "dog", "x": 0.48, "y": 0.84, "size": 0.9 }
         ]
       },
       {
         "text": "Tam saw a small X on a tree. \"Look, a clue!\" Tam said. They followed it to a hollow log.",
         "scene": "forest",
         "stickers": [
-          { "id": "tree", "x": 0.6, "y": 0.5, "size": 2.5 },
-          { "id": "dog", "x": 0.3, "y": 0.72, "size": 1.25 },
-          { "id": "magnifying-glass", "x": 0.42, "y": 0.35, "size": 0.75 }
+          { "id": "tree", "x": 0.62, "y": 0.46, "size": 2.6 },
+          { "id": "magnifying-glass", "x": 0.62, "y": 0.5, "size": 0.6 },
+          { "id": "eyes", "x": 0.4, "y": 0.5, "size": 0.5 },
+          { "id": "footprints", "x": 0.82, "y": 0.86, "size": 0.6 },
+          { "id": "turtle", "x": 0.14, "y": 0.84, "size": 0.8, "flip": true },
+          { "id": "dog", "x": 0.3, "y": 0.78, "size": 1.1 }
         ]
       },
       {
         "text": "Inside was a box of shiny shells. Now Juno and Tam go looking for treasure every week.",
         "scene": "forest",
         "stickers": [
-          { "id": "treasure", "x": 0.5, "y": 0.68, "size": 1.25 },
-          { "id": "shell", "x": 0.72, "y": 0.4, "size": 0.75 },
-          { "id": "turtle", "x": 0.22, "y": 0.75, "size": 1 },
-          { "id": "dog", "x": 0.82, "y": 0.75, "size": 1 }
+          { "id": "sparkles", "x": 0.5, "y": 0.44, "size": 0.6 },
+          { "id": "box", "x": 0.5, "y": 0.8, "size": 1.2 },
+          { "id": "shell", "x": 0.45, "y": 0.62, "size": 0.6 },
+          { "id": "shell", "x": 0.56, "y": 0.6, "size": 0.5 },
+          { "id": "turtle", "x": 0.2, "y": 0.84, "size": 1, "flip": true },
+          { "id": "dog", "x": 0.8, "y": 0.8, "size": 1.1 }
         ]
       }
     ],
@@ -858,26 +1087,32 @@
         "text": "One cold morning, Pip hopped to the pond. The water was hard and shiny!",
         "scene": "snow",
         "stickers": [
-          { "id": "frog", "x": 0.35, "y": 0.72, "size": 1.25 },
-          { "id": "snow", "x": 0.75, "y": 0.22, "size": 1 },
-          { "id": "surprised", "x": 0.6, "y": 0.4, "size": 0.75 }
+          { "id": "frog", "x": 0.3, "y": 0.74, "size": 1.2 },
+          { "id": "surprised", "x": 0.42, "y": 0.5, "size": 0.45 },
+          { "id": "sparkles", "x": 0.6, "y": 0.86, "size": 0.6 },
+          { "id": "sparkles", "x": 0.76, "y": 0.88, "size": 0.4 }
         ]
       },
       {
         "text": "Pip slid across the ice. Whee! Lu the duck slid too, round and round.",
         "scene": "snow",
         "stickers": [
-          { "id": "frog", "x": 0.35, "y": 0.68, "size": 1.25 },
-          { "id": "duck", "x": 0.65, "y": 0.7, "size": 1.25 },
-          { "id": "ice-skate", "x": 0.5, "y": 0.3, "size": 0.75 }
+          { "id": "gust", "x": 0.18, "y": 0.82, "size": 0.5 },
+          { "id": "frog", "x": 0.36, "y": 0.82, "size": 1.1 },
+          { "id": "happy", "x": 0.52, "y": 0.56, "size": 0.45 },
+          { "id": "duck", "x": 0.68, "y": 0.82, "size": 1.1 },
+          { "id": "gust", "x": 0.86, "y": 0.84, "size": 0.5, "flip": true }
         ]
       },
       {
         "text": "By lunch, the sun came out and the ice melted. \"Let's slide again next winter!\" said Pip.",
+        "scene": "pond",
         "stickers": [
-          { "id": "sun", "x": 0.78, "y": 0.2, "size": 1.25 },
-          { "id": "frog", "x": 0.35, "y": 0.7, "size": 1.25 },
-          { "id": "duck", "x": 0.62, "y": 0.72, "size": 1 }
+          { "id": "sun-face", "x": 0.86, "y": 0.16, "size": 0.9 },
+          { "id": "frog", "x": 0.3, "y": 0.84, "size": 1.1 },
+          { "id": "speech-bubble", "x": 0.36, "y": 0.5, "size": 0.9 },
+          { "id": "snow", "x": 0.36, "y": 0.48, "size": 0.4 },
+          { "id": "duck", "x": 0.68, "y": 0.64, "size": 1 }
         ]
       }
     ],
@@ -895,25 +1130,31 @@
         "text": "I am Tam, a small bird. Today I wanted to fly all the way to the big oak tree.",
         "scene": "forest",
         "stickers": [
-          { "id": "bird", "x": 0.3, "y": 0.6, "size": 1.25 },
-          { "id": "tree", "x": 0.75, "y": 0.5, "size": 2.5 }
+          { "id": "cloud", "x": 0.44, "y": 0.14, "size": 0.8 },
+          { "id": "tree", "x": 0.82, "y": 0.5, "size": 1.3 },
+          { "id": "sparkles", "x": 0.9, "y": 0.3, "size": 0.45 },
+          { "id": "bird", "x": 0.2, "y": 0.74, "size": 0.9, "flip": true }
         ]
       },
       {
         "text": "I flapped and flapped. My wings got tired. I had to rest on a fence.",
-        "scene": "forest",
+        "scene": "farm",
         "stickers": [
-          { "id": "bird", "x": 0.4, "y": 0.6, "size": 1.25 },
-          { "id": "sleepy", "x": 0.6, "y": 0.3, "size": 0.75 }
+          { "id": "cloud", "x": 0.5, "y": 0.14, "size": 0.8 },
+          { "id": "bird", "x": 0.26, "y": 0.62, "size": 0.9, "flip": true },
+          { "id": "splash", "x": 0.14, "y": 0.48, "size": 0.4 },
+          { "id": "sleepy", "x": 0.38, "y": 0.46, "size": 0.45 }
         ]
       },
       {
         "text": "Then I tried again. Up, up I went! I landed on the oak tree, and I felt so proud.",
         "scene": "forest",
         "stickers": [
-          { "id": "tree", "x": 0.55, "y": 0.5, "size": 2.5 },
-          { "id": "bird", "x": 0.55, "y": 0.25, "size": 1 },
-          { "id": "proud", "x": 0.82, "y": 0.3, "size": 0.75 }
+          { "id": "tree", "x": 0.6, "y": 0.46, "size": 2.8 },
+          { "id": "gust", "x": 0.42, "y": 0.3, "size": 0.5 },
+          { "id": "bird", "x": 0.6, "y": 0.14, "size": 0.8 },
+          { "id": "sparkles", "x": 0.76, "y": 0.12, "size": 0.5 },
+          { "id": "proud", "x": 0.44, "y": 0.12, "size": 0.45 }
         ]
       }
     ],
@@ -930,25 +1171,35 @@
     "pages": [
       {
         "text": "Dear Grandma, I am at camp by the lake! Today I saw a frog as big as my hand.",
+        "scene": "pond",
         "stickers": [
-          { "id": "letter", "x": 0.25, "y": 0.3, "size": 0.75 },
-          { "id": "tent", "x": 0.6, "y": 0.6, "size": 1.5 },
-          { "id": "frog", "x": 0.3, "y": 0.75, "size": 1 }
+          { "id": "letter", "x": 0.12, "y": 0.2, "size": 0.7 },
+          { "id": "tent", "x": 0.78, "y": 0.44, "size": 0.8 },
+          { "id": "child", "x": 0.3, "y": 0.8, "size": 1.3 },
+          { "id": "frog", "x": 0.58, "y": 0.84, "size": 1.1 },
+          { "id": "waving-hand", "x": 0.74, "y": 0.84, "size": 0.6 }
         ]
       },
       {
         "text": "Last night it rained, and our tent got wet. We all slept in the big cabin. It was fun!",
+        "scene": "night",
         "stickers": [
-          { "id": "rain", "x": 0.5, "y": 0.2, "size": 1.25 },
-          { "id": "tent", "x": 0.3, "y": 0.65, "size": 1.25 },
-          { "id": "cottage", "x": 0.72, "y": 0.62, "size": 1.25 }
+          { "id": "rain", "x": 0.3, "y": 0.15, "size": 1 },
+          { "id": "raindrop", "x": 0.24, "y": 0.38, "size": 0.4 },
+          { "id": "zzz", "x": 0.84, "y": 0.42, "size": 0.55 },
+          { "id": "cottage", "x": 0.68, "y": 0.66, "size": 1.6 },
+          { "id": "tent", "x": 0.26, "y": 0.74, "size": 1.1 },
+          { "id": "splash", "x": 0.4, "y": 0.86, "size": 0.45 }
         ]
       },
       {
         "text": "I miss you. I will tell you all about the frog when I get home. Love, Lu",
+        "scene": "pond",
         "stickers": [
-          { "id": "heart", "x": 0.5, "y": 0.3, "size": 1 },
-          { "id": "letter", "x": 0.5, "y": 0.65, "size": 1.25 }
+          { "id": "heart", "x": 0.24, "y": 0.3, "size": 0.4 },
+          { "id": "heart", "x": 0.66, "y": 0.34, "size": 0.7 },
+          { "id": "letter", "x": 0.45, "y": 0.56, "size": 1.6 },
+          { "id": "frog", "x": 0.8, "y": 0.82, "size": 0.8 }
         ]
       }
     ],
@@ -966,36 +1217,44 @@
         "text": "Splash! Mo the mouse jumped into a puddle that looked just like the moon.",
         "scene": "night",
         "stickers": [
-          { "id": "mouse", "x": 0.35, "y": 0.72, "size": 1.25 },
-          { "id": "full-moon", "x": 0.75, "y": 0.2, "size": 1 },
-          { "id": "raindrop", "x": 0.5, "y": 0.8, "size": 0.5 }
+          { "id": "splash", "x": 0.28, "y": 0.82, "size": 0.6 },
+          { "id": "full-moon", "x": 0.42, "y": 0.88, "size": 0.6 },
+          { "id": "splash", "x": 0.56, "y": 0.84, "size": 0.5 },
+          { "id": "mouse", "x": 0.42, "y": 0.7, "size": 1.1 }
         ]
       },
       {
         "text": "Mo wanted to touch the real moon. Mo stacked up cups, but they wobbled and fell. Mo climbed a ladder, but it was too short.",
         "scene": "night",
         "stickers": [
-          { "id": "mouse", "x": 0.4, "y": 0.6, "size": 1.25 },
-          { "id": "hot-drink", "x": 0.25, "y": 0.75, "size": 0.75 },
-          { "id": "full-moon", "x": 0.78, "y": 0.2, "size": 1 }
+          { "id": "hot-drink", "x": 0.3, "y": 0.86, "size": 0.6 },
+          { "id": "hot-drink", "x": 0.3, "y": 0.76, "size": 0.6 },
+          { "id": "mouse", "x": 0.3, "y": 0.6, "size": 0.9 },
+          { "id": "hot-drink", "x": 0.5, "y": 0.88, "size": 0.5 },
+          { "id": "question-mark", "x": 0.48, "y": 0.42, "size": 0.5 }
         ]
       },
       {
         "text": "\"I have an idea,\" said Mo. Mo climbed the tallest hill and reached up high. The moon looked so close!",
         "scene": "night",
         "stickers": [
-          { "id": "mountain", "x": 0.5, "y": 0.65, "size": 2.5 },
-          { "id": "mouse", "x": 0.5, "y": 0.35, "size": 1 },
-          { "id": "full-moon", "x": 0.75, "y": 0.15, "size": 1.25 }
+          { "id": "light-bulb", "x": 0.18, "y": 0.3, "size": 0.6 },
+          { "id": "mountain", "x": 0.56, "y": 0.6, "size": 2.4 },
+          { "id": "mouse", "x": 0.6, "y": 0.3, "size": 0.6 },
+          { "id": "star", "x": 0.3, "y": 0.12, "size": 0.4 }
         ]
       },
       {
         "text": "Mo did not touch the moon. But Mo smiled, because Mo had tried. Now Mo waves to the moon every night.",
         "scene": "night",
         "stickers": [
-          { "id": "mouse", "x": 0.4, "y": 0.72, "size": 1.25 },
-          { "id": "waving-hand", "x": 0.6, "y": 0.45, "size": 0.75 },
-          { "id": "full-moon", "x": 0.78, "y": 0.2, "size": 1 }
+          { "id": "star", "x": 0.2, "y": 0.2, "size": 0.5 },
+          { "id": "glowing-star", "x": 0.45, "y": 0.14, "size": 0.5 },
+          { "id": "cottage", "x": 0.84, "y": 0.7, "size": 0.9 },
+          { "id": "heart", "x": 0.6, "y": 0.42, "size": 0.5 },
+          { "id": "happy", "x": 0.24, "y": 0.54, "size": 0.45 },
+          { "id": "mouse", "x": 0.4, "y": 0.76, "size": 1.2 },
+          { "id": "waving-hand", "x": 0.56, "y": 0.6, "size": 0.6 }
         ]
       }
     ],

@@ -41,6 +41,8 @@
 
 /* The emoji fills most of its square; --size is its part of the picture's width (set by stickers.js). */
 .sticker .emoji { font-size: calc(var(--picture-width, 360px) * var(--size) * 0.85); }
+/* A sticker with flip: true (only in Tadpole's own pictures) faces the other way. The emoji is a flex item, so it can be transformed. */
+.sticker-flip .emoji { transform: scaleX(-1); }
 
 /* In the editable picture a finger on a sticker drags it, never scrolls the page. */
 .picture-edit .sticker { touch-action: none; cursor: grab; }
@@ -135,6 +137,8 @@
 
 .scene-forest,
 .scene-beach,
+.scene-pond,
+.scene-park,
 .scene-city,
 .scene-farm,
 .scene-castle { background: linear-gradient(var(--scene-sky-top), var(--scene-sky) 75%); }
@@ -201,11 +205,18 @@
 .sc-door { fill: var(--scene-trunk); }
 .sc-window-dark { fill: var(--muted); }
 .sc-flag { fill: var(--go); }
+.sc-pond { fill: var(--scene-pond); }
+.sc-ice { fill: var(--scene-ice); }
+.sc-ice-shine { fill: var(--surface); }
+.sc-lily { fill: var(--scene-leaf); }
+.sc-path { fill: var(--scene-sand); }
+.sc-flower { fill: var(--scene-curtain); }
 
 /* Lines, not shapes. Their widths are in the scene's 400 x 300 units, so they scale too. */
 .sc-wave,
 .sc-bubble,
 .sc-weed,
+.sc-reed,
 .sc-ring,
 .sc-barn-line,
 .sc-chalk,
@@ -214,6 +225,7 @@
 .sc-wave { stroke: var(--surface); stroke-width: 3; opacity: 0.8; }
 .sc-bubble { stroke: var(--surface); stroke-width: 2; opacity: 0.8; }
 .sc-weed { stroke: var(--scene-weed); stroke-width: 9; }
+.sc-reed { stroke: var(--scene-leaf-dark); stroke-width: 4; }
 .sc-ring { stroke: var(--scene-ring); stroke-width: 5; }
 .sc-barn-line { stroke: var(--surface); stroke-width: 4; }
 .sc-chalk { stroke: var(--surface); stroke-width: 3; opacity: 0.85; }

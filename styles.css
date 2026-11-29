@@ -86,6 +86,8 @@
   --scene-board: #4f8a6e;
   --scene-curtain: #f6a7a1;
   --scene-rug: #c9c1ec;
+  --scene-pond: #8fd0e4;     /* the pond, lake or river */
+  --scene-ice: #cfe9f5;      /* the frozen pond in the snow */
 
   --full: 100vh;        /* the screen's height */
   --zoom: 1;             /* the tablet rule below makes it 1.3 */

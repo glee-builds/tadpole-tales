@@ -142,6 +142,13 @@
     "emoji": "🙋🏼"
   },
   {
+    "id": "crowd",
+    "group": "characters",
+    "label": "crowd",
+    "emoji": "👥",
+    "words": ["crowd", "audience"]
+  },
+  {
     "id": "princess",
     "group": "fantasy",
     "label": "princess",
@@ -582,6 +589,36 @@
     "words": ["paw", "paws"]
   },
   {
+    "id": "dog-walking",
+    "group": "animals",
+    "label": "dog walking",
+    "emoji": "🐕"
+  },
+  {
+    "id": "cat-walking",
+    "group": "animals",
+    "label": "cat walking",
+    "emoji": "🐈"
+  },
+  {
+    "id": "rabbit-hopping",
+    "group": "animals",
+    "label": "rabbit hopping",
+    "emoji": "🐇"
+  },
+  {
+    "id": "mouse-running",
+    "group": "animals",
+    "label": "mouse running",
+    "emoji": "🐁"
+  },
+  {
+    "id": "pig-walking",
+    "group": "animals",
+    "label": "pig walking",
+    "emoji": "🐖"
+  },
+  {
     "id": "fish",
     "group": "sea",
     "label": "fish",
@@ -793,6 +830,13 @@
     "label": "mushroom",
     "emoji": "🍄",
     "words": ["mushroom"]
+  },
+  {
+    "id": "tall-grass",
+    "group": "plants",
+    "label": "tall grass",
+    "emoji": "🌾",
+    "words": ["grass", "wheat"]
   },
   {
     "id": "cake",
@@ -1023,6 +1067,13 @@
     "label": "hot drink",
     "emoji": "☕",
     "words": ["tea", "coffee", "cocoa"]
+  },
+  {
+    "id": "pie",
+    "group": "food",
+    "label": "pie",
+    "emoji": "🥧",
+    "words": ["pie", "pies"]
   },
   {
     "id": "rocket",
@@ -1492,6 +1543,13 @@
     "emoji": "🤸🏼"
   },
   {
+    "id": "theater",
+    "group": "play",
+    "label": "theater masks",
+    "emoji": "🎭",
+    "words": ["stage", "theater"]
+  },
+  {
     "id": "house",
     "group": "places",
     "label": "house",
@@ -1774,6 +1832,13 @@
     "words": ["footprint", "footprints"]
   },
   {
+    "id": "hole",
+    "group": "things",
+    "label": "hole",
+    "emoji": "🕳️",
+    "words": ["hole", "den", "dug"]
+  },
+  {
     "id": "sun",
     "group": "weather",
     "label": "sun",
@@ -1908,6 +1973,27 @@
     "label": "campfire",
     "emoji": "🔥",
     "words": ["fire", "campfire"]
+  },
+  {
+    "id": "storm",
+    "group": "weather",
+    "label": "storm cloud",
+    "emoji": "⛈️",
+    "words": ["thunderstorm"]
+  },
+  {
+    "id": "gust",
+    "group": "weather",
+    "label": "puff of wind",
+    "emoji": "💨",
+    "words": ["whoosh", "gust", "puff"]
+  },
+  {
+    "id": "splash",
+    "group": "weather",
+    "label": "splash",
+    "emoji": "💦",
+    "words": ["splash", "splashed"]
   },
   {
     "id": "happy",
@@ -2091,5 +2177,26 @@
     "label": "question mark",
     "emoji": "❓",
     "words": ["question"]
+  },
+  {
+    "id": "eyes",
+    "group": "feelings",
+    "label": "eyes",
+    "emoji": "👀",
+    "words": ["peek", "peeked", "peeking"]
+  },
+  {
+    "id": "nose",
+    "group": "feelings",
+    "label": "nose",
+    "emoji": "👃🏽",
+    "words": ["sniff", "sniffed", "smell", "smelled"]
+  },
+  {
+    "id": "ear",
+    "group": "feelings",
+    "label": "ear",
+    "emoji": "👂🏽",
+    "words": ["listen", "listened", "hear", "heard"]
   }
 ]
