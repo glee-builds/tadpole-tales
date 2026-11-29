@@ -41,6 +41,7 @@ const FILES = [
   'src/kit-screen.js',
   'src/lesson-path.js',
   'src/lesson-path.css',
+  'src/lessons-screen.js',
   'src/plan.js',
   'src/polish.js',
   'src/polish-screen.js',

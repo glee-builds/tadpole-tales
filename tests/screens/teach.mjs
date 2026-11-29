@@ -123,7 +123,7 @@ export async function tryTeachSkips() {
   await tapButton('Skip');
   if (!await waitFor(SHOWS('.kit-rows'), 3)) return 'Skip on Let\'s write together did not go on to the story cards';
 
-  // From the shelf: the card says Done, and so does the end of writing together; both go to the shelf.
+  // From the Lessons screen: the card says Done, and so does the end of writing together; both go back there.
   await open('#lesson/-/wants-something/shelf', SHOWS('.lesson-card'));
   if (await hasButton('Try it')) return 'a lesson reread from the shelf offers "Try it in your book"';
   if (!await hasButton('Learn it with Tadpole') || !await hasButton('✓ Done')) return 'the shelf\'s card lacks Learn it with Tadpole or Done';
@@ -140,7 +140,7 @@ export async function tryTeachSkips() {
   if (await evaluate(SHOWS('.line-own'))) return 'an empty sentence was added to the story';
   if (await evaluate(`document.querySelector('.teach-skip').offsetParent !== null`)) return 'the end still shows Skip';
   await tapButton('✓ Done');
-  if (!await waitFor(`location.hash === '' && ${HOME}`, 3)) return 'Done at the end did not go back to the shelf';
+  if (!await waitFor(`location.hash === '#lessons' && document.querySelector('.lessons-screen .path-step') !== null`, 3)) return 'Done at the end did not go back to the Lessons screen';
 
   // A broken step address shows the lesson card.
   if (!await open('#lesson/-/wants-something/shelf/nonsense', SHOWS('.lesson-card'))) return 'an unknown step did not show the card';

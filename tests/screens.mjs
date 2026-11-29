@@ -21,8 +21,8 @@
 //   polish.mjs                       the spelling check before the kind message
 //   teach.mjs                        Watch Tadpole (I do) and Let's write together (we do), and the lesson files without them
 //   kit.mjs                          the story kit book: the story cards, the pages made from them, planning only for the writer's parts, Need an idea?
-//   lesson-path.mjs                  the lesson path on the shelf (every lesson, ✓ ★ 🔒) and opening lessons ahead on the grown-up page
-//   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with both shelves, finish and Edit, the lesson row
+//   lesson-path.mjs                  the shelf's Lessons row, the Lessons screen (every lesson, ✓ ★ 🔒, Tadpole's books), a shelf that does not scroll, and opening lessons ahead on the grown-up page
+//   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with six books and Tadpole's books on the Lessons screen, finish and Edit, the lesson row
 // To find a check, look for its label below, then for the function it runs.
 
 import { PHONE, TABLETS, page, problems, checked, checkScreen, checkWith, shutDown, withoutLessons } from './screens/lib.mjs';
@@ -38,7 +38,7 @@ import {
 import { tryTellIt, tryTellItFits, tryDeviceCheckRecord } from './screens/tell-it.mjs';
 import { tryPolish, tryPolishNoLists, tryPolishThrows } from './screens/polish.mjs';
 import { tryPageFits } from './screens/page-fit.mjs';
-import { tryLessonPath, tryOpenLessonsAhead } from './screens/lesson-path.mjs';
+import { tryLessonPath, tryShelfNoScroll, tryOpenLessonsAhead } from './screens/lesson-path.mjs';
 import { tryLessonBook, tryShelfFits, tryFinishAndEdit, tryTapWithLessonRow } from './screens/real-lessons.mjs';
 import { tryTeachSkips, tryTeachFits, tryTeachMissing } from './screens/teach.mjs';
 import { tryKitBooks, tryKitFits } from './screens/kit.mjs';
@@ -67,13 +67,14 @@ try {
   await checkWith('Backup: back up, start over, restore, restore again, broken file', tryBackup);
   await checkWith('Keyboard: type, tap to move the cursor, hold backspace, 300 fit (phone)', withoutLessons(tryKeyboard));
   await checkWith('Lessons: shelf, card, example and find, planning, close mid-planning, reminder and idea cards (phone)', tryLessons);
-  await checkWith('Lessons: skip planning, five questions, sentence find, Skip, second shelf grows (phone)', tryLessonPaths);
+  await checkWith('Lessons: skip planning, five questions, sentence find, Skip, Tadpole\'s books grow (phone)', tryLessonPaths);
   await checkWith('Lessons: every lesson screen fits (phone)', tryLessonFits);
   await checkWith('After the last lesson: pick a lesson (card, planning) or None (planning) (phone)', tryPlanAfterLessons);
-  await checkWith('Lesson path: every lesson on the shelf, ✓ open, ★ next, 🔒 wiggles, cards open (phone)', tryLessonPath);
-  await checkWith('Grown-up page: open the next lesson, open all lessons, the shelf path follows (phone)', tryOpenLessonsAhead);
-  await checkWith('No lesson files: no card, no planning, no second shelf, no errors (phone)', tryNoLessons);
-  await checkWith('I do, we do: Skip on each step, from the shelf ends with Done, an unknown step shows the card (phone)', tryTeachSkips);
+  await checkWith('Lessons screen: the shelf\'s one Lessons row opens it; every lesson, ✓ open, ★ next, 🔒 wiggles, cards open and come back (phone)', tryLessonPath);
+  await checkWith('Shelf: no scrolling with no books or 4 books (375x667)', tryShelfNoScroll);
+  await checkWith('Grown-up page: open the next lesson, open all lessons, the Lessons screen follows (phone)', tryOpenLessonsAhead);
+  await checkWith('No lesson files: no card, no planning, no Lessons row or screen, no errors (phone)', tryNoLessons);
+  await checkWith('I do, we do: Skip on each step, from the Lessons screen ends with Done, an unknown step shows the card (phone)', tryTeachSkips);
   await checkWith('I do, we do: every lesson\'s pages and every part fit, with the real wording (phone)', tryTeachFits);
   await checkWith('Lesson files without I do and we do: the card as before (phone)', tryTeachMissing);
   await checkWith('Pictures from words: made on leaving a page, follow new words, every page at Finish, cover, never over the writer\'s (phone)', tryAutoPictures);
@@ -86,7 +87,7 @@ try {
   await checkWith('Tell it fits: keys never move; full page, put-back bar, lesson row (phone)', tryTellItFits);
   await checkWith('Page screen fits in every mix: lesson row, Tell it, Ideas, put-back bar, full page (phone)', () => tryPageFits('phone'));
   await checkWith('Real lessons: make a 3-page book through the lesson card and planning, reload, shelf, read, Refresh (phone)', tryLessonBook);
-  await checkWith('Real lessons: the shelf with both shelves and six books fits (375x667)', tryShelfFits);
+  await checkWith('Real lessons: six books on the shelf (it scrolls inside its list), Tadpole\'s books on the Lessons screen (375x667)', tryShelfFits);
   await checkWith('Real lessons: finish with author name and cover, Edit, close mid-title, reopen: nothing lost (phone)', tryFinishAndEdit);
   await checkWith('Real lessons: tap the writing area with the lesson row showing moves the cursor (phone)', tryTapWithLessonRow);
   for (const [tablet, size] of Object.entries(TABLETS)) {
@@ -103,7 +104,8 @@ try {
     await checkWith(`Lesson screens fit (${tablet})`, tryLessonFits);
     await checkWith(`I do, we do fit (${tablet})`, tryTeachFits);
     await checkWith(`Story kit fits (${tablet})`, tryKitFits);
-    await checkWith(`Lesson path (${tablet})`, tryLessonPath);
+    await checkWith(`Lessons screen (${tablet})`, tryLessonPath);
+    await checkWith(`Shelf: no scrolling with no books or 4 books (${tablet})`, tryShelfNoScroll);
     await checkWith(`Finish with lessons (${tablet})`, tryLessonSteps);
     await checkWith(`Finish with lessons: two pages, not yet (${tablet})`, tryNotYet);
     await checkWith(`Polish (${tablet})`, tryPolish);

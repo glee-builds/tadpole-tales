@@ -66,14 +66,15 @@ src/stickers.css         styles for the picture area and the sticker tray, group
 src/scenes.js            the background scenes (sky gradient plus simple SVG shapes) behind a page's stickers; SCENE_WORDS picks one from a page's words
 src/reading.js           the reading view (showReading): one page at a time, with Read to me
 src/lessons.js           the lesson path as plain functions: which lesson is next, the self-check, tips, the find check
-src/lesson-screens.js    lesson card, "Plan your story", example story with "Find it", the page screen's reminder and idea cards, the second shelf; loads data/lessons.json and examples.json if they exist
+src/lesson-screens.js    lesson card, "Plan your story", example story with "Find it", the page screen's reminder and idea cards, Tadpole's books; loads data/lessons.json and examples.json if they exist
 src/lesson-screens.css   styles for those
 src/teach.js             I do and we do as plain functions: the think-aloud stops and the shared story
 src/teach-screens.js     the Watch Tadpole (I do) and Let's write together (we do) screens
-src/lesson-path.js       the bookshelf's lesson path: every lesson, done, next and not yet open
+src/lesson-path.js       the lesson path on the Lessons screen: every lesson, done, next and not yet open
+src/lessons-screen.js    the bookshelf's one "📖 Lessons" row, and the Lessons screen (#lessons) it opens: the path and Tadpole's books
 src/kit.js               the story kit book as plain functions: a lesson's kit, cards to show, picks, the pages, each page's prompt and cards
 src/kit-screen.js        the "Story cards" screen: pick 1 of 3 cards or Surprise me for each part
-src/lesson-path.css      styles for the lesson path
+src/lesson-path.css      styles for the Lessons row, the Lessons screen and the lesson path
 src/plan.js              a book's plan (planning answers) as plain functions
 src/readaloud.js        "Read to me": speaks a book one sentence at a time with the device's voice
 src/sentences.js         cuts a page's text into sentences for reading aloud

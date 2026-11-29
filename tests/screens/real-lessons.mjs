@@ -122,7 +122,7 @@ const shelfProblem = () => evaluate(`(() => {
   return reachable ? '' : 'the last book cannot be scrolled into view';
 })()`);
 
-/** The shelf fits a 375x667 phone with both shelves ("Your books" and "Tadpole's books") and six books. */
+/** Six books on a 375x667 shelf (its books list scrolls inside itself), and Tadpole's books on the Lessons screen. */
 export async function tryShelfFits() {
   await fresh();
   await evaluate(`(async () => { ${STORE}
@@ -133,13 +133,19 @@ export async function tryShelfFits() {
       await store.saveBook(i % 2 ? { ...one, finished: true } : one);
     }
   })()`);
-  if (!await open('', `${BOOK_CARDS}.length === 6 && document.querySelectorAll('.example-card').length === 3`)) return 'the shelf did not draw six books and three lesson books';
+  if (!await open('', `${BOOK_CARDS}.length === 6 && document.querySelector('.lessons-row') !== null`)) return 'the shelf did not draw six books and the Lessons row';
   if (await heading() !== 'Books by Pip') return `the heading is "${await heading()}"`;
-  if (!await evaluate(`document.querySelector('.shelf-heading')?.textContent.includes("Tadpole's books")`)) return 'no "Tadpole\'s books" shelf';
+  if (await evaluate(`document.querySelector('.shelf .example-card, .shelf .shelf-heading') !== null`)) return 'Tadpole\'s books are still on the shelf';
   await settle();
-  await shot('shelf-both-books', await width());
+  await shot('shelf-six-books', await width());
   const problem = await shelfProblem();
-  return problem ? `the shelf with both shelves: ${problem}` : '';
+  if (problem) return `the shelf with six books: ${problem}`;
+  // Tadpole's books: on the Lessons screen, one for each of the three open lessons.
+  if (!await open('#lessons', `document.querySelectorAll('.example-card').length === 3`)) return 'the Lessons screen did not draw three lesson books';
+  if (!await evaluate(`document.querySelector('.lessons-list .shelf-heading')?.textContent.includes("Tadpole's books")`)) return 'no "Tadpole\'s books" heading on the Lessons screen';
+  await settle();
+  const fit = await fitProblem();
+  return fit ? `the Lessons screen with three lesson books: ${fit}` : '';
 }
 
 /** Finish with the lesson steps on: title, pictures (skipped), author name (asked once), cover; then Edit, Finish again, close mid-title and open again. */
