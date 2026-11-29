@@ -134,8 +134,8 @@ export function showWatch(root, { example, stops, onBack, onNext }) {
     index = Math.min(Math.max(to, 0), example.pages.length - 1);
     picture?.remove();
     picture = null;
-    const stickers = example.pages[index].stickers;
-    if (stickers?.length) picture = mountPicture(art, { stickers });
+    const { stickers, scene } = example.pages[index]; // a scene too, as in the reading view
+    if (stickers?.length || scene) picture = mountPicture(art, { stickers: stickers ?? [], scene });
     art.hidden = !picture;
     drawWords();
     const stop = stopHere();
