@@ -61,6 +61,7 @@ src/book.js              a book as plain functions: pages, title (bookTitle), co
 src/store.js             saving books and Tell it recordings on the device (the only file that uses IndexedDB)
 src/stickers.js          the picture area: placing, moving and sizing stickers (mountPicture)
 src/stickers.css         styles for the picture area and the sticker tray, grouped by kind (linked from index.html)
+src/scenes.js            the background scenes (sky gradient plus simple SVG shapes) behind a page's stickers
 src/reading.js           the reading view (showReading): one page at a time, with Read to me
 src/lessons.js           the lesson path as plain functions: which lesson is next, the self-check, tips, the find check
 src/lesson-screens.js    lesson card, "Plan your story", example story with "Find it", the page screen's reminder and idea cards, the second shelf; loads data/lessons.json and examples.json if they exist
