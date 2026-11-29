@@ -1,8 +1,9 @@
-// lesson-path.mjs: the lesson path on the bookshelf (every lesson shown, opened ones ✓, the next
-// book's ★, the rest 🔒 "coming next"), and "Open the next lesson" / "Open all lessons" on the
-// grown-up page. Runs with the real data/lessons.json. Each tryX returns a problem, or '' when all is well.
+// lesson-path.mjs: the bookshelf's one Lessons row, the Lessons screen it opens (every lesson shown,
+// opened ones ✓, the next book's ★, the rest 🔒 "coming next", then Tadpole's books), "Open the next
+// lesson" / "Open all lessons" on the grown-up page, and a shelf that does not scroll with 0 or 4 books.
+// Runs with the real data/lessons.json. Each tryX returns a problem, or '' when all is well.
 
-import { evaluate, waitFor, settle, HOME, open, tapOn, tapButton, fitProblem, STORE, shot } from './lib.mjs';
+import { evaluate, waitFor, settle, HOME, LESSONS, open, tapOn, tapButton, fitProblem, shelfScrollProblem, STORE, shot } from './lib.mjs';
 
 const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)}) !== null`;
 const fresh = async () => { await open('', HOME); await evaluate(`(async () => { ${STORE} await store.startOver(); })()`); };
@@ -10,8 +11,8 @@ const setProgress = (progress) => evaluate(`(async () => { ${STORE} await store.
 const getProgress = () => evaluate(`(async () => { ${STORE} return await store.getSetting('progress'); })()`);
 /** How many lessons the saved progress has open (one `lesson-<id>: true` entry each). */
 const openCount = async () => Object.entries((await getProgress()) ?? {}).filter(([key, value]) => key.startsWith('lesson-') && value === true).length;
-const lessonIds = async () => (await evaluate(`fetch('data/lessons.json').then((r) => r.json())`)).lessons.map((l) => l.id);
-const lessonCount = async () => (await lessonIds()).length;
+const lessonList = async () => (await evaluate(`fetch('data/lessons.json').then((r) => r.json())`)).lessons;
+const lessonCount = async () => (await lessonList()).length;
 /** Progress with these lessons done (and so open), in the id form. */
 const doneWith = (ids) => Object.fromEntries(ids.flatMap((id) => [[`lesson-${id}`, true], [`done-${id}`, true]]));
 
@@ -24,57 +25,128 @@ const tiles = () => evaluate(`[...document.querySelectorAll('.path-step')].map((
 }))`);
 const states = async () => (await tiles()).map((t) => t.state).join('');
 
-/** Open the shelf with `progress` and wait for the path. */
-async function shelfWith(progress, count) {
+/** The shelf's Lessons row: { title, next, done, height }, or null when there is none. */
+const row = () => evaluate(`(() => {
+  const row = document.querySelector('.shelf .lessons-row');
+  return row && {
+    title: row.querySelector('.lessons-row-title')?.textContent,
+    next: row.querySelector('.lessons-row-next')?.textContent,
+    done: row.querySelector('.lessons-row-done')?.textContent ?? '',
+    height: row.getBoundingClientRect().height,
+  };
+})()`);
+
+/** Open the Lessons screen with `progress` and wait for the path. */
+async function lessonsWith(progress, count) {
   await setProgress(progress);
-  return open('', `${HOME} && document.querySelectorAll('.path-step').length === ${count}`);
+  return open('#lessons', `${LESSONS} && document.querySelectorAll('.path-step').length === ${count}`);
 }
 
-/** The shelf shows every lesson: at the start, part way, and after the last; locked tiles only wiggle. */
+/**
+ * The shelf has one Lessons row, which opens the Lessons screen. That screen shows every lesson
+ * (at the start, part way, and after the last) and Tadpole's books; locked tiles only wiggle.
+ */
 export async function tryLessonPath() {
   await fresh();
-  const count = await lessonCount();
-  if (!await shelfWith({}, count)) return `the shelf does not show all ${count} lessons`;
+  const lessons = await lessonList();
+  const count = lessons.length;
+  const ids = lessons.map((lesson) => lesson.id);
+
+  // The shelf: one row, and no tiles or example books.
+  if (!await open('', `${HOME} && document.querySelector('.shelf .lessons-row') !== null`)) return 'the shelf has no Lessons row';
+  const first = await row();
+  if (first.title !== 'Lessons' || first.next !== `Lesson 1 of ${count} · ${lessons[0].title}` || first.done) return `the Lessons row says ${JSON.stringify(first)}`;
+  if (first.height < 48) return 'the Lessons row is under 48px tall';
+  if (await evaluate(SHOWS('.shelf .path-step, .shelf .example-card'))) return 'the shelf still shows lesson tiles or Tadpole\'s books';
+  await tapOn('.lessons-row');
+  if (!await waitFor(`location.hash === '#lessons' && ${LESSONS} && document.querySelectorAll('.path-step').length === ${count}`, 3)) return `the Lessons row did not open the Lessons screen with all ${count} lessons`;
   await settle();
+
   const start = await tiles();
   if (await states() !== 'c' + 'l'.repeat(count - 1)) return `at the start the path is "${await states()}", not lesson 1 current and the rest locked`;
   if (start[0].icon !== '★' || start.slice(1).some((t) => t.icon !== '🔒')) return `the icons are ${start.map((t) => t.icon).join(' ')}`;
   if (start.some((t) => t.height < 48)) return 'a lesson tile is under 48px tall';
   if (start.some((t) => !t.title)) return 'a lesson tile has no title';
   if (!await evaluate(`document.querySelector('.path-hint')?.textContent.includes('Finish a book to open the next lesson')`)) return 'no "Finish a book" hint under the path';
+  if (!await evaluate(`document.querySelector('.lessons-screen .back') !== null && document.querySelector('.lessons-screen .screen-title')?.textContent === 'Lessons'`)) return 'the Lessons screen lacks ← or its title';
   const problem = await fitProblem();
-  if (problem) return `the shelf with the path: ${problem}`;
-  // With no books yet the first lesson is on the screen, and the books list scrolls to the last one.
-  if (await evaluate(`(() => { const list = document.querySelector('.books'); const box = () => list.getBoundingClientRect(); const first = document.querySelector('.path-step').getBoundingClientRect(); if (first.bottom > box().bottom + 0.5) return true; list.scrollTop = list.scrollHeight; const last = [...document.querySelectorAll('.path-step')].pop().getBoundingClientRect(); list.scrollTop = 0; return last.bottom > box().bottom + 0.5; })()`)) return 'with no books, the first lesson tile is not on the screen, or the last cannot be scrolled to';
-  await shot('shelf-lesson-path', await evaluate('innerWidth'));
+  if (problem) return `the Lessons screen: ${problem}`;
+  // The first lesson is on the screen; the list scrolls to the last card, and the ← stays put.
+  if (await evaluate(`(() => {
+    const list = document.querySelector('.lessons-list');
+    const box = () => list.getBoundingClientRect();
+    if (document.querySelector('.path-step').getBoundingClientRect().bottom > box().bottom + 0.5) return true;
+    const back = document.querySelector('.back').getBoundingClientRect().top;
+    list.scrollTop = list.scrollHeight;
+    const last = [...document.querySelectorAll('.path-step, .example-card')].pop().getBoundingClientRect();
+    const moved = document.querySelector('.back').getBoundingClientRect().top !== back;
+    list.scrollTop = 0;
+    return moved || last.bottom > box().bottom + 0.5;
+  })()`)) return 'the first lesson tile is not on the screen, the last card cannot be scrolled to, or the ← moved';
+  if (!await evaluate(`[...document.querySelectorAll('.lessons-list .shelf-heading')].some((h) => h.textContent.includes("Tadpole's books")) && document.querySelectorAll('.lessons-list .example-card').length === 1`)) return 'the Lessons screen lacks "Tadpole\'s books" with lesson 1\'s story';
+  await shot('lessons-screen', await evaluate('innerWidth'));
 
   // A locked tile: a wiggle and the hint, and nothing opens.
   await tapOn('.path-locked', 0);
   if (!await waitFor(`document.querySelector('.path-locked').classList.contains('wiggle')`, 2)) return 'a locked tile did not wiggle';
-  if (await evaluate('location.hash') !== '') return `a locked tile opened ${await evaluate('location.hash')}`;
-  // The current tile opens its card; Done comes back to the shelf.
+  if (await evaluate('location.hash') !== '#lessons') return `a locked tile opened ${await evaluate('location.hash')}`;
+  // The current tile opens its card; Done comes back to the Lessons screen, and ← from there to the shelf.
   await tapOn('.path-current');
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 1' && document.querySelector('.lesson-card') !== null`, 3)) return 'the current tile did not open the Lesson 1 card';
   await tapButton('Done');
-  if (!await waitFor(`${SHOWS('.path-step')} && !document.querySelector('.shelf').hidden`, 3)) return 'Done did not go back to the shelf';
+  if (!await waitFor(`location.hash === '#lessons' && ${LESSONS} && document.querySelector('.shelf').hidden`, 3)) return 'Done did not go back to the Lessons screen';
+  await tapOn('.lessons-screen .back');
+  if (!await waitFor(`location.hash === '' && ${HOME} && !document.querySelector('.shelf').hidden`, 3)) return '← on the Lessons screen did not go back to the shelf';
 
-  // Part way: two done (✓), lesson 3 current; a done tile opens its card.
-  const ids = await lessonIds();
-  if (!await shelfWith(doneWith(ids.slice(0, 2)), count)) return 'the path did not draw with 3 lessons open';
+  // Part way: two done (✓), lesson 3 current, and the row says so; a done tile opens its card, and ← comes back.
+  await setProgress(doneWith(ids.slice(0, 2)));
+  if (!await open('', `${HOME} && document.querySelector('.lessons-row-done') !== null`)) return 'the Lessons row shows no "done" with 2 lessons done';
+  const part = await row();
+  if (part.next !== `Lesson 3 of ${count} · ${lessons[2].title}` || part.done !== '✓ 2 done') return `with 2 done the Lessons row says ${JSON.stringify(part)}`;
+  if (!await lessonsWith(doneWith(ids.slice(0, 2)), count)) return 'the path did not draw with 3 lessons open';
   if (await states() !== 'ddc' + 'l'.repeat(count - 3)) return `with 3 open the path is "${await states()}"`;
   if ((await tiles())[0].icon !== '✓') return 'a done lesson has no ✓';
   await tapOn('.path-done', 1);
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'a done tile did not open its card';
+  await tapOn('.back');
+  if (!await waitFor(`location.hash === '#lessons' && ${LESSONS}`, 3)) return '← on a lesson card from the Lessons screen did not go back there';
 
-  // After the last lesson: every tile ✓, no hint.
-  if (!await shelfWith(doneWith(ids), count)) return 'the path did not draw after the last lesson';
+  // After the last lesson: every tile ✓, no hint, and the row says all are done.
+  await setProgress(doneWith(ids));
+  if (!await open('', `${HOME} && document.querySelector('.lessons-row') !== null`)) return 'no Lessons row after the last lesson';
+  const end = await row();
+  if (end.next !== `All ${count} lessons done` || end.done !== `✓ ${count} done`) return `after the last lesson the Lessons row says ${JSON.stringify(end)}`;
+  if (!await lessonsWith(doneWith(ids), count)) return 'the path did not draw after the last lesson';
   if (await states() !== 'd'.repeat(count)) return `after the last lesson the path is "${await states()}"`;
   if (await evaluate(SHOWS('.path-hint'))) return 'the "Finish a book" hint shows with nothing locked';
   const after = await fitProblem();
-  return after ? `the shelf after the last lesson: ${after}` : '';
+  return after ? `the Lessons screen after the last lesson: ${after}` : '';
 }
 
-/** The grown-up page opens the next lesson, then all of them; the shelf shows it. */
+/** The shelf does not scroll with no books, or with 4 finished books (each with its Edit button). */
+export async function tryShelfNoScroll() {
+  await fresh();
+  const width = await evaluate('innerWidth');
+  if (!await open('', `${HOME} && document.querySelector('.lessons-row') !== null`)) return 'the shelf did not draw its Lessons row';
+  await settle();
+  const empty = await shelfScrollProblem();
+  if (empty) return `with no books: ${empty}`;
+  await shot('shelf-no-books', width);
+  await evaluate(`(async () => { ${STORE}
+    for (let i = 1; i <= 4; i++) {
+      const one = book.setPageText(book.newBook('made-up-four-' + i, 1000 + i), 0, 'Story ' + i + ' is here.', 1000 + i);
+      await store.saveBook({ ...one, finished: true });
+    }
+  })()`);
+  if (!await open('', `document.querySelectorAll('.book-card').length === 4 && document.querySelector('.lessons-row') !== null`)) return 'the shelf did not draw 4 books';
+  await settle();
+  const four = await shelfScrollProblem();
+  if (four) return `with 4 books: ${four}`;
+  await shot('shelf-four-books', width);
+  return '';
+}
+
+/** The grown-up page opens the next lesson, then all of them; the Lessons screen shows it. */
 export async function tryOpenLessonsAhead() {
   await fresh();
   const count = await lessonCount();
@@ -88,8 +160,8 @@ export async function tryOpenLessonsAhead() {
   if (!await waitFor(`document.querySelector('.gu-lesson-where').textContent.startsWith('Open: ${count} of ${count}')`, 3)) return 'Open all did not open every lesson';
   if (await openCount() !== count) return `after Open all the saved progress is ${JSON.stringify(await getProgress())}`;
   if (await evaluate(`[...document.querySelectorAll('.gu-lessons button')].some((b) => b.offsetParent !== null)`)) return 'the open buttons still show with every lesson open';
-  if (!await open('', `${HOME} && document.querySelectorAll('.path-step').length === ${count}`)) return 'the shelf did not draw the path';
-  if (await states() !== 'd'.repeat(count - 1) + 'c') return `after Open all the shelf path is "${await states()}"`;
-  if (await evaluate(`document.querySelectorAll('.example-card').length`) < 1) return 'the second shelf is gone';
+  if (!await open('#lessons', `${LESSONS} && document.querySelectorAll('.path-step').length === ${count}`)) return 'the Lessons screen did not draw the path';
+  if (await states() !== 'd'.repeat(count - 1) + 'c') return `after Open all the path is "${await states()}"`;
+  if (await evaluate(`document.querySelectorAll('.example-card').length`) < 1) return 'Tadpole\'s books are gone';
   return '';
 }
