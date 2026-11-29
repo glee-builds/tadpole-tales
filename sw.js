@@ -35,6 +35,8 @@ const FILES = [
   'src/lessons.js',
   'src/lesson-screens.js',
   'src/lesson-screens.css',
+  'src/teach.js',
+  'src/teach-screens.js',
   'src/lesson-path.js',
   'src/lesson-path.css',
   'src/plan.js',
