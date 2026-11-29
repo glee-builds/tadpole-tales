@@ -130,12 +130,15 @@ export async function tryShelfFits() {
     await store.setSetting('progress', { 'done-beginning-middle-end': true, 'done-who-is-in-it': true }); // lesson 3 is next: three lessons open
     for (let i = 1; i <= 6; i++) {
       const one = book.setPageText(book.newBook('made-up-shelf-' + i, 1000 + i), 0, 'Story ' + i + ' is here.', 1000 + i);
-      await store.saveBook(i % 2 ? { ...one, finished: true } : one);
+      const from = i === 1 ? { lesson: 'where-and-when' } : i === 2 ? { own: true } : {}; // a lesson book, the writer's own, and older books with neither
+      await store.saveBook(i % 2 ? { ...one, ...from, finished: true } : { ...one, ...from });
     }
   })()`);
   if (!await open('', `${BOOK_CARDS}.length === 6 && document.querySelector('.lessons-row') !== null`)) return 'the shelf did not draw six books and the Lessons row';
   if (await heading() !== 'Books by Pip') return `the heading is "${await heading()}"`;
   if (await evaluate(`document.querySelector('.shelf .example-card, .shelf .shelf-heading') !== null`)) return 'Tadpole\'s books are still on the shelf';
+  const tags = await evaluate(`[...document.querySelectorAll('.book-card .card-from')].map((node) => node.textContent).sort().join('|')`);
+  if (tags !== '✏️ My own book|📖 Lesson 3: Where and when') return `the shelf cards say where they came from as "${tags}"`;
   await settle();
   await shot('shelf-six-books', await width());
   const problem = await shelfProblem();

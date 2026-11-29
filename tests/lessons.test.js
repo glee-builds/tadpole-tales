@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   currentLesson, openLessonAfterFinish, openedLessons, selfCheckFor, tipFor, jobFor, praiseFor, sentencesOf, checkFind, pickOptions, withPickedLesson,
-  lessonPath, openNextLesson, openAllLessons, mergeProgress, progressByIds, COUNTED_ORDER,
+  lessonPath, openNextLesson, openAllLessons, mergeProgress, progressByIds, COUNTED_ORDER, bookFrom,
 } from '../src/lessons.js';
 import { readBackup, makeBackup } from '../src/book.js';
 
@@ -414,4 +414,14 @@ test('the real course: new lessons go in around the old 8, and every writer keep
     for (const id of before) assert.ok(openedLessons(progress, lessons).some((l) => l.id === id), `${id} never closes`);
   }
   assert.deepEqual(taught, COURSE.filter((id) => !done.includes(id)), 'every lesson not done is taught once, in order (three-acts in its new place)');
+});
+
+test('bookFrom: a shelf card says which lesson a book was written for, or that it is the writer\'s own', () => {
+  const lessons = { lessons: [{ id: 'one', title: 'First' }, { id: 'two', title: 'Where and when' }] };
+  assert.equal(bookFrom({ lesson: 'two' }, lessons), '📖 Lesson 2: Where and when');
+  assert.equal(bookFrom({ own: true }, lessons), '✏️ My own book');
+  assert.equal(bookFrom({ own: true, lesson: 'one' }, lessons), '✏️ My own book');
+  assert.equal(bookFrom({ lesson: 'gone' }, lessons), '', 'a lesson no longer in the list: no tag');
+  assert.equal(bookFrom({}, lessons), '', 'an older book with neither: no tag');
+  assert.equal(bookFrom({ lesson: 'one' }, null), '', 'no lesson files: no tag');
 });

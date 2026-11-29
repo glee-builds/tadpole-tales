@@ -247,3 +247,10 @@ export function checkFind(example, tap) {
   if (tap?.page !== find.page) return false;
   return find.kind === 'page' || tap.text === find.sentence;
 }
+
+/** Where a book came from, for its shelf card: "📖 Lesson 3: Where and when", "✏️ My own book", or '' (an older book with neither). */
+export function bookFrom(book, lessons) {
+  if (book.own) return '✏️ My own book';
+  const at = book.lesson ? (lessons?.lessons ?? []).findIndex((one) => one.id === book.lesson) : -1;
+  return at >= 0 ? `📖 Lesson ${at + 1}: ${lessons.lessons[at].title}` : '';
+}

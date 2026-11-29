@@ -431,6 +431,7 @@ button { font-family: inherit; }
 .card-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 0 4px; } /* status and pages share a line when they fit */
 .card-status { font-size: 0.9rem; font-weight: 800; line-height: 1.25; color: var(--size-ink); }
 .keep-going { padding: 3px 10px; border-radius: 999px; background: var(--go); color: var(--on-go); }
+.card-from { flex-basis: 100%; font-size: 0.8rem; line-height: 1.25; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* which lesson the book was written for, or "My own book" */
 .card-pages { font-size: 0.85rem; line-height: 1.25; color: var(--muted); }
 
 /* Two ways to make a book, side by side: the next lesson's (teal edge, like the Lessons row) and the writer's own (orange). */
