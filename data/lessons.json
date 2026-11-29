@@ -211,6 +211,17 @@
         "hint": "Bo looked under a big rock.",
         "done": "Bo wants something, so the story starts moving!"
       },
+      "kit": {
+        "cards": ["problem", "ending"],
+        "own": ["who", "where"],
+        "focus": ["wants"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "What gets in the way? Use your card.", "uses": ["problem"] },
+          { "part": "end", "prompt": "How does it end? Use your card.", "uses": ["ending"] }
+        ]
+      },
+      "spiral": "who-is-in-it",
       "tip": null
     },
     {
@@ -243,44 +254,155 @@
         "hint": "Nell jumped up high.",
         "done": "Something got in the way. Now the story is exciting!"
       },
+      "kit": {
+        "cards": ["solved"],
+        "own": ["who", "where", "wants"],
+        "focus": ["problem"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: what gets in the way?", "uses": ["problem"] },
+          { "part": "end", "prompt": "How is it fixed? Use your card.", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "wants-something",
       "tip": { "check": "and-then", "job": "Find an \"and then\" and start that sentence a new way." }
     },
     {
-      "id": "three-acts",
+      "id": "try-try-again",
       "number": 7,
-      "title": "Three acts",
-      "idea": "A story has three acts. Trouble starts, gets bigger, then gets solved.",
-      "before": "Pip lost a hat and found it.",
-      "after": "Pip lost a hat. Then the wind blew it into the pond! A kind duck swam out and brought it back.",
-      "tryIt": "Try it in your book: make the trouble grow, then solve it.",
-      "reminder": "Trouble starts, gets bigger, gets solved",
+      "title": "Keep trying",
+      "idea": "Your character tries to fix the problem. The first two tries don't work!",
+      "before": "Mo's kite got stuck in a tree. Mo got it down.",
+      "after": "Mo jumped, but the kite was too high. Mo shook the tree, but it stayed. Then Mo got a long stick!",
+      "tryIt": "Try it in your book: give your character two tries that don't work.",
+      "reminder": "Two tries that don't work",
       "selfCheck": {
-        "kind": "two-pages",
-        "prompt": "Tap the page where the trouble starts.",
-        "secondPrompt": "Now tap the page where the trouble gets solved.",
+        "kind": "sentence",
+        "prompt": "Tap a sentence where your character tries something.",
         "notYet": "I don't have one yet",
         "notYetOffer": "That's okay! Want to go back and add it?"
       },
-      "praise": "Your trouble starts on page {page}. Readers will want to know what happens!",
-      "job": "Make the trouble a little bigger before it gets solved.",
+      "praise": "Your character tried on page {page}. Trying makes a story exciting!",
+      "job": "Add one more try that doesn't work.",
       "weDo": {
-        "prompt": "Let's write together! The trouble starts. How does it get bigger? Pick one.",
-        "story": ["Pip made a sandcastle by the sea.", "Then a wave knocked one tower down."],
+        "prompt": "Let's write together! The first try didn't work. Pick a second try.",
+        "story": ["Kit's cat was up in a tall tree.", "Kit called, \"Come down!\" But the cat stayed."],
         "gap": 2,
         "choices": [
-          { "text": "Then a bigger wave washed it all away!", "reply": "Oh no, all of it! The trouble got bigger." },
-          { "text": "Then a dog ran over it. Stomp, stomp!", "reply": "Stomp! Now the trouble is even bigger." },
-          { "text": "Then the rain came and made it mushy!", "reply": "Mushy! That's bigger trouble." }
+          { "text": "Kit shook a box of treats. The cat just yawned.", "reply": "A yawn! That try didn't work either." },
+          { "text": "Kit put out a bowl of milk. The cat looked away.", "reply": "Still up there! That's two tries now." },
+          { "text": "Kit sang a song. The cat covered its ears!", "reply": "Ha! A funny try. The cat is still stuck." }
         ],
-        "write": "Now you! How does the trouble get solved?",
-        "hint": "A crab helped Pip build a new one.",
-        "done": "The trouble started, got bigger, and got solved. Three acts!"
+        "write": "Now you! What does Kit try that works?",
+        "hint": "Kit got a ladder.",
+        "done": "Two tries didn't work. Then one did! What a story."
       },
-      "tip": { "check": "under-three-pages", "job": "Add a page in the middle where the trouble gets bigger." }
+      "kit": {
+        "cards": ["solved"],
+        "own": ["who", "where", "wants", "problem"],
+        "focus": ["tries"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "problem", "prompt": "What gets in the way?", "uses": ["problem"] },
+          { "part": "tries", "prompt": "Two tries that don't work!", "uses": ["tries"] },
+          { "part": "end", "prompt": "How is it fixed? Use your card.", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "gets-in-the-way",
+      "tip": null
+    },
+    {
+      "id": "solves-it",
+      "number": 8,
+      "title": "The character solves it",
+      "idea": "Your character fixes the problem. Not luck, not magic. Your character does it!",
+      "before": "Lu could not reach the jar. Then the wind blew it down.",
+      "after": "Lu could not reach the jar. So Lu pushed a chair over, climbed up, and got it!",
+      "tryIt": "Try it in your book: your character fixes the problem.",
+      "reminder": "How does your character fix it?",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap the sentence where your character fixes the problem.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "On page {page}, your character fixed it. What a clever character!",
+      "job": "Add one more thing your character does to fix it.",
+      "weDo": {
+        "prompt": "Let's write together! How does Pip fix it? Pick one.",
+        "story": ["Pip's ball rolled into a deep hole.", "Pip reached in, but the hole was too deep.", "Pip poked a stick in, but it was too short."],
+        "gap": 3,
+        "choices": [
+          { "text": "Pip poured in water, and the ball floated up!", "reply": "Clever Pip! Pip fixed it with an idea." },
+          { "text": "Pip got a net and scooped the ball out.", "reply": "A net! Pip worked it out." },
+          { "text": "Pip tied a cup to a string and fished it out.", "reply": "Fishing for a ball! Pip solved it." }
+        ],
+        "write": "Now you! How does Pip feel at the end?",
+        "hint": "Pip did a happy dance.",
+        "done": "Pip fixed the problem. Not luck, just Pip!"
+      },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries"],
+        "focus": ["solved"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "problem", "prompt": "What gets in the way?", "uses": ["problem"] },
+          { "part": "tries", "prompt": "Two tries that don't work.", "uses": ["tries"] },
+          { "part": "solved", "prompt": "Your character fixes it!", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "beginning-middle-end",
+      "tip": null
+    },
+    {
+      "id": "review-go-1",
+      "number": 9,
+      "title": "Make your story go",
+      "idea": "Someone wants something. Something gets in the way. They try, and they fix it!",
+      "before": "Tam wanted a snack. Tam ate a snack.",
+      "after": "Tam wanted a snack, but the jar was empty. Tam looked in the box. Nothing! So Tam made toast.",
+      "tryIt": "Try it in your book: a want, a problem, tries, and a fix.",
+      "reminder": "Want, problem, tries, fix it",
+      "selfCheck": {
+        "kind": "two-pages",
+        "prompt": "Tap the page where something gets in the way.",
+        "secondPrompt": "Now tap the page where it gets fixed.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "The problem starts on page {page}. Your story really goes!",
+      "job": "Add one more try before it gets fixed.",
+      "weDo": {
+        "prompt": "Let's write a whole story! What does Juno want? Pick one.",
+        "story": ["But all the paint was dry.", "Juno shook the pots. Still dry!", "Then Juno added water, and it worked!"],
+        "gap": 0,
+        "choices": [
+          { "text": "Juno wanted to paint a big rainbow.", "reply": "A rainbow! Now we know what Juno wants." },
+          { "text": "Juno wanted to paint a gift for Mo.", "reply": "A gift! What a kind thing to want." },
+          { "text": "Juno wanted to paint a picture of Fig.", "reply": "A picture of Fig! I hope Juno makes it." }
+        ],
+        "write": "Now you! Write the end. How does Juno feel?",
+        "hint": "Juno smiled a big smile.",
+        "done": "A want, a problem, tries, and a fix. Our story goes!"
+      },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where"],
+        "focus": ["wants", "problem", "tries", "solved"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "problem", "prompt": "What gets in the way?", "uses": ["problem"] },
+          { "part": "tries", "prompt": "What do they try?", "uses": ["tries"] },
+          { "part": "solved", "prompt": "How do they fix it?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "where-and-when",
+      "tip": null
     },
     {
       "id": "senses",
-      "number": 8,
+      "number": 10,
       "title": "Use your senses",
       "idea": "Tell what things look, sound, smell, taste or feel like.",
       "before": "Lu walked into the kitchen.",
@@ -312,7 +434,7 @@
     },
     {
       "id": "talking",
-      "number": 9,
+      "number": 11,
       "title": "Talking",
       "idea": "Let your characters talk. Write the words they say.",
       "before": "Nell said the cake was gone.",
@@ -344,7 +466,7 @@
     },
     {
       "id": "show-feelings",
-      "number": 10,
+      "number": 12,
       "title": "Show feelings",
       "idea": "Show how a character feels by what their body does.",
       "before": "Dot was scared of the storm.",
@@ -375,8 +497,41 @@
       "tip": null
     },
     {
+      "id": "three-acts",
+      "number": 13,
+      "title": "Three acts",
+      "idea": "A story has three acts. Trouble starts, gets bigger, then gets solved.",
+      "before": "Pip lost a hat and found it.",
+      "after": "Pip lost a hat. Then the wind blew it into the pond! A kind duck swam out and brought it back.",
+      "tryIt": "Try it in your book: make the trouble grow, then solve it.",
+      "reminder": "Trouble starts, gets bigger, gets solved",
+      "selfCheck": {
+        "kind": "two-pages",
+        "prompt": "Tap the page where the trouble starts.",
+        "secondPrompt": "Now tap the page where the trouble gets solved.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "Your trouble starts on page {page}. Readers will want to know what happens!",
+      "job": "Make the trouble a little bigger before it gets solved.",
+      "weDo": {
+        "prompt": "Let's write together! The trouble starts. How does it get bigger? Pick one.",
+        "story": ["Pip made a sandcastle by the sea.", "Then a wave knocked one tower down."],
+        "gap": 2,
+        "choices": [
+          { "text": "Then a bigger wave washed it all away!", "reply": "Oh no, all of it! The trouble got bigger." },
+          { "text": "Then a dog ran over it. Stomp, stomp!", "reply": "Stomp! Now the trouble is even bigger." },
+          { "text": "Then the rain came and made it mushy!", "reply": "Mushy! That's bigger trouble." }
+        ],
+        "write": "Now you! How does the trouble get solved?",
+        "hint": "A crab helped Pip build a new one.",
+        "done": "The trouble started, got bigger, and got solved. Three acts!"
+      },
+      "tip": { "check": "under-three-pages", "job": "Add a page in the middle where the trouble gets bigger." }
+    },
+    {
       "id": "change-ending",
-      "number": 11,
+      "number": 14,
       "title": "Endings that change someone",
       "idea": "By the end, your character is different. Maybe braver, kinder, or smarter.",
       "before": "Bo found the way home.",

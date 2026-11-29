@@ -372,25 +372,34 @@ test('restore: open and done lessons are joined by id, in either form, and pass 
   assert.deepEqual(readBackup(JSON.stringify(makeBackup({ books: [], progress: big }, 0))).progress, big);
 });
 
-test('the real course: lessons 2 to 4 put in after lesson 1 keep every writer\'s place', () => {
-  assert.deepEqual(idsOf(lessons.slice(1, 4)), ['who-is-in-it', 'where-and-when', 'review-shape-1']);
-  assert.deepEqual(idsOf(lessons.filter((l) => COUNTED_ORDER.includes(l.id))), COUNTED_ORDER, 'the old 8 keep their order');
+// The course in its order (the approved 24-lesson spiral, added one unit at a time). Lesson ids never change.
+const COURSE = [
+  'beginning-middle-end', 'who-is-in-it', 'where-and-when', 'review-shape-1', // unit 1: the shape of a story
+  'wants-something', 'gets-in-the-way', 'try-try-again', 'solves-it', 'review-go-1', // unit 2: what makes it go
+  'senses', 'talking', 'show-feelings', // unit 3: bring it to life
+  'three-acts', 'change-ending', // unit 4: bigger stories
+];
+
+test('the real course: new lessons go in around the old 8, and every writer keeps their place', () => {
+  assert.deepEqual(idsOf(lessons), COURSE);
   // A new writer starts at lesson 1, then meets the new lessons in order.
   assert.equal(currentLesson({}, lessons).id, 'beginning-middle-end');
-  // A writer who finished lesson 1 (before or after this change) goes on to "Who is in it".
+  // A writer who finished lesson 1 (before or after the course grew) goes on to "Who is in it".
   for (const progress of [{ lessonsOpened: 2 }, progressByIds({ lessonsOpened: 2 })]) {
     assert.equal(currentLesson(progress, lessons).id, 'who-is-in-it');
     assert.deepEqual(idsOf(openedLessons(progress, lessons)), ['beginning-middle-end', 'who-is-in-it', 'wants-something'], 'wants-something stays open');
   }
   // Further along (3 books on the old course): the new lessons come first, nothing open closes.
   let progress = { lessonsOpened: 4, lastFinished: 1 }; // three-acts was current
-  assert.equal(statesIn(progress, lessons), 'dcll' + 'ddd' + 'llll', 'the new lessons are next; three-acts stays open (✓)');
+  const done = ['beginning-middle-end', 'wants-something', 'gets-in-the-way'];
+  const expected = lessons.map((l) => (l.id === 'who-is-in-it' ? 'c' : done.includes(l.id) || l.id === 'three-acts' ? 'd' : 'l')).join('');
+  assert.equal(statesIn(progress, lessons), expected, 'the new lessons are next; three-acts stays open (✓)');
   const before = idsOf(openedLessons(progress, lessons));
   const taught = [];
-  for (let n = 0; n < 20 && currentLesson(progress, lessons); n++) {
+  for (let n = 0; n < 40 && currentLesson(progress, lessons); n++) {
     taught.push(currentLesson(progress, lessons).id);
     progress = openLessonAfterFinish(progress, lessons, `book-${n}`);
     for (const id of before) assert.ok(openedLessons(progress, lessons).some((l) => l.id === id), `${id} never closes`);
   }
-  assert.deepEqual(taught, ['who-is-in-it', 'where-and-when', 'review-shape-1', 'three-acts', 'senses', 'talking', 'show-feelings', 'change-ending']);
+  assert.deepEqual(taught, COURSE.filter((id) => !done.includes(id)), 'every lesson not done is taught once, in order (three-acts in its new place)');
 });

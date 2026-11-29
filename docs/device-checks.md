@@ -46,9 +46,9 @@ The device check asks this device what it can really do.
 3. To leave planning early, tap **Skip planning** at the top. The writing area opens.
 4. On a page of the book, tap **💡 Ideas**. The answers show as small cards. Tap **💡 Ideas** again to hide them.
 
-## 6. After all 8 lessons: pick a lesson
+## 6. After the last lesson: pick a lesson
 
-This needs eight finished books, so a grown-up may leave it until last.
+This needs a finished book for every lesson (or **Open all lessons…** on the grown-up page, then one finished book), so a grown-up may leave it until last.
 
 1. Tap **+ Make a new book**. The screen **Your new book** asks you to pick one lesson for the book. Each lesson you have opened is a button with its title, and the last button is **🚫 No lesson this time**.
 2. Tap a lesson: its card opens. Or tap **🚫 No lesson this time**: planning opens straight away.
@@ -193,13 +193,13 @@ Tell it records the writer telling a page out loud. It is off until a grown-up t
 
 ## 20. The lesson path
 
-The bookshelf shows all 8 lessons under **📖 Lessons**, after your books. Do this on both devices.
+The bookshelf shows every lesson (14 for now, 24 when the course is done) under **📖 Lessons**, after your books. Do this on both devices.
 
-1. On the bookshelf, scroll the books down to **📖 Lessons**. All 8 lessons are there, two across. The lesson for the next book has an orange edge, a **★** and "· Next". Lessons already open have a teal **✓**. The rest are grey with a dashed edge and a **🔒**, with "🔒 Finish a book to open the next lesson." under them.
+1. On the bookshelf, scroll the books down to **📖 Lessons**. Every lesson is there, two across. The lesson for the next book has an orange edge, a **★** and "· Next". Lessons already open have a teal **✓**. The rest are grey with a dashed edge and a **🔒**, with "🔒 Finish a book to open the next lesson." under them.
 2. Tap a **🔒** lesson. It wiggles a little and nothing opens.
 3. Tap the **★** lesson. Its lesson card opens; tap **✓ Done** to go back to the shelf.
 4. Press and hold **For grown-ups**. Under **Lessons** it says how many are open and which lesson the next new book teaches. Tap **Open the next lesson**: the count goes up by one. Tap **←**: on the shelf the old **★** lesson now has a **✓**, and the next one has the **★**.
-5. Optional (it can only be undone with **Start over**): on the grown-up page tap **Open all lessons…**, then **Yes, open all**. On the shelf all 8 are open; lesson 8 has the **★**.
+5. Optional (it can only be undone with **Start over**): on the grown-up page tap **Open all lessons…**, then **Yes, open all**. On the shelf every lesson is open; the last one has the **★**.
 6. Nothing on the shelf scrolls the whole page; only the books list scrolls.
 
 ## Results
@@ -260,12 +260,13 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Tell it: record again replaces it; stops by itself at 2 minutes (Phase 4) | | | |
 | Tell it: microphone dot goes off after Stop, Next, Home Screen (Phase 4) | | | |
 | Tell it: still there after leaving the book (Phase 4) | | | |
-| Lesson path: all 11 lessons on the shelf, ✓ ★ 🔒; 🔒 only wiggles | | | |
+| Lesson path: all 14 lessons on the shelf, ✓ ★ 🔒; 🔒 only wiggles | | | |
 | Lesson path: Open the next lesson on the grown-up page | | | |
-</content>
 | Story cards: tap a card (ring and ✓), 🎲 Surprise me, ← keeps the picks | | | |
 | Story cards: every card's emoji shows (no empty boxes) | | | |
 | Story kit book: 3 pages, each with Tadpole's line and its cards; ⭐ on the lesson's job | | | |
 | Story kit book: the who sticker and the where scene are in the picture | | | |
 | Lesson 3: 💡 Ideas shows "Need an idea?" cards | | | |
 | Finish in lesson 2: the second check asks where the story begins and ends | | | |
+| Lesson 7: Story cards has one row (🔑 Solved); the book has 4 pages (2026-11-29) | | | |
+| Lesson 8: no Story cards; straight to Plan your story, then 4 pages; 💡 Ideas on page 1 shows 9 cards and fits (2026-11-29) | | | |

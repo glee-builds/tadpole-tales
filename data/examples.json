@@ -231,47 +231,146 @@
     ]
   },
   {
-    "lesson": "three-acts",
-    "title": "Kit's Red Balloon",
+    "lesson": "try-try-again",
+    "title": "Fig and the Apple",
     "pages": [
       {
-        "text": "Kit the fox won a red balloon at the fair. Kit tied the string to one paw and skipped home, humming.",
+        "text": "Fig was a little pig on a farm. Fig saw a big red apple at the top of a tree. Fig wanted it!",
+        "scene": "farm",
         "stickers": [
-          { "id": "fox", "x": 0.35, "y": 0.7, "size": 1 },
-          { "id": "balloon", "x": 0.5, "y": 0.3, "size": 1 },
-          { "id": "sun", "x": 0.85, "y": 0.2, "size": 1 }
+          { "id": "pig", "x": 0.3, "y": 0.75, "size": 1.25 },
+          { "id": "tree", "x": 0.65, "y": 0.5, "size": 2.5 },
+          { "id": "apple", "x": 0.66, "y": 0.22, "size": 0.75 }
         ]
       },
       {
-        "text": "Then a gust of wind tugged the string loose. The balloon floated up into a tall tree!",
+        "text": "Fig jumped up high, but the apple was too far. Hop, hop! Still too far.",
+        "scene": "farm",
         "stickers": [
-          { "id": "fox", "x": 0.25, "y": 0.72, "size": 1 },
-          { "id": "tree", "x": 0.65, "y": 0.6, "size": 2 },
-          { "id": "balloon", "x": 0.7, "y": 0.3, "size": 0.75 }
+          { "id": "tree", "x": 0.6, "y": 0.5, "size": 2.5 },
+          { "id": "apple", "x": 0.61, "y": 0.22, "size": 0.75 },
+          { "id": "pig", "x": 0.35, "y": 0.55, "size": 1.25 }
         ]
       },
       {
-        "text": "Kit climbed up to grab it, but the wind blew harder. Whoosh! The balloon sailed over the hill, toward the dark clouds. Kit wanted to cry.",
+        "text": "Fig bumped the tree with a big push. The leaves shook, but the apple did not fall.",
+        "scene": "farm",
         "stickers": [
-          { "id": "fox", "x": 0.2, "y": 0.72, "size": 1 },
-          { "id": "mountain", "x": 0.6, "y": 0.66, "size": 1.5 },
-          { "id": "balloon", "x": 0.8, "y": 0.22, "size": 0.75 }
+          { "id": "tree", "x": 0.6, "y": 0.5, "size": 2.5 },
+          { "id": "apple", "x": 0.61, "y": 0.22, "size": 0.75 },
+          { "id": "pig", "x": 0.42, "y": 0.75, "size": 1.25 },
+          { "id": "leaves", "x": 0.8, "y": 0.35, "size": 0.75 }
         ]
       },
       {
-        "text": "Kit ran up the hill, faster and faster. Kit jumped high and caught the string! Kit hugged the balloon and held on tight all the way home.",
+        "text": "Then Fig pushed a box under the tree and climbed up. Fig reached and reached. Crunch! Yum!",
+        "scene": "farm",
         "stickers": [
-          { "id": "fox", "x": 0.35, "y": 0.7, "size": 1 },
-          { "id": "balloon", "x": 0.5, "y": 0.3, "size": 1 },
-          { "id": "sparkles", "x": 0.82, "y": 0.22, "size": 1 }
+          { "id": "box", "x": 0.55, "y": 0.8, "size": 1.25 },
+          { "id": "pig", "x": 0.55, "y": 0.55, "size": 1.25 },
+          { "id": "apple", "x": 0.7, "y": 0.35, "size": 0.75 }
         ]
       }
     ],
-    "find": { "kind": "page", "prompt": "Tap the page where the trouble gets bigger.", "page": 2 },
+    "find": { "kind": "sentence", "prompt": "Tap where Fig tries the first time.", "page": 1, "sentence": "Fig jumped up high, but the apple was too far." },
     "think": [
-      { "page": 1, "sentence": "Then a gust of wind tugged the string loose.", "say": "Act one: the trouble starts. The balloon gets away!" },
-      { "page": 2, "sentence": "The balloon sailed over the hill, toward the dark clouds.", "say": "Act two: the trouble gets bigger. Now it's even worse!" },
-      { "page": 3, "sentence": "Kit jumped high and caught the string!", "say": "Act three: the trouble gets solved. Hooray for Kit!" }
+      { "page": 1, "sentence": "Fig jumped up high, but the apple was too far.", "say": "Try number one. It doesn't work! Now I want to know what Fig does." },
+      { "page": 2, "sentence": "The leaves shook, but the apple did not fall.", "say": "Try number two. Still no apple! The story gets more exciting." },
+      { "page": 3, "sentence": "Then Fig pushed a box under the tree and climbed up.", "say": "Two tries didn't work, so Fig tried something new. Yum!" }
+    ]
+  },
+  {
+    "lesson": "solves-it",
+    "title": "Bo's Little Boat",
+    "pages": [
+      {
+        "text": "Bo the bear had a little toy boat. Bo wanted to sail it on the pond all day.",
+        "stickers": [
+          { "id": "bear", "x": 0.35, "y": 0.7, "size": 1.5 },
+          { "id": "boat", "x": 0.68, "y": 0.72, "size": 1 },
+          { "id": "sun", "x": 0.82, "y": 0.2, "size": 1 }
+        ]
+      },
+      {
+        "text": "Then the wind pushed the boat far out. Bo could not reach it.",
+        "stickers": [
+          { "id": "wind", "x": 0.3, "y": 0.3, "size": 1 },
+          { "id": "boat", "x": 0.78, "y": 0.6, "size": 0.75 },
+          { "id": "bear", "x": 0.2, "y": 0.72, "size": 1.25 }
+        ]
+      },
+      {
+        "text": "Bo tried a short stick. Too short! Bo waved and called. The boat did not come back.",
+        "stickers": [
+          { "id": "bear", "x": 0.3, "y": 0.68, "size": 1.25 },
+          { "id": "boat", "x": 0.78, "y": 0.6, "size": 0.75 },
+          { "id": "thinking", "x": 0.5, "y": 0.25, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Then Bo had an idea. Bo tied two sticks together to make a long pole. Bo pulled the boat back!",
+        "stickers": [
+          { "id": "light-bulb", "x": 0.3, "y": 0.22, "size": 0.75 },
+          { "id": "bear", "x": 0.35, "y": 0.68, "size": 1.25 },
+          { "id": "boat", "x": 0.62, "y": 0.72, "size": 1 },
+          { "id": "happy", "x": 0.8, "y": 0.25, "size": 0.75 }
+        ]
+      }
+    ],
+    "find": { "kind": "sentence", "prompt": "Tap where Bo fixes the problem.", "page": 3, "sentence": "Bo tied two sticks together to make a long pole." },
+    "think": [
+      { "page": 1, "sentence": "Bo could not reach it.", "say": "Here is the problem. The boat is too far away." },
+      { "page": 2, "sentence": "Bo tried a short stick.", "say": "A try that doesn't work. Now Bo has to think." },
+      { "page": 3, "sentence": "Bo tied two sticks together to make a long pole.", "say": "Bo fixes it! Not luck. Bo thought of it." }
+    ]
+  },
+  {
+    "lesson": "review-go-1",
+    "title": "Mo's Party Cake",
+    "pages": [
+      {
+        "text": "Mo the mouse wanted to bake a cake for Lu's party.",
+        "scene": "home",
+        "stickers": [
+          { "id": "mouse", "x": 0.35, "y": 0.72, "size": 1.25 },
+          { "id": "cake", "x": 0.68, "y": 0.68, "size": 1 },
+          { "id": "balloon", "x": 0.8, "y": 0.25, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "But there were no eggs. Not one! Mo could not make the cake.",
+        "scene": "home",
+        "stickers": [
+          { "id": "mouse", "x": 0.35, "y": 0.72, "size": 1.25 },
+          { "id": "egg", "x": 0.68, "y": 0.6, "size": 0.75 },
+          { "id": "worried", "x": 0.35, "y": 0.3, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Mo looked in every box. No eggs. Mo asked the hen, but the hen was fast asleep.",
+        "scene": "home",
+        "stickers": [
+          { "id": "box", "x": 0.25, "y": 0.75, "size": 1 },
+          { "id": "mouse", "x": 0.45, "y": 0.72, "size": 1 },
+          { "id": "chicken", "x": 0.72, "y": 0.7, "size": 1.25 },
+          { "id": "zzz", "x": 0.8, "y": 0.4, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Then Mo had an idea. Mo made a big fruit pie with no eggs at all! Lu loved it.",
+        "scene": "home",
+        "stickers": [
+          { "id": "mouse", "x": 0.3, "y": 0.72, "size": 1.25 },
+          { "id": "cherries", "x": 0.55, "y": 0.68, "size": 1 },
+          { "id": "party-popper", "x": 0.78, "y": 0.3, "size": 0.75 }
+        ]
+      }
+    ],
+    "find": { "kind": "page", "prompt": "Tap the page where something gets in the way.", "page": 1 },
+    "think": [
+      { "page": 1, "sentence": "But there were no eggs.", "say": "The problem! Mo wants a cake, but there are no eggs." },
+      { "page": 2, "sentence": "Mo asked the hen, but the hen was fast asleep.", "say": "Mo tries and tries. Those tries don't work. What now?" },
+      { "page": 3, "sentence": "Mo made a big fruit pie with no eggs at all!", "say": "Mo fixes it with an idea. Want, problem, tries, fixed!" }
     ]
   },
   {
@@ -402,6 +501,50 @@
       { "page": 0, "sentence": "On show day, Juno's tummy did flip-flops.", "say": "Juno's tummy does flip-flops. That shows Juno is worried." },
       { "page": 1, "sentence": "Juno's paws shook, and Juno's voice came out as tiny as a squeak.", "say": "Shaky paws, a tiny voice. The story never says scared, but we can tell!" },
       { "page": 3, "sentence": "Juno's tail swished, and Juno bowed with the biggest grin.", "say": "A swishy tail and a big grin! Now Juno feels happy and proud." }
+    ]
+  },
+  {
+    "lesson": "three-acts",
+    "title": "Kit's Red Balloon",
+    "pages": [
+      {
+        "text": "Kit the fox won a red balloon at the fair. Kit tied the string to one paw and skipped home, humming.",
+        "stickers": [
+          { "id": "fox", "x": 0.35, "y": 0.7, "size": 1 },
+          { "id": "balloon", "x": 0.5, "y": 0.3, "size": 1 },
+          { "id": "sun", "x": 0.85, "y": 0.2, "size": 1 }
+        ]
+      },
+      {
+        "text": "Then a gust of wind tugged the string loose. The balloon floated up into a tall tree!",
+        "stickers": [
+          { "id": "fox", "x": 0.25, "y": 0.72, "size": 1 },
+          { "id": "tree", "x": 0.65, "y": 0.6, "size": 2 },
+          { "id": "balloon", "x": 0.7, "y": 0.3, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Kit climbed up to grab it, but the wind blew harder. Whoosh! The balloon sailed over the hill, toward the dark clouds. Kit wanted to cry.",
+        "stickers": [
+          { "id": "fox", "x": 0.2, "y": 0.72, "size": 1 },
+          { "id": "mountain", "x": 0.6, "y": 0.66, "size": 1.5 },
+          { "id": "balloon", "x": 0.8, "y": 0.22, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Kit ran up the hill, faster and faster. Kit jumped high and caught the string! Kit hugged the balloon and held on tight all the way home.",
+        "stickers": [
+          { "id": "fox", "x": 0.35, "y": 0.7, "size": 1 },
+          { "id": "balloon", "x": 0.5, "y": 0.3, "size": 1 },
+          { "id": "sparkles", "x": 0.82, "y": 0.22, "size": 1 }
+        ]
+      }
+    ],
+    "find": { "kind": "page", "prompt": "Tap the page where the trouble gets bigger.", "page": 2 },
+    "think": [
+      { "page": 1, "sentence": "Then a gust of wind tugged the string loose.", "say": "Act one: the trouble starts. The balloon gets away!" },
+      { "page": 2, "sentence": "The balloon sailed over the hill, toward the dark clouds.", "say": "Act two: the trouble gets bigger. Now it's even worse!" },
+      { "page": 3, "sentence": "Kit jumped high and caught the string!", "say": "Act three: the trouble gets solved. Hooray for Kit!" }
     ]
   },
   {

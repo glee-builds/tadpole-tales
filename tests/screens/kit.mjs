@@ -25,13 +25,15 @@ async function freshAt(id) {
   await evaluate(`(async () => { ${STORE} await store.startOver(); await store.setSetting('progress', ${JSON.stringify(done)}); })()`);
   await open('', HOME);
 }
-/** Make a new book and go from the lesson card to the story cards. */
+/** Make a new book and go from the lesson card to the story cards (or, with no cards to pick, on to planning or the book). */
 async function toCards() {
   await tapOn('.go');
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return false;
   await tapButton('Try it in your book');
-  return waitFor(SHOWS('.kit-rows'), 3);
+  return waitFor(`${SHOWS('.kit-rows')} || ${SHOWS('.plan-question')} || ${SHOWS('.keyboard')}`, 3);
 }
+/** The card with the longest words in each deck: the hardest to fit. */
+const LONGEST = Object.fromEntries(Object.entries(cards.parts).map(([part, deck]) => [part, deck.cards.reduce((a, c) => (c.words.length > a.words.length ? c : a)).id]));
 
 /** What is wrong with the story cards screen, or ''. */
 async function cardsProblem(name) {
@@ -63,7 +65,7 @@ const stripProblem = () => evaluate(`(() => {
   return '';
 })()`);
 
-/** Lesson 1, 2 and 3 through the story cards to the book: cards, picks, pages, planning, ideas. */
+/** Lessons 1, 2, 3 and 8 through the story cards (lesson 8 has none) to the book: cards, picks, pages, planning, ideas. */
 export async function tryKitBooks() {
   const w = await width();
   // ---------- Lesson 1: three rows of cards, no planning, three pages ----------
@@ -184,6 +186,22 @@ export async function tryKitBooks() {
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 2 of 3'`, 3)) return 'lesson 3: Next did not go to page 2';
   if (await evaluate(`document.querySelector('.kit-strip').classList.contains('kit-focus')`)) return 'lesson 3: page 2 is marked as the focus';
   if (await text('.kit-prompt-icon') !== '🐸') return 'lesson 3: page 2\'s prompt has no 🐸';
+
+  // ---------- Lesson 8: every part is the writer's own, so no story cards: straight to planning ----------
+  const eight = byId('solves-it');
+  await freshAt(eight.id);
+  if (!await toCards()) return 'lesson 8: "Try it in your book" went nowhere';
+  if (await evaluate(SHOWS('.kit-rows'))) return 'lesson 8 shows story cards, but it has none';
+  if (!await waitFor(`document.querySelector('.plan-count')?.textContent === 'Idea 1 of 4'`, 3)) return `lesson 8: planning should ask 4 questions (${await text('.plan-count')}, at ${await evaluate('location.hash')})`;
+  await tapButton('Skip planning');
+  if (!await waitFor(SHOWS('.kit-strip'), 3)) return 'lesson 8: no kit line on the page';
+  if (await text('.screen-title') !== `Page 1 of ${eight.kit.pages.length}`) return `lesson 8: the page says "${await text('.screen-title')}"`;
+  if (await evaluate(`document.querySelectorAll('.kit-chip').length`) !== 0) return 'lesson 8: a page shows a card';
+  await tapOn('.ideas-button');
+  const eightIdeas = await evaluate(`[...document.querySelectorAll('.idea-card')].map((c) => c.textContent.slice(0, 4))`);
+  if (eightIdeas.length !== 9) return `lesson 8 page 1 should have 3 ideas each for who, where and wants: ${JSON.stringify(eightIdeas)}`;
+  problem = await fitProblem();
+  if (problem) return `lesson 8 page 1 with ideas open: ${problem}`;
   return '';
 }
 
@@ -195,21 +213,27 @@ export async function tryKitFits() {
   for (const lesson of KIT_LESSONS) {
     await freshAt(lesson.id);
     if (!await toCards()) return `${lesson.id}: no story cards`;
-    let problem = await cardsProblem(`${lesson.id} story cards`);
-    if (problem) return problem;
-    for (let row = 1; row <= lesson.kit.cards.length; row++) await tapOn(`.kit-row:nth-child(${row}) .kit-surprise`);
-    problem = await cardsProblem(`${lesson.id} story cards with surprises`);
-    if (problem) return problem;
-    await tapButton('Start writing');
+    let problem = '';
+    if (lesson.kit.cards.length) {
+      problem = await cardsProblem(`${lesson.id} story cards`);
+      if (problem) return problem;
+      for (let row = 1; row <= lesson.kit.cards.length; row++) await tapOn(`.kit-row:nth-child(${row}) .kit-surprise`);
+      problem = await cardsProblem(`${lesson.id} story cards with surprises`);
+      if (problem) return problem;
+      await tapButton('Start writing');
+    } else if (await evaluate(SHOWS('.kit-rows'))) return `${lesson.id}: story cards with no rows`;
     if (!await waitFor(SHOWS('.plan-question') + ' || ' + SHOWS('.keyboard'), 3)) return `${lesson.id}: Start writing went nowhere`;
     if (await evaluate(SHOWS('.plan-question'))) await tapButton('Skip planning');
     if (!await waitFor(SHOWS('.kit-strip'), 3)) return `${lesson.id}: no kit line on the page`;
-    // Every kit page, full of words; the longest card words on it (a who card with long words).
+    // Every kit page, full of words; the longest card words on it.
+    await press('h', 'i'); // a book with no cards picked is only saved once it has words
+    await saveNow();
     const id = await evaluate('location.hash.split("/")[1]');
     await evaluate(`(async () => { ${STORE}
       let b = (await store.loadBooks()).find((one) => one.id === ${JSON.stringify(id)});
       const long = 'The frog hops to the big rock, and sees a tiny fish! "Hello," says the frog. '.repeat(5).slice(0, 300);
-      b = { ...b, kit: { ...b.kit, ...(b.kit?.who ? { who: 'dancing-robot' } : {}), ...(b.kit?.happens ? { happens: 'treasure-map' } : {}) } };
+      const longest = ${JSON.stringify(LONGEST)};
+      if (b.kit) b = { ...b, kit: Object.fromEntries(Object.keys(b.kit).map((part) => [part, longest[part]])) };
       for (let i = 0; i < b.pages.length; i++) b = book.setPageText(b, i, long, 2000);
       await store.saveBook(b);
     })()`);
