@@ -145,8 +145,15 @@ function wiggle(node) {
  * { node, getStickers(), setStickers(stickers), getScene(), remove() }. The picture is as
  * wide as `parent` lets it be; set a width or max-width on .picture to shrink it.
  */
-export function mountPicture(parent, { stickers: start = [], scene: startScene = null, onChange, onScene, editable = false, words = '' } = {}) {
+/** True for a drawn picture's path: a .svg file in assets/stories/. */
+export const isDrawing = (path) => typeof path === 'string' && /^assets\/stories\/[a-z0-9-]+\.svg$/.test(path);
+
+export function mountPicture(parent, { stickers: start = [], scene: startScene = null, drawing = null, onChange, onScene, editable = false, words = '' } = {}) {
   let stickers = start;
+  // A drawn picture (Tadpole's own storybook pages: a file in assets/stories/) shows instead of the
+  // scene and stickers. If the file can't load, the stickers show, so a page is never blank.
+  // Only a file in that folder: a book from a backup file can't point a picture anywhere else.
+  let drawn = !editable && isDrawing(drawing) ? drawing : null;
   let scene = startScene;
   let backdrop = drawScene(scene); // null for no scene, or one this version doesn't know
   let selected = -1;
@@ -254,6 +261,15 @@ export function mountPicture(parent, { stickers: start = [], scene: startScene =
 
   function draw() {
     picture.textContent = '';
+    if (drawn) {
+      const img = picture.appendChild(make('img', 'drawing'));
+      img.alt = '';
+      img.draggable = false;
+      img.addEventListener('error', () => { drawn = null; draw(); });
+      img.src = drawn;
+      picture.setAttribute('aria-label', 'Picture');
+      return;
+    }
     if (backdrop) picture.append(backdrop);
     const names = [backdrop ? sceneLabel(scene) : '', ...stickers.map((s) => byId.get(s.id)?.label ?? s.id)].filter(Boolean);
     picture.setAttribute('aria-label', `Picture: ${names.join(', ') || 'empty'}`);

@@ -129,8 +129,8 @@ export function showReading(root, book, { onClose, action, together = false } = 
     index = Math.min(Math.max(to, 0), leaves.length - 1);
     picture?.remove();
     picture = null;
-    const { stickers, scene } = leaves[index]; // no stickers field (an older page): no picture, no fuss
-    if (stickers?.length || scene) picture = mountPicture(art, { stickers: stickers ?? [], scene });
+    const { stickers, scene, drawing } = leaves[index]; // no stickers field (an older page): no picture, no fuss
+    if (stickers?.length || scene || drawing) picture = mountPicture(art, { stickers: stickers ?? [], scene, drawing });
     art.style.height = '';
     drawWords();
     fit();

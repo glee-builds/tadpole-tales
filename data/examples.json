@@ -5,6 +5,7 @@
     "pages": [
       {
         "text": "One cold morning, Dot looked out the window. Snow covered everything! Dot wanted to build a snow friend. Dot pulled on a warm hat and ran outside.",
+        "drawing": "assets/stories/snow-friend-1.svg",
         "scene": "snow",
         "stickers": [
           { "id": "house", "x": 0.22, "y": 0.52, "size": 2 },
@@ -16,6 +17,7 @@
       },
       {
         "text": "Dot rolled a big snowball and a small one. Dot stacked them up. Then a puppy ran by and knocked the top off!",
+        "drawing": "assets/stories/snow-friend-2.svg",
         "scene": "snow",
         "stickers": [
           { "id": "evergreen", "x": 0.9, "y": 0.5, "size": 0.6 },
@@ -28,6 +30,7 @@
       },
       {
         "text": "Dot laughed. Dot and the puppy rolled a new top together. Now the snow friend was done, and Dot had a new friend.",
+        "drawing": "assets/stories/snow-friend-3.svg",
         "scene": "snow",
         "stickers": [
           { "id": "evergreen", "x": 0.9, "y": 0.5, "size": 0.6 },

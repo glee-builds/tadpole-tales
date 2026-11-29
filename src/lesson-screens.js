@@ -315,7 +315,7 @@ function showPlanTile(root, { tile, book, words, onAnswer, go, bookId }) {
 // ---------- The example story ----------
 
 function showExample(root, example, { onClose }) {
-  const story = { title: example.title, pages: example.pages.map((p) => ({ text: p.text, stickers: p.stickers ?? [], ...(p.scene && { scene: p.scene }) })) };
+  const story = { title: example.title, pages: example.pages.map((p) => ({ text: p.text, stickers: p.stickers ?? [], ...(p.scene && { scene: p.scene }), ...(p.drawing && { drawing: p.drawing }) })) };
   const find = () => showFind(root, example, { onStory: () => showExample(root, example, { onClose }), onClose });
   showReading(root, story, { onClose, action: { label: '🔍 Find it', onClick: find } });
 }
@@ -348,7 +348,7 @@ function showFind(root, example, { onStory, onClose }) {
       const tile = grid.appendChild(button('find-tile', ''));
       tile.setAttribute('aria-label', `Page ${i + 1}`);
       const art = tile.appendChild(make('div', 'find-art'));
-      if (page.stickers?.length || page.scene) mountPicture(art, { stickers: page.stickers ?? [], scene: page.scene });
+      if (page.stickers?.length || page.scene || page.drawing) mountPicture(art, { stickers: page.stickers ?? [], scene: page.scene, drawing: page.drawing });
       tile.append(make('span', 'find-label', `Page ${i + 1}`));
       tile.addEventListener('click', () => {
         if (tapped) return;
@@ -467,7 +467,7 @@ export function tadpoleBooks(data, progress) {
     const cover = open.appendChild(make('div', `cover cover-${lesson.number % 4}`));
     cover.append(make('span', 'cover-title', example.title));
     const first = example.pages[0];
-    if (first?.stickers?.length || first?.scene) mountPicture(cover, { stickers: first.stickers ?? [], scene: first.scene });
+    if (first?.stickers?.length || first?.scene || first?.drawing) mountPicture(cover, { stickers: first.stickers ?? [], scene: first.scene, drawing: first.drawing });
     const info = open.appendChild(make('div', 'card-info'));
     info.append(make('span', 'card-status', '📖 Read it'), make('span', 'card-pages', `Lesson ${lesson.number}`));
     const lessonLink = card.appendChild(button('pill card-edit', '💡 Lesson', () => { location.hash = `lesson/-/${lesson.id}/shelf`; }));

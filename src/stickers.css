@@ -231,3 +231,6 @@
 .sc-chalk { stroke: var(--surface); stroke-width: 3; opacity: 0.85; }
 .sc-hand { stroke: var(--text); stroke-width: 3; }
 .sc-pole { stroke: var(--muted); stroke-width: 3; }
+
+/* A drawn picture (Tadpole's storybook pages) fills the whole picture box. */
+.picture .drawing { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
