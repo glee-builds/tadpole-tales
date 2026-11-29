@@ -212,6 +212,8 @@ const TIPS = {
     return /\bit\s+was\s+(?:(?:(?:all|just|only)\s+)+(?:a\s+)?|a\s+)dream\b|\bthen\s+(?:\w+\s+){0,3}woke\s+up\b/i.test(last);
   },
   'under-three-pages': (book) => book.pages.filter(hasWords).length < 3,
+  // "went" three or more times in the whole book (any case, whole words only: not "wentworth").
+  went: (book) => book.pages.reduce((n, page) => n + (page.text.match(/\bwent\b/gi) ?? []).length, 0) >= 3,
 };
 
 /**

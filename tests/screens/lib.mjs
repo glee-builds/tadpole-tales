@@ -27,12 +27,18 @@ const TYPES = {
 // The real data/lessons.json and data/examples.json are served like any file. Only the "lesson files
 // missing" check sets `missing`, and then the server answers 404 for them, as it would if they were gone.
 // `plain` serves them without the I do and we do parts (`think`, `weDo`), as they were before those parts.
-export const lessonFiles = { missing: false, plain: false };
+// `noKits` serves lessons.json without the story kits (`kit`), so a lesson asks every planning question.
+export const lessonFiles = { missing: false, plain: false, noKits: false };
 const LESSON_URL = /^\/data\/(lessons|examples)\.json$/;
 const withoutTeaching = (body, path) => {
   const data = JSON.parse(body);
   const strip = ({ think, weDo, ...rest }) => rest;
   return JSON.stringify(path.includes('lessons') ? { ...data, lessons: data.lessons.map(strip) } : data.map(strip));
+};
+
+const withoutKits = (body) => {
+  const data = JSON.parse(body);
+  return JSON.stringify({ ...data, lessons: data.lessons.map(({ kit, ...rest }) => rest) });
 };
 
 let serverIsOff = false;
@@ -52,6 +58,7 @@ export const server = createServer(async (request, response) => {
   try {
     let body = await readFile(file);
     if (lessonFiles.plain && LESSON_URL.test(path)) body = withoutTeaching(body, path);
+    if (lessonFiles.noKits && path === '/data/lessons.json') body = withoutKits(body);
     response.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     response.end(body);
   } catch {

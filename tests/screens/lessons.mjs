@@ -15,17 +15,23 @@ const books = () => evaluate(`(async () => { ${STORE} return (await store.loadBo
 const fresh = async () => { await open('', HOME); await evaluate(`(async () => { ${STORE} await store.startOver(); })()`); await open('', HOME); };
 /** Progress with these lessons done (and so open), in the id form. */
 const doneWith = (ids) => Object.fromEntries(ids.flatMap((id) => [[`lesson-${id}`, true], [`done-${id}`, true]]));
-// The first four lessons make a story kit book (no full planning); "Someone wants something" (lesson 5) has no kit yet.
+// The first four lessons. Every lesson makes a story kit book, which asks only some planning questions,
+// so the planning checks serve the lesson files without their kits (lessonFiles.noKits, until withKits()).
 const KIT_LESSONS = ['beginning-middle-end', 'who-is-in-it', 'where-and-when', 'review-shape-1'];
-/** Start over with the four kit lessons done, so the next book's lesson asks all five planning questions. */
+/** Start over with the first four lessons done and no kits, so the next book's lesson ("Someone wants something") asks all five planning questions. */
 const freshAtPlanning = async () => {
+  lessonFiles.noKits = true;
   await fresh();
   await evaluate(`(async () => { ${STORE} await store.setSetting('progress', ${JSON.stringify(doneWith(KIT_LESSONS))}); })()`);
   await open('', HOME);
 };
+/** The check, with the kits served again afterwards (freshAtPlanning takes them away). */
+const withKits = (check) => async () => {
+  try { return await check(); } finally { lessonFiles.noKits = false; }
+};
 
 /** The whole path: shelf, card, example, planning, page screen with reminder and ideas. */
-export const tryLessons = async () => {
+export const tryLessons = withKits(async () => {
   await fresh();
   if (!await waitFor(SHOWS('.shelf .lessons-row'), 3)) return 'no Lessons row on the shelf with lessons';
   await settle();
@@ -77,7 +83,7 @@ export const tryLessons = async () => {
   await tapButton('Start writing');
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'lesson 1: Start writing did not open the book';
 
-  // Planning: a lesson with no kit yet (lesson 5) asks five questions, one at a time.
+  // Planning: a lesson with no kit (lesson 5, its kit taken away) asks five questions, one at a time.
   await freshAtPlanning();
   await tapOn('.go');
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return 'lesson 5: no lesson card';
@@ -127,10 +133,10 @@ export const tryLessons = async () => {
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'Try it did not return to the page';
   if (await typed() !== 'hi') return `the page holds "${await typed()}" after the lesson card`;
   return '';
-};
+});
 
 /** Skip planning, finish planning, the sentence kind of find, Tadpole's books grow with more lessons open. */
-export const tryLessonPaths = async () => {
+export const tryLessonPaths = withKits(async () => {
   await freshAtPlanning(); // a lesson with no kit: planning as before
   const cards = () => evaluate(`document.querySelectorAll('.book-card.unfinished').length`);
   // "Skip planning": straight to writing, no idea cards, and no book saved until something is written.
@@ -203,7 +209,7 @@ export const tryLessonPaths = async () => {
   await tapButton('Close');
   if (!await waitFor(`location.hash === '#lessons' && document.querySelector('.lessons-list .shelf-heading') !== null`, 3)) return 'Close did not return to the Lessons screen';
   return '';
-};
+});
 
 /** Every lesson screen fits (phone and tablets), with a saved plan on a book. */
 export const tryLessonFits = async () => {

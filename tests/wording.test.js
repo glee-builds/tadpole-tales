@@ -21,6 +21,12 @@ test('messages: the three the app shows', () => {
   for (const key of ['finished', 'readItToSomeone', 'noLessonYet']) words(messages?.[key], `lessons.json messages.${key}`);
 });
 
+test('units: the five units of the course, in order, each lesson in one', () => {
+  const runs = [];
+  for (const l of lessons) if (runs.at(-1)?.unit !== l.unit) runs.push({ unit: l.unit, count: 1 }); else runs.at(-1).count += 1;
+  assert.deepEqual(runs.map((r) => `${r.unit} (${r.count})`), ['Story shape (4)', 'What makes it go (5)', 'Bring it to life (6)', 'Bigger stories (5)', "Author's choices (4)"]);
+});
+
 test('planning: questions with unique ids, each with a question and a hint', () => {
   assert.ok(Array.isArray(planning) && planning.length > 0, 'lessons.json planning must be a list of questions');
   planning.forEach((q, i) => {
@@ -45,7 +51,7 @@ test('lessons: numbered 1, 2, 3... with unique ids and every field the app reads
     for (const key of ['prompt', 'notYet', 'notYetOffer']) words(c[key], `${at}.selfCheck.${key}`);
     if (c.kind === 'two-pages') words(c.secondPrompt, `${at}.selfCheck.secondPrompt`);
     if (l.tip != null) {
-      assert.ok(['and-then', 'under-three-pages', 'no-talking', 'dream-ending'].includes(l.tip.check), `${at}.tip.check "${l.tip.check}" is not a tip the app knows`);
+      assert.ok(['and-then', 'under-three-pages', 'no-talking', 'dream-ending', 'went'].includes(l.tip.check), `${at}.tip.check "${l.tip.check}" is not a tip the app knows`);
       words(l.tip.job, `${at}.tip.job`);
     }
   });
@@ -170,8 +176,8 @@ test('story cards: each an idea (a few words and one emoji), never a sentence, a
   for (const card of cards.parts.where.cards) assert.ok(SCENE_IDS.has(card.scene), `where card "${card.id}": scene "${card.scene}" is not in src/scenes.js`);
 });
 
-test('kits: lessons 1 to 4 have one, every part named has a deck, and the app accepts it', () => {
-  for (const l of lessons.slice(0, 4)) assert.ok(l.kit, `lesson ${l.number} (${l.id}) needs a kit`);
+test('kits: every lesson has one, every part named has a deck, and the app accepts it', () => {
+  for (const l of lessons) assert.ok(l.kit, `lesson ${l.number} (${l.id}) needs a kit`);
   for (const l of lessons.filter((one) => one.kit)) {
     const at = `lesson ${l.number} (${l.id}).kit`;
     const { kit } = l;
@@ -198,6 +204,25 @@ test('kits: lessons 1 to 4 have one, every part named has a deck, and the app ac
   }
 });
 
+// The approved spiral fades the help: a story part taught before (an earlier kit's focus) is never a card again;
+// until lesson 20 it is the writer's own, with "Need an idea?" cards; from lesson 8 no story cards at all
+// (from lesson 10 only "Need an idea?"), and from lesson 20 no help at all.
+test('kits: the help fades as the parts are taught', () => {
+  const taught = new Set();
+  for (const l of lessons.filter((one) => one.kit)) {
+    const at = `lesson ${l.number} (${l.id}).kit`;
+    const { kit } = l;
+    for (const part of kit.cards) assert.ok(!taught.has(part), `${at}: "${part}" was taught before, so it is the writer's own, not a card`);
+    if (l.number >= 8) assert.deepEqual(kit.cards, [], `${at}: from lesson 8 on, no story cards`);
+    if (l.number >= 20) assert.deepEqual(kit.own, [], `${at}: from lesson 20 on, no "Need an idea?" cards`);
+    else {
+      const used = new Set(kit.pages.flatMap((p) => p.uses));
+      for (const part of used) if (taught.has(part) && !kit.focus.includes(part)) assert.ok(kit.own.includes(part), `${at}: "${part}" was taught before, so it is the writer's own (with ideas)`);
+    }
+    for (const part of kit.focus) if (PARTS.includes(part)) taught.add(part);
+  }
+});
+
 test('spiral: from lesson 2 on, a kit lesson asks again about an earlier lesson', () => {
   lessons.forEach((l, i) => {
     if (l.spiral === undefined) {
@@ -215,4 +240,14 @@ test('examples: a page scene is one the app has', () => {
       if (p.scene !== undefined) assert.ok(SCENE_IDS.has(p.scene), `example "${e.lesson}" page ${i + 1}: scene "${p.scene}" is not in src/scenes.js`);
     });
   }
+});
+
+// The screen checks (tests/screens) fail on these words anywhere on a screen, and the writer must never hear them as a mark.
+const MARKS = /\b(wrong|incorrect|try again|not quite)\b/i;
+const strings = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
+
+test('no marking words anywhere in the lessons, examples or story cards', () => {
+  for (const l of lessons) for (const s of strings(l)) assert.doesNotMatch(s, MARKS, `lesson ${l.number} (${l.id}): "${s}" sounds like a mark`);
+  for (const e of examples) for (const s of strings(e)) assert.doesNotMatch(s, MARKS, `example "${e.lesson}": "${s}" sounds like a mark`);
+  for (const s of strings(cards)) assert.doesNotMatch(s, MARKS, `story-cards.json: "${s}" sounds like a mark`);
 });

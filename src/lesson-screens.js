@@ -86,14 +86,19 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
   if (kind === 'kit') {
     const kit = kitFor(data, book);
     if (!kit) return false;
+    const onStart = () => {
+      onKitDone();
+      go(planningOf(data, book).length ? `plan/${bookId}/0` : `book/${bookId}/0`, true);
+    };
+    if (!kit.cards.length) { // every part is the writer's own (lesson 8 on): no cards to pick, so straight on
+      onStart();
+      return null;
+    }
     showKit(root, {
       kit, cards: data.cards, book,
       onPick: onCard,
       onBack: () => go(`lesson/${bookId}/${book.lesson}/new`, true),
-      onStart: () => {
-        onKitDone();
-        go(planningOf(data, book).length ? `plan/${bookId}/0` : `book/${bookId}/0`, true);
-      },
+      onStart,
     });
     return null;
   }

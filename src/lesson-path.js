@@ -93,7 +93,7 @@ export function drawLessonOpener(root, { store, load, askFirst }) {
   const box = root.appendChild(make('div', 'gu-lessons'));
   box.append(
     make('h2', '', 'Lessons'),
-    make('p', 'gu-note', 'A new lesson opens each time the writer finishes a book. You can open lessons ahead here. The next new book teaches the newest open lesson. An open lesson stays open.'),
+    make('p', 'gu-note', 'A new lesson opens each time the writer finishes a book. You can open lessons ahead here. The next new book teaches the earliest lesson not done yet. An open lesson stays open.'),
   );
   const where = box.appendChild(make('p', 'gu-note gu-lesson-where'));
   const next = box.appendChild(button('pill plain-button', 'Open the next lesson', () => change(openNextLesson, 'The next lesson is open.')));

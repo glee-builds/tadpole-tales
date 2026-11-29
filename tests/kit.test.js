@@ -20,9 +20,13 @@ const [first, who, where, review] = ['beginning-middle-end', 'who-is-in-it', 'wh
 let ids = 0;
 const newId = () => `page-${++ids}`;
 
-test('the first four lessons have a kit the app accepts; the others have none yet', () => {
-  for (const lesson of [first, who, where, review]) assert.ok(kitOf(lesson, cards), lesson.id);
-  for (const lesson of lessons.slice(4)) assert.equal(kitOf(lesson, cards), null, lesson.id);
+// The lessons up to this one have a story kit; the ones after it get theirs in a later change.
+const LAST_KIT = 'your-own-book';
+
+test('the lessons up to the last kit lesson have a kit the app accepts; the others have none yet', () => {
+  const upTo = lessons.findIndex((l) => l.id === LAST_KIT) + 1;
+  for (const lesson of lessons.slice(0, upTo)) assert.ok(kitOf(lesson, cards), lesson.id);
+  for (const lesson of lessons.slice(upTo)) assert.equal(kitOf(lesson, cards), null, lesson.id);
   assert.equal(kitOf(first, null), null, 'no decks: no kit, the lesson works as before');
 });
 
