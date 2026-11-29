@@ -39,11 +39,151 @@
         "hint": "At last, Lu went home happy.",
         "done": "Our story has a beginning, a middle, and an end!"
       },
+      "kit": {
+        "cards": ["who", "where", "happens"],
+        "own": [],
+        "focus": ["beginning", "middle", "end"],
+        "pages": [
+          { "part": "beginning", "prompt": "Beginning: who is it, and where?", "uses": ["who", "where"] },
+          { "part": "middle", "prompt": "Middle: what happens? Use your card.", "uses": ["happens"] },
+          { "part": "end", "prompt": "End: how does it finish?", "uses": [] }
+        ]
+      },
+      "tip": null
+    },
+    {
+      "id": "who-is-in-it",
+      "number": 2,
+      "title": "Who is in it",
+      "idea": "Every story needs someone. Give them a name, and tell one thing about them.",
+      "before": "A bear went for a walk.",
+      "after": "Bo was a little bear who loved honey. Bo went for a walk.",
+      "tryIt": "Try it in your book: give your character a name and one thing about them.",
+      "reminder": "A name and one thing about them",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap the sentence where we meet your character.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "We met your character on page {page}. Now readers know who it is!",
+      "job": "Add one more thing about your character.",
+      "weDo": {
+        "prompt": "Let's write together! Who is in this story? Pick one.",
+        "story": ["One sunny day, a picnic was ready.", "Then a fly landed on the cake!"],
+        "gap": 0,
+        "choices": [
+          { "text": "Tam was a tall giraffe who loved cake.", "reply": "Tam the giraffe! Now we know who it is." },
+          { "text": "Lu was a tiny ant with big plans.", "reply": "A tiny ant with big plans! I like Lu." },
+          { "text": "Pip was a frog who could not sit still.", "reply": "Wiggly Pip! Now we know who it is." }
+        ],
+        "write": "Now you! Tell one more thing about them.",
+        "hint": "They had a red hat.",
+        "done": "Now we know who is in our story!"
+      },
+      "kit": {
+        "cards": ["where", "happens"],
+        "own": [],
+        "focus": ["who"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? A name and one thing.", "uses": ["who", "where"] },
+          { "part": "middle", "prompt": "What happens? Use your card.", "uses": ["happens"] },
+          { "part": "end", "prompt": "How does it end?", "uses": [] }
+        ]
+      },
+      "spiral": "beginning-middle-end",
+      "tip": null
+    },
+    {
+      "id": "where-and-when",
+      "number": 3,
+      "title": "Where and when",
+      "idea": "Tell where your story happens, and when. Then readers can picture it.",
+      "before": "Nell found a shell.",
+      "after": "One windy morning at the beach, Nell found a shell.",
+      "tryIt": "Try it in your book: tell where and when your story happens.",
+      "reminder": "Where and when does it happen?",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap the sentence that tells where or when.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "On page {page}, readers can picture where your story is.",
+      "job": "Add one more thing about the place, like what it looks like.",
+      "weDo": {
+        "prompt": "Let's write together! Where and when is it? Pick one.",
+        "story": ["Bo the bear was very sleepy.", "Bo curled up for a long nap."],
+        "gap": 0,
+        "choices": [
+          { "text": "It was a snowy night in the woods.", "reply": "A snowy night! Now we can picture it." },
+          { "text": "It was a hot day at the beach.", "reply": "A hot beach day! I can see it." },
+          { "text": "It was a rainy morning on the farm.", "reply": "A rainy farm! Now we know where Bo is." }
+        ],
+        "write": "Now you! Tell one more thing about the place.",
+        "hint": "There was a big, flat rock.",
+        "done": "Now readers know where and when!"
+      },
+      "kit": {
+        "cards": ["happens"],
+        "own": ["who"],
+        "focus": ["where"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? Where and when is it?", "uses": ["who", "where"] },
+          { "part": "middle", "prompt": "What happens? Use your card.", "uses": ["happens"] },
+          { "part": "end", "prompt": "How does it end?", "uses": [] }
+        ]
+      },
+      "spiral": "who-is-in-it",
+      "tip": null
+    },
+    {
+      "id": "review-shape-1",
+      "number": 4,
+      "title": "Put it all together",
+      "idea": "Make a whole story: your own who and where, with a beginning, middle, and end.",
+      "before": "Nell had a red kite.",
+      "after": "Nell had a red kite. At the park, the kite got stuck in a tree. Bo helped get it down.",
+      "tryIt": "Try it in your book: your own who and where, with a beginning, middle, and end.",
+      "reminder": "Your who and where, then beginning, middle, end",
+      "selfCheck": {
+        "kind": "two-pages",
+        "prompt": "Tap the page where the middle starts.",
+        "secondPrompt": "Now tap the page where your story ends.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "Your middle starts on page {page}. You made a whole story!",
+      "job": "Add one more thing about where it happens.",
+      "weDo": {
+        "prompt": "Let's write a whole story! Pick a beginning.",
+        "story": ["Then the ball bounced into the pond!", "A duck pushed it back with its beak."],
+        "gap": 0,
+        "choices": [
+          { "text": "Nell had a bouncy ball at the park.", "reply": "Nell at the park! What a good beginning." },
+          { "text": "Pip played ball by the pond one sunny day.", "reply": "A sunny day by the pond! Now we know." },
+          { "text": "Lu and Tam played catch after school.", "reply": "Lu and Tam! Now we know who and when." }
+        ],
+        "write": "Now you! Write the end. How does it finish?",
+        "hint": "They played until dinner.",
+        "done": "A beginning, a middle, and an end. A whole story!"
+      },
+      "kit": {
+        "cards": ["happens"],
+        "own": ["who", "where"],
+        "focus": ["beginning", "middle", "end"],
+        "pages": [
+          { "part": "beginning", "prompt": "Start with your own who and where.", "uses": ["who", "where"] },
+          { "part": "middle", "prompt": "Middle: what happens? Use your card.", "uses": ["happens"] },
+          { "part": "end", "prompt": "End: how does it finish?", "uses": [] }
+        ]
+      },
+      "spiral": "where-and-when",
       "tip": null
     },
     {
       "id": "wants-something",
-      "number": 2,
+      "number": 5,
       "title": "Someone wants something",
       "idea": "A story starts moving when someone wants something.",
       "before": "Bo the bear sat by the river.",
@@ -75,7 +215,7 @@
     },
     {
       "id": "gets-in-the-way",
-      "number": 3,
+      "number": 6,
       "title": "Something gets in the way",
       "idea": "A story gets exciting when something gets in the way.",
       "before": "Tam walked to the party.",
@@ -107,7 +247,7 @@
     },
     {
       "id": "three-acts",
-      "number": 4,
+      "number": 7,
       "title": "Three acts",
       "idea": "A story has three acts. Trouble starts, gets bigger, then gets solved.",
       "before": "Pip lost a hat and found it.",
@@ -140,7 +280,7 @@
     },
     {
       "id": "senses",
-      "number": 5,
+      "number": 8,
       "title": "Use your senses",
       "idea": "Tell what things look, sound, smell, taste or feel like.",
       "before": "Lu walked into the kitchen.",
@@ -172,7 +312,7 @@
     },
     {
       "id": "talking",
-      "number": 6,
+      "number": 9,
       "title": "Talking",
       "idea": "Let your characters talk. Write the words they say.",
       "before": "Nell said the cake was gone.",
@@ -204,7 +344,7 @@
     },
     {
       "id": "show-feelings",
-      "number": 7,
+      "number": 10,
       "title": "Show feelings",
       "idea": "Show how a character feels by what their body does.",
       "before": "Dot was scared of the storm.",
@@ -236,7 +376,7 @@
     },
     {
       "id": "change-ending",
-      "number": 8,
+      "number": 11,
       "title": "Endings that change someone",
       "idea": "By the end, your character is different. Maybe braver, kinder, or smarter.",
       "before": "Bo found the way home.",

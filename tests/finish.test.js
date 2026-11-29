@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { finishLesson, lessonPlan, kindWords, stepsFor } from '../src/finish.js';
-import { currentLesson, openedLessons } from '../src/lessons.js';
+import { currentLesson, openedLessons, openAllLessons, openLessonAfterFinish } from '../src/lessons.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/lessons.json', import.meta.url), 'utf8'));
 const { lessons } = data;
@@ -36,7 +36,7 @@ test('a finished book finished again (after Edit) opens no lesson, even after an
 });
 
 test('after the last lesson a book gets no lesson and nothing more opens', () => {
-  const all = { lessonsOpened: lessons.length + 1 };
+  const all = openLessonAfterFinish(openAllLessons({}, lessons), lessons, 'last'); // every lesson done
   const done = finishLesson(book('z', 'x'), all, lessons);
   assert.equal(done.lesson, null);
   assert.equal(currentLesson(done.progress, lessons), null);
@@ -58,15 +58,16 @@ test('the plan: a one-page book has no two-page check', () => {
 });
 
 test('the plan: a tip from a lesson after the book\'s own never picks the job', () => {
-  const twoPages = { ...book('a', 'one', 'two'), lesson: lessons[2].id }; // under 3 pages: lesson 4's tip, not open for this book
-  assert.equal(lessonPlan(lessons, twoPages).job, lessons[2].job);
-  const thens = { ...book('a', 'and then and then', 'and then'), lesson: lessons[2].id }; // lesson 3's own tip fires
-  assert.equal(lessonPlan(lessons, thens).job, lessons[2].tip.job);
+  const inTheWay = lessons.find((l) => l.id === 'gets-in-the-way');
+  const twoPages = { ...book('a', 'one', 'two'), lesson: inTheWay.id }; // under 3 pages: three-acts' tip, a later lesson's
+  assert.equal(lessonPlan(lessons, twoPages).job, inTheWay.job);
+  const thens = { ...book('a', 'and then and then', 'and then'), lesson: inTheWay.id }; // its own tip fires
+  assert.equal(lessonPlan(lessons, thens).job, inTheWay.tip.job);
 });
 
 test('the plan: no lesson (or one the wording no longer has) means no check and no job', () => {
   for (const lesson of [undefined, null, 'gone']) {
-    assert.deepEqual(lessonPlan(lessons, { ...book('a', 'x', 'y'), lesson }), { lesson: null, check: null, job: null });
+    assert.deepEqual(lessonPlan(lessons, { ...book('a', 'x', 'y'), lesson }), { lesson: null, check: null, spiral: null, job: null });
   }
 });
 

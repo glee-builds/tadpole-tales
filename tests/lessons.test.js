@@ -15,6 +15,12 @@ const lessons = load('lessons.json').lessons;
 const examples = load('examples.json');
 const book = (...texts) => ({ pages: texts.map((text) => ({ text, stickers: [] })) });
 const ids = (list) => list.map((l) => l.number);
+const byId = (id) => lessons.find((l) => l.id === id);
+// The 8 lessons the old `lessonsOpened` count counted, in that order (renumbered 1 to 8, as they were):
+// the tests of the old count use these, wherever the lessons are in data/lessons.json now.
+const counted = COUNTED_ORDER.map((id, i) => ({ ...byId(id), number: i + 1 }));
+/** Progress with every real lesson done (none current). */
+const allDoneOf = (list) => openLessonAfterFinish(openAllLessons({}, list), list, 'last-book');
 
 test('no progress yet: lesson 1 is current and the only one open', () => {
   assert.equal(currentLesson({}, lessons).number, 1);
@@ -54,9 +60,9 @@ test('progress passed in is not changed, and what is stored survives a backup', 
 });
 
 test('odd saved values count as the start', () => {
-  assert.equal(currentLesson({ lessonsOpened: 0 }, lessons).number, 1);
-  assert.equal(currentLesson({ lessonsOpened: -3 }, lessons).number, 1);
-  assert.equal(currentLesson({ lessonsOpened: 99 }, lessons), null);
+  assert.equal(currentLesson({ lessonsOpened: 0 }, counted).number, 1);
+  assert.equal(currentLesson({ lessonsOpened: -3 }, counted).number, 1);
+  assert.equal(currentLesson({ lessonsOpened: 99 }, counted), null);
 });
 
 test('self-check: two pages need two pages with words', () => {
@@ -73,7 +79,7 @@ test('self-check: a sentence check needs some words', () => {
   assert.deepEqual(selfCheckFor(sentence, book('', 'Hi.')).pages, [1]);
 });
 
-const [one, two, three, four] = lessons;
+const [one, two, three, four] = counted; // with their tips: gets-in-the-way's and-then, three-acts' under-three-pages
 
 test('tip: three "and then" across pages, any case', () => {
   const opened = [one, two, three];
@@ -123,18 +129,18 @@ test('checkFind matches a page or an exact sentence in every example', () => {
 });
 
 test('restore merges lesson progress: every lesson open in either, the device\'s own lastFinished unless it has none', async () => {
-  const count = (progress) => openedLessons(progress, lessons).length;
+  const count = (progress) => openedLessons(progress, counted).length;
   // A new device that opened one lesson gets the backup's three.
   const three = mergeProgress({ lessonsOpened: 1 }, { lessonsOpened: 3, lastFinished: 42 });
   assert.equal(count(three), 3);
-  assert.equal(currentLesson(three, lessons).number, 3);
+  assert.equal(currentLesson(three, counted).number, 3);
   assert.equal(three.lastFinished, 42);
   assert.equal('lessonsOpened' in three, false); // saved in the id form
-  // A device further along keeps its lessons and its own last book.
+  // A device further along keeps its counted and its own last book.
   const four = mergeProgress({ lessonsOpened: 4, lastFinished: 7 }, { lessonsOpened: 2, lastFinished: 42 });
-  assert.deepEqual([count(four), currentLesson(four, lessons).number, four.lastFinished], [4, 4, 7]);
+  assert.deepEqual([count(four), currentLesson(four, counted).number, four.lastFinished], [4, 4, 7]);
   const five = mergeProgress({ lessonsOpened: 2, lastFinished: 7 }, { lessonsOpened: 5, lastFinished: 42 });
-  assert.deepEqual([count(five), currentLesson(five, lessons).number, five.lastFinished], [5, 5, 7]);
+  assert.deepEqual([count(five), currentLesson(five, counted).number, five.lastFinished], [5, 5, 7]);
   // No progress on the device: the backup's, whole; other entries are kept, the device's first.
   const whole = mergeProgress(undefined, { lessonsOpened: 2, other: true });
   assert.deepEqual([count(whole), whole.other], [2, true]);
@@ -188,10 +194,10 @@ test('new tips fire only for lessons already opened, and the newest lesson wins'
 });
 
 test('picker: asked only when every lesson is open and none is current', () => {
-  const all = lessons.length + 1;
-  assert.deepEqual(pickOptions({}, lessons), []);
-  assert.deepEqual(pickOptions({ lessonsOpened: lessons.length }, lessons), []);
-  assert.deepEqual(ids(pickOptions({ lessonsOpened: all }, lessons)), lessons.map((l) => l.number));
+  const all = counted.length + 1;
+  assert.deepEqual(pickOptions({}, counted), []);
+  assert.deepEqual(pickOptions({ lessonsOpened: counted.length }, counted), []);
+  assert.deepEqual(ids(pickOptions({ lessonsOpened: all }, counted)), counted.map((l) => l.number));
   assert.deepEqual(pickOptions({ lessonsOpened: all }, []), []);
 });
 
@@ -221,8 +227,9 @@ test('path: a finished book marks its lesson done and makes the next one current
 });
 
 test('path: after the last lesson every one is done, none current or locked', () => {
-  assert.equal(states({ lessonsOpened: lessons.length + 1 }), 'd'.repeat(lessons.length));
-  assert.equal(states({ lessonsOpened: 99 }), 'd'.repeat(lessons.length));
+  assert.equal(statesIn({ lessonsOpened: counted.length + 1 }, counted), 'd'.repeat(counted.length));
+  assert.equal(statesIn({ lessonsOpened: 99 }, counted), 'd'.repeat(counted.length));
+  assert.equal(states(allDoneOf(lessons)), 'd'.repeat(lessons.length));
 });
 
 test('grown-up: Open the next lesson opens one, stops with the last one current, and never closes one', () => {
@@ -233,7 +240,7 @@ test('grown-up: Open the next lesson opens one, stops with the last one current,
     assert.equal(currentLesson(progress, lessons).number, n);
   }
   assert.deepEqual(openNextLesson(progress, lessons), progress); // already the last: stays
-  const done = { lessonsOpened: lessons.length + 1 };
+  const done = allDoneOf(lessons);
   assert.equal(currentLesson(openNextLesson(done, lessons), lessons), null); // all done stays all done
   assert.equal(progress.lastFinished, 5);
 });
@@ -248,7 +255,7 @@ test('grown-up: Open all lessons opens every lesson with the last current, and k
   assert.deepEqual(before, { lessonsOpened: 2, lastFinished: 9 }); // not changed in place
   assert.equal(states(after), 'd'.repeat(lessons.length - 1) + 'c');
   assert.deepEqual(ids(openedLessons(after, lessons)), lessons.map((l) => l.number));
-  assert.equal(currentLesson(openAllLessons({ lessonsOpened: lessons.length + 1 }, lessons), lessons), null);
+  assert.equal(currentLesson(openAllLessons(allDoneOf(lessons), lessons), lessons), null);
   // A book finished afterwards ends the path as usual.
   assert.equal(currentLesson(openLessonAfterFinish(after, lessons, 'x'), lessons), null);
 });
@@ -267,7 +274,7 @@ const grown = Array.from({ length: 24 }, (_, i) => {
   const old = MOVED_TO.indexOf(i + 1);
   return { id: old >= 0 ? COUNTED_ORDER[old] : `new-${i + 1}`, number: i + 1 };
 });
-const statesIn = (progress, list) => lessonPath(progress, list).map((step) => step.state[0]).join('');
+function statesIn(progress, list) { return lessonPath(progress, list).map((step) => step.state[0]).join(''); }
 const idsOf = (list) => list.map((l) => l.id);
 
 test('the old count\'s lesson ids are all still in data/lessons.json', () => {
@@ -281,17 +288,17 @@ test('migration: an old lessonsOpened count gives the same path and current less
     const byIds = progressByIds(old);
     assert.equal('lessonsOpened' in byIds, false, `${n}: the count is gone`);
     assert.equal(byIds.lastFinished, 3);
-    const k = Math.min(Math.max(Math.floor(n) || 1, 1), lessons.length + 1); // what the old count meant
-    const expected = 'd'.repeat(k - 1) + (k <= lessons.length ? 'c' + 'l'.repeat(lessons.length - k) : '');
-    assert.equal(statesIn(old, lessons), expected, `${n}: read as the count said`);
-    assert.equal(statesIn(byIds, lessons), expected, `${n}: saved as the count said`);
-    assert.equal(currentLesson(byIds, lessons)?.id ?? null, lessons[k - 1]?.id ?? null);
+    const k = Math.min(Math.max(Math.floor(n) || 1, 1), counted.length + 1); // what the old count meant
+    const expected = 'd'.repeat(k - 1) + (k <= counted.length ? 'c' + 'l'.repeat(counted.length - k) : '');
+    assert.equal(statesIn(old, counted), expected, `${n}: read as the count said`);
+    assert.equal(statesIn(byIds, counted), expected, `${n}: saved as the count said`);
+    assert.equal(currentLesson(byIds, counted)?.id ?? null, counted[k - 1]?.id ?? null);
     assert.deepEqual(byIds, progressByIds(byIds), `${n}: migrating twice changes nothing`);
   }
   // The first change saved after an old count is in the id form, with the count gone.
-  const next = openLessonAfterFinish({ lessonsOpened: 2 }, lessons, 'book');
+  const next = openLessonAfterFinish({ lessonsOpened: 2 }, counted, 'book');
   assert.equal('lessonsOpened' in next, false);
-  assert.equal(currentLesson(next, lessons).number, 3);
+  assert.equal(currentLesson(next, counted).number, 3);
 });
 
 test('migration: an old count always means today\'s 8 lessons, wherever they moved', () => {
@@ -300,13 +307,13 @@ test('migration: an old count always means today\'s 8 lessons, wherever they mov
   assert.deepEqual(idsOf(openedLessons(progress, grown)), [COUNTED_ORDER[0], 'new-2', COUNTED_ORDER[1], COUNTED_ORDER[2]]);
 });
 
-test('new lessons put in earlier are taught first, and no open lesson closes', () => {
-  // Three books finished on today's course: lessons 1 to 3 done, lesson 4 current.
+test('new counted put in earlier are taught first, and no open lesson closes', () => {
+  // Three books finished on today's course: counted 1 to 3 done, lesson 4 current.
   let progress = {};
-  for (const id of ['a', 'b', 'c']) progress = openLessonAfterFinish(progress, lessons, id);
-  assert.equal(currentLesson(progress, lessons).id, COUNTED_ORDER[3]);
-  const before = idsOf(openedLessons(progress, lessons));
-  // The course grows: the first gap (place 2) is next; lessons 1 to 4 stay open.
+  for (const id of ['a', 'b', 'c']) progress = openLessonAfterFinish(progress, counted, id);
+  assert.equal(currentLesson(progress, counted).id, COUNTED_ORDER[3]);
+  const before = idsOf(openedLessons(progress, counted));
+  // The course grows: the first gap (place 2) is next; counted 1 to 4 stay open.
   assert.equal(currentLesson(progress, grown).id, 'new-2');
   assert.equal(statesIn(progress, grown), 'dcllddllllllllldllllllll');
   // Each finished book fills the next gap, then the path goes on in order.
@@ -363,4 +370,27 @@ test('restore: open and done lessons are joined by id, in either form, and pass 
   // The id form for every lesson of a big course passes the backup rules unchanged.
   const big = openAllLessons({ lastFinished: 1 }, grown);
   assert.deepEqual(readBackup(JSON.stringify(makeBackup({ books: [], progress: big }, 0))).progress, big);
+});
+
+test('the real course: lessons 2 to 4 put in after lesson 1 keep every writer\'s place', () => {
+  assert.deepEqual(idsOf(lessons.slice(1, 4)), ['who-is-in-it', 'where-and-when', 'review-shape-1']);
+  assert.deepEqual(idsOf(lessons.filter((l) => COUNTED_ORDER.includes(l.id))), COUNTED_ORDER, 'the old 8 keep their order');
+  // A new writer starts at lesson 1, then meets the new lessons in order.
+  assert.equal(currentLesson({}, lessons).id, 'beginning-middle-end');
+  // A writer who finished lesson 1 (before or after this change) goes on to "Who is in it".
+  for (const progress of [{ lessonsOpened: 2 }, progressByIds({ lessonsOpened: 2 })]) {
+    assert.equal(currentLesson(progress, lessons).id, 'who-is-in-it');
+    assert.deepEqual(idsOf(openedLessons(progress, lessons)), ['beginning-middle-end', 'who-is-in-it', 'wants-something'], 'wants-something stays open');
+  }
+  // Further along (3 books on the old course): the new lessons come first, nothing open closes.
+  let progress = { lessonsOpened: 4, lastFinished: 1 }; // three-acts was current
+  assert.equal(statesIn(progress, lessons), 'dcll' + 'ddd' + 'llll', 'the new lessons are next; three-acts stays open (✓)');
+  const before = idsOf(openedLessons(progress, lessons));
+  const taught = [];
+  for (let n = 0; n < 20 && currentLesson(progress, lessons); n++) {
+    taught.push(currentLesson(progress, lessons).id);
+    progress = openLessonAfterFinish(progress, lessons, `book-${n}`);
+    for (const id of before) assert.ok(openedLessons(progress, lessons).some((l) => l.id === id), `${id} never closes`);
+  }
+  assert.deepEqual(taught, ['who-is-in-it', 'where-and-when', 'review-shape-1', 'three-acts', 'senses', 'talking', 'show-feelings', 'change-ending']);
 });

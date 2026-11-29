@@ -81,11 +81,11 @@ const soundsLikeATest = () => evaluate('document.body.innerText').then((text) =>
 /** Every step taken: hear the book, tap a sentence, "Do it", Finish again, "Not now", the kind message. */
 export async function tryLessonSteps() {
   return await withVoice(FAKE_VOICE, async () => {
-    await fresh('made-up-take', STORY, { author: 'pip', progress: { lessonsOpened: 2 } }); // lesson 2: tap a sentence
+    await fresh('made-up-take', STORY, { author: 'pip', progress: { lessonsOpened: 2 } }); // lesson 1 done: lesson 2 is next, tap a sentence
     if (!await finish('made-up-take')) return 'Finish did not open the title step';
-    // Saved before anything showed: finished, with its lesson, and lesson 3 open.
+    // Saved before anything showed: finished, with its lesson, and lesson 3 open (and the old count's lesson 2, which stays open).
     let now = await saved('made-up-take');
-    if (now !== `true|${lesson2.id}|3`) return `when the title step showed, the saved state was "${now}"`;
+    if (now !== `true|${lesson2.id}|4`) return `when the title step showed, the saved state was "${now}"`;
 
     await tapTop(); // title: Skip
     if (!await waitFor(`document.querySelector('.finish-cover .tray-sticker')`, 3)) return 'no cover step';
@@ -122,6 +122,16 @@ export async function tryLessonSteps() {
     await snap('sentence-check');
     if (await soundsLikeATest()) return 'the self-check reads like a test';
 
+    // The spiral check: lesson 1's self-check comes back (tap where it begins, then where it ends).
+    if (!await onStep(lesson1.selfCheck.prompt)) return `no spiral check from lesson 1 (on "${await title()}")`;
+    problem = await looksRight('spiral check');
+    if (problem) return problem;
+    if (await evaluate(`document.querySelectorAll('.finish-page').length`) !== 3) return 'the spiral check does not show the 3 pages';
+    await tapOn('.finish-page', 0);
+    if (!await onStep(lesson1.selfCheck.secondPrompt)) return 'the spiral check did not ask for the second page';
+    await tapOn('.finish-page', 2);
+    await snap('spiral-check');
+
     // One job: "Do it" opens the book to write.
     if (!await onStep('Make it better')) return `the self-check did not move on to the job (on "${await title()}")`;
     if (!(await cardSays()).includes(lesson2.job)) return `the job says "${await cardSays()}"`;
@@ -137,7 +147,7 @@ export async function tryLessonSteps() {
     await tapButton('Finish');
     if (!await onStep('What\'s your book called?')) return 'Finish again did not open the title step';
     now = await saved('made-up-take');
-    if (now !== `true|${lesson2.id}|3`) return `finishing the same book again saved "${now}" (another lesson opened?)`;
+    if (now !== `true|${lesson2.id}|4`) return `finishing the same book again saved "${now}" (another lesson opened?)`;
     await tapTop();
     if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 1`, 3)) return 'the cover sticker was lost';
     await tapTop();
@@ -145,6 +155,10 @@ export async function tryLessonSteps() {
     await tapTop();
     await onStep(lesson2.selfCheck.prompt);
     await tapOn('.finish-sentence', 1);
+    await onStep(lesson1.selfCheck.prompt); // the spiral check, skipped this time
+    await tapButton(lesson1.selfCheck.notYet);
+    await waitFor(`document.querySelector('.finish-card')`, 3);
+    await tapButton('Carry on');
     await onStep('Make it better');
     await tapButton('Not now');
 
@@ -159,7 +173,7 @@ export async function tryLessonSteps() {
     await tapTop();
     if (!await waitFor(`location.hash === '' && document.querySelector('.shelf-message')`, 3)) return 'Done did not go to the shelf';
     now = await saved('made-up-take');
-    return now === `true|${lesson2.id}|3` ? '' : `at the end the saved state was "${now}"`;
+    return now === `true|${lesson2.id}|4` ? '' : `at the end the saved state was "${now}"`;
   });
 }
 

@@ -25,7 +25,7 @@ async function screenProblem(name) {
 /**
  * On lesson 1's card for a new book: Learn it with Tadpole, every page of Watch Tadpole, back,
  * Let's write together (pick, back, pick again, write, back, done), then "Try it in your book".
- * Ends on planning. `w` is the screen width, for screenshots.
+ * Ends on the story cards (lesson 1 makes a story kit book). `w` is the screen width, for screenshots.
  */
 export async function tryTeachPath(w) {
   const [{ lessons }, examples] = await lessonData();
@@ -104,7 +104,7 @@ export async function tryTeachPath(w) {
   await tapButton('✓ Done');
   await waitFor(SHOWS('.line-own'), 3);
   await tapButton('Try it in your book');
-  if (!await waitFor(SHOWS('.plan-question'), 3)) return '"Try it in your book" at the end did not start planning';
+  if (!await waitFor(SHOWS('.kit-rows'), 3)) return '"Try it in your book" at the end did not open the story cards';
   return '';
 }
 
@@ -112,7 +112,7 @@ export async function tryTeachPath(w) {
 export async function tryTeachSkips() {
   await fresh();
   await evaluate(`(async () => { ${STORE} await store.setSetting('progress', { lessonsOpened: 2 }); })()`);
-  // A new book: Learn, Skip, Skip: planning.
+  // A new book: Learn, Skip, Skip: the story cards (lesson 2 makes a story kit book).
   await open('', HOME);
   await tapOn('.go');
   if (!await waitFor(SCREEN('Lesson 2'), 3)) return 'Make a new book did not show lesson 2\'s card';
@@ -121,7 +121,7 @@ export async function tryTeachSkips() {
   await tapButton('Skip');
   if (!await waitFor(SCREEN("Let's write together"), 3)) return 'Skip on Watch Tadpole did not go on to Let\'s write together';
   await tapButton('Skip');
-  if (!await waitFor(SHOWS('.plan-question'), 3)) return 'Skip on Let\'s write together did not go on to planning';
+  if (!await waitFor(SHOWS('.kit-rows'), 3)) return 'Skip on Let\'s write together did not go on to the story cards';
 
   // From the shelf: the card says Done, and so does the end of writing together; both go to the shelf.
   await open('#lesson/-/wants-something/shelf', SHOWS('.lesson-card'));

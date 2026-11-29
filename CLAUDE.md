@@ -48,8 +48,9 @@ sw.js                    the service worker: lets the app open offline; lists ev
 manifest.webmanifest     the home-screen install settings (name, icons, portrait)
 assets/                  the tadpole, the app icon and its PNGs (made with headless Chrome), the font files
 data/stickers.json       the sticker list: id, group, label and the device's own emoji
-data/lessons.json        the lesson wording: lessons, planning questions, self-check and kind messages (read by lesson-screens.js and finish.js)
+data/lessons.json        the lesson wording: lessons, planning questions, self-check and kind messages, each lesson's story kit and spiral (read by lesson-screens.js and finish.js)
 data/examples.json       the example story for each lesson, with its "Find it" prompt
+data/story-cards.json    the story card decks (who, where, what happens ... with emoji, stickers, scenes) and the Story cards screen's words
 data/known-words.txt     words Polish never questions (built by tools/build-words.mjs); data/extra-known.txt: everyday words it lacks (ok, gonna, wifi); data/common-words.txt: the only words Polish may suggest
 tools/build-words.mjs    rebuilds data/known-words.txt
 src/app.js               starts the app; draws the bookshelf and the page screen (Write and Picture modes);
@@ -68,7 +69,9 @@ src/lesson-screens.js    lesson card, "Plan your story", example story with "Fin
 src/lesson-screens.css   styles for those
 src/teach.js             I do and we do as plain functions: the think-aloud stops and the shared story
 src/teach-screens.js     the Watch Tadpole (I do) and Let's write together (we do) screens
-src/lesson-path.js       the bookshelf's lesson path: all 8 lessons, done, next and not yet open
+src/lesson-path.js       the bookshelf's lesson path: every lesson, done, next and not yet open
+src/kit.js               the story kit book as plain functions: a lesson's kit, cards to show, picks, the pages, each page's prompt and cards
+src/kit-screen.js        the "Story cards" screen: pick 1 of 3 cards or Surprise me for each part
 src/lesson-path.css      styles for the lesson path
 src/plan.js              a book's plan (planning answers) as plain functions
 src/readaloud.js        "Read to me": speaks a book one sentence at a time with the device's voice
@@ -81,7 +84,7 @@ src/finish.js            after Finish (showFinish): title, author name, cover, t
 src/grownup.js           the grown-up page, one function per section: device check, Tell it switch, backup and restore, books, start over
 src/record.js            Tell it: recording a page (start, stop, isSupported, the 2-minute limit), playing it back, its row on the page screen (mountTellIt)
 tests/                   tests for the plain functions (node --test) and tests/screens.mjs (a real browser; its checks are in tests/screens/, `page-fit.mjs` tries every mix of the page screen's parts)
-docs/                    decisions.md (the decisions log), phase-1-plan.md (task notes), device-checks.md (the owner's checklist)
+docs/                    decisions.md (the decisions log), phase-1-plan.md (task notes), device-checks.md (the owner's checklist), lesson-wording-review*.md (wording for the owner to approve)
 .github/                 the tests workflow and the pull request template
 README.md                what the app does and how to run it and the tests
 .gitignore               files Git ignores (backup files hold the writer's books)

@@ -1,0 +1,152 @@
+{
+  "format": 1,
+  "screen": {
+    "title": "Story cards",
+    "say": "Pick a card for each row. Cards are ideas. You write all the words!",
+    "surprise": "Surprise me",
+    "start": "Start writing",
+    "ideas": "Need an idea?"
+  },
+  "parts": {
+    "who": {
+      "label": "Who",
+      "icon": "🐸",
+      "cards": [
+        { "id": "brave-bear", "words": "a brave little bear", "emoji": "🐻", "sticker": "bear" },
+        { "id": "shy-frog", "words": "a shy green frog", "emoji": "🐸", "sticker": "frog" },
+        { "id": "silly-puppy", "words": "a silly puppy", "emoji": "🐶", "sticker": "dog" },
+        { "id": "kind-dragon", "words": "a kind baby dragon", "emoji": "🐉", "sticker": "dragon" },
+        { "id": "busy-bee", "words": "a busy little bee", "emoji": "🐝", "sticker": "bee" },
+        { "id": "tiny-mouse", "words": "a tiny mouse with big ears", "emoji": "🐭", "sticker": "mouse" },
+        { "id": "dancing-robot", "words": "a robot who loves to dance", "emoji": "🤖", "sticker": "robot" },
+        { "id": "curious-cat", "words": "a curious cat", "emoji": "🐱", "sticker": "cat" },
+        { "id": "happy-turtle", "words": "a slow, happy turtle", "emoji": "🐢", "sticker": "turtle" },
+        { "id": "clever-fox", "words": "a clever red fox", "emoji": "🦊", "sticker": "fox" },
+        { "id": "sleepy-unicorn", "words": "a sleepy unicorn", "emoji": "🦄", "sticker": "unicorn" },
+        { "id": "little-penguin", "words": "a little penguin", "emoji": "🐧", "sticker": "penguin" }
+      ]
+    },
+    "where": {
+      "label": "Where",
+      "icon": "📍",
+      "cards": [
+        { "id": "green-forest", "words": "a deep green forest", "emoji": "🌲", "scene": "forest" },
+        { "id": "sunny-beach", "words": "a sunny beach", "emoji": "🏖️", "scene": "beach" },
+        { "id": "under-sea", "words": "under the sea", "emoji": "🐠", "scene": "sea" },
+        { "id": "outer-space", "words": "far out in space", "emoji": "🚀", "scene": "space" },
+        { "id": "busy-city", "words": "a busy city", "emoji": "🏙️", "scene": "city" },
+        { "id": "red-farm", "words": "a big red farm", "emoji": "🚜", "scene": "farm" },
+        { "id": "snowy-hill", "words": "a snowy hill", "emoji": "⛄", "scene": "snow" },
+        { "id": "starry-night", "words": "a starry night", "emoji": "🌙", "scene": "night" },
+        { "id": "sandy-desert", "words": "a hot, sandy desert", "emoji": "🌵", "scene": "desert" },
+        { "id": "noisy-school", "words": "a noisy school", "emoji": "🏫", "scene": "school" },
+        { "id": "cozy-house", "words": "a cozy house", "emoji": "🏠", "scene": "home" },
+        { "id": "tall-castle", "words": "a tall castle", "emoji": "🏰", "scene": "castle" }
+      ]
+    },
+    "happens": {
+      "label": "What happens",
+      "icon": "✨",
+      "cards": [
+        { "id": "lost-balloon", "words": "a balloon floats away", "emoji": "🎈" },
+        { "id": "rain-shower", "words": "a sudden rain shower", "emoji": "🌧️" },
+        { "id": "surprise-party", "words": "a surprise party", "emoji": "🎉" },
+        { "id": "treasure-map", "words": "a treasure map turns up", "emoji": "🗺️" },
+        { "id": "new-friend", "words": "a new friend says hi", "emoji": "👋" },
+        { "id": "missing-shoe", "words": "a shoe goes missing", "emoji": "👟" },
+        { "id": "windy-day", "words": "a very windy day", "emoji": "🌬️" },
+        { "id": "magic-seed", "words": "a magic seed grows", "emoji": "🌱" },
+        { "id": "runaway-ball", "words": "a ball rolls away", "emoji": "⚽" },
+        { "id": "messy-cake", "words": "a big, messy cake", "emoji": "🎂" },
+        { "id": "big-race", "words": "a race to the top", "emoji": "🏆" },
+        { "id": "snow-day", "words": "the first snow falls", "emoji": "❄️" }
+      ]
+    },
+    "wants": {
+      "label": "Wants",
+      "icon": "⭐",
+      "cards": [
+        { "id": "find-friend", "words": "to find a friend", "emoji": "🤗" },
+        { "id": "fly-high", "words": "to fly like a bird", "emoji": "🐦" },
+        { "id": "win-race", "words": "to win the race", "emoji": "🏆" },
+        { "id": "see-stars", "words": "to see the stars", "emoji": "⭐" },
+        { "id": "bake-cake", "words": "to bake a cake", "emoji": "🎂" },
+        { "id": "find-treasure", "words": "to find treasure", "emoji": "💎" },
+        { "id": "learn-swim", "words": "to learn to swim", "emoji": "🏊" },
+        { "id": "grow-flower", "words": "to grow a flower", "emoji": "🌻" },
+        { "id": "go-home", "words": "to get back home", "emoji": "🏠" },
+        { "id": "build-fort", "words": "to build a fort", "emoji": "📦" },
+        { "id": "pet-to-love", "words": "a pet to love", "emoji": "🐾" },
+        { "id": "make-music", "words": "to make music", "emoji": "🎶" }
+      ]
+    },
+    "problem": {
+      "label": "In the way",
+      "icon": "🚧",
+      "cards": [
+        { "id": "no-bridge", "words": "a river with no bridge", "emoji": "🌊" },
+        { "id": "strong-wind", "words": "the wind is too strong", "emoji": "🌬️" },
+        { "id": "starts-raining", "words": "it starts to rain", "emoji": "☔" },
+        { "id": "stuck-door", "words": "a door that won't open", "emoji": "🚪" },
+        { "id": "too-high", "words": "it is too high to reach", "emoji": "⛰️" },
+        { "id": "friend-says-no", "words": "a friend says no", "emoji": "💬" },
+        { "id": "something-lost", "words": "something gets lost", "emoji": "🔍" },
+        { "id": "gets-dark", "words": "it gets dark", "emoji": "🌙" },
+        { "id": "flat-tire", "words": "a flat bike tire", "emoji": "🚲" },
+        { "id": "snack-gone", "words": "the snack is all gone", "emoji": "🍽️" },
+        { "id": "big-sneeze", "words": "a big sneeze", "emoji": "🤧" },
+        { "id": "fence", "words": "a fence is in the way", "emoji": "🚧" }
+      ]
+    },
+    "tries": {
+      "label": "Tries",
+      "icon": "💪",
+      "cards": [
+        { "id": "asks-help", "words": "asks a friend for help", "emoji": "🤝" },
+        { "id": "stacks-boxes", "words": "stacks up boxes", "emoji": "📦" },
+        { "id": "follows-map", "words": "follows a map", "emoji": "🗺️" },
+        { "id": "jumps-high", "words": "jumps really high", "emoji": "🦘" },
+        { "id": "tries-again", "words": "tries again and again", "emoji": "🔁" },
+        { "id": "makes-plan", "words": "makes a plan", "emoji": "💡" },
+        { "id": "sings-song", "words": "sings a loud song", "emoji": "🎤" },
+        { "id": "looks-under", "words": "looks under a rock", "emoji": "🔍" },
+        { "id": "rides-bike", "words": "rides a bike there", "emoji": "🚲" },
+        { "id": "magic-word", "words": "says a magic word", "emoji": "✨" },
+        { "id": "shares-snack", "words": "shares a snack", "emoji": "🍪" }
+      ]
+    },
+    "solved": {
+      "label": "Solved",
+      "icon": "🔑",
+      "cards": [
+        { "id": "friend-helps", "words": "a friend helps", "emoji": "🤗" },
+        { "id": "clever-idea", "words": "a clever idea", "emoji": "💡" },
+        { "id": "rainbow", "words": "a rainbow comes out", "emoji": "🌈" },
+        { "id": "works-at-last", "words": "it works at last", "emoji": "🎉" },
+        { "id": "sharing", "words": "sharing fixes it", "emoji": "🍰" },
+        { "id": "kind-bird", "words": "a kind bird helps", "emoji": "🐦" },
+        { "id": "little-boat", "words": "a little boat helps", "emoji": "⛵" },
+        { "id": "sun-comes-out", "words": "the sun comes out", "emoji": "☀️" },
+        { "id": "wish", "words": "a wish on a star", "emoji": "🌠" },
+        { "id": "map-shows-way", "words": "a map shows the way", "emoji": "🧭" }
+      ]
+    },
+    "ending": {
+      "label": "Ending",
+      "icon": "🏁",
+      "cards": [
+        { "id": "happy-party", "words": "a happy party", "emoji": "🥳" },
+        { "id": "home-safe", "words": "home safe and sound", "emoji": "🏡" },
+        { "id": "best-friends", "words": "best friends", "emoji": "👫" },
+        { "id": "big-hug", "words": "a big hug", "emoji": "🤗" },
+        { "id": "cozy-nap", "words": "a cozy nap", "emoji": "😴" },
+        { "id": "yummy-feast", "words": "a yummy feast", "emoji": "🍕" },
+        { "id": "new-adventure", "words": "a new adventure starts", "emoji": "🗺️" },
+        { "id": "dancing", "words": "dancing all night", "emoji": "💃" },
+        { "id": "sky-of-stars", "words": "a sky full of stars", "emoji": "🌟" },
+        { "id": "gold-medal", "words": "a gold medal", "emoji": "🏅" },
+        { "id": "wish-comes-true", "words": "a wish comes true", "emoji": "✨" }
+      ]
+    }
+  }
+}

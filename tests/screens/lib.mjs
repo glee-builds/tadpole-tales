@@ -285,6 +285,7 @@ export const cursorAt = () => evaluate(`(() => {
 export async function tapOn(selector, n = 0, ms = 0) {
   const { x, y } = await evaluate(`(() => {
     const node = document.querySelectorAll(${JSON.stringify(selector)})[${n}];
+    if (!node) throw new Error('nothing to tap: ' + ${JSON.stringify(`${selector} [${n}]`)});
     node.scrollIntoView({ block: 'center' });
     const box = node.getBoundingClientRect();
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -326,9 +327,10 @@ export const fitProblem = () => evaluate(`(() => {
   if (tray && tray.getBoundingClientRect().bottom > innerHeight + 0.5) return 'the sticker tray is off the bottom of the screen';
   const short = buttons.filter((node) => node.offsetHeight < 48);
   if (short.length) return short.length + ' buttons are shorter than 48px: ' + short.map((node) => node.textContent.trim()).join(', ');
-  const list = document.querySelector('.shelf:not([hidden]) .books'); // scrolls inside itself (the lesson path and second shelf can be below the fold)
+  const list = document.querySelector('.shelf:not([hidden]) .books, .pick-list'); // scrolls inside itself (the lesson path and second shelf can be below the fold; every lesson to pick)
   const low = buttons.filter((node) => !node.matches('.tray-sticker') && !list?.contains(node) && node.getBoundingClientRect().bottom > innerHeight + 0.5);
   if (list && list.getBoundingClientRect().bottom > innerHeight + 0.5) return 'the books list goes off the bottom of the screen';
+  if (list && list.scrollHeight > list.clientHeight + 1 && getComputedStyle(list).overflowY !== 'auto') return 'the list does not scroll inside itself';
   if (low.length) return 'off the bottom of the screen: ' + low.map((node) => node.textContent.trim()).join(', ');
   const text = document.querySelector('.read-text');
   if (text) {
@@ -384,9 +386,9 @@ export async function shutDown() {
   try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may still hold a file; the folder is temporary */ }
 }
 
-/** After "Make a new book" is tapped: click through the lesson card and "Plan your story" to the page screen. True when the keyboard shows. */
+/** After "Make a new book" is tapped: click through the lesson card, the story cards and "Plan your story" to the page screen. True when the keyboard shows. */
 export async function reachPage() {
-  for (const [shows, button] of [['.lesson-card', 'Try it in your book'], ['.plan-question', 'Skip planning']]) {
+  for (const [shows, button] of [['.lesson-card', 'Try it in your book'], ['.kit-rows', 'Start writing'], ['.plan-question', 'Skip planning']]) {
     if (await waitFor(`document.querySelector('${shows}') !== null || document.querySelector('.keyboard') !== null`, 3) && await evaluate(`document.querySelector('${shows}') !== null`)) await tapButton(button);
   }
   return waitFor('document.querySelector(".keyboard") !== null', 3);

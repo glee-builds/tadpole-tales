@@ -54,15 +54,19 @@ export async function startFinish(book, data) {
 
 /**
  * What the steps after the cover need: the book's lesson (null if it has none),
- * its self-check and its one job (each null when left out). Only tips of
- * lessons up to the book's own can choose the job.
+ * its self-check, the spiral check and its one job (each null when left out).
+ * The self-check asks about the lesson's own idea; the spiral check (the lesson's
+ * `spiral`, from lesson 2 on) asks the self-check of an earlier lesson, so old
+ * ideas come back. Only tips of lessons up to the book's own can choose the job.
  */
 export function lessonPlan(lessons, book) {
   const at = lessons.findIndex((one) => one.id === book.lesson);
   const lesson = lessons[at] ?? null;
+  const back = lesson && lessons.slice(0, at).find((one) => one.id === lesson.spiral); // only an earlier lesson
   return {
     lesson,
     check: lesson && selfCheckFor(lesson, book),
+    spiral: (back && selfCheckFor(back, book)) || null,
     job: (lesson && jobFor(lesson, book, lessons.slice(0, at + 1))) || null,
   };
 }
@@ -74,7 +78,7 @@ export const kindWords = (data, lesson, tapped) => (lesson && praiseFor(lesson, 
 export function stepsFor(author, data, plan) {
   const steps = ['title', ...(author ? [] : ['name']), 'cover'];
   if (!data) return steps;
-  return [...steps, 'hear', ...(plan.check ? ['check'] : []), ...(plan.job ? ['job'] : []), 'polish', 'kind'];
+  return [...steps, 'hear', ...(plan.check ? ['check'] : []), ...(plan.spiral ? ['spiral'] : []), ...(plan.job ? ['job'] : []), 'polish', 'kind'];
 }
 
 export function showFinish(screen, { book, author, lessons, onBook, onAuthor, onWrite, onDone }) {
@@ -84,7 +88,7 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
   let reading = null;
   let polish = null;
   let at = 0;
-  let tapped = []; // the self-check's marked page(s), 0-based
+  let tapped = []; // the self-check's marked page(s), 0-based (the kind message names the first)
   const plan = lessons ? lessonPlan(lessons.lessons, book) : null;
   let steps = stepsFor(author, lessons, plan);
   if (!canSpeak()) steps = steps.filter((step) => step !== 'hear');
@@ -113,6 +117,7 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
       cover: 'Add stickers to your cover',
       hear: 'Hear your book',
       check: plan?.check?.prompt,
+      spiral: plan?.spiral?.prompt,
       job: 'Make it better',
       kind: book.title.trim() || 'My book',
     }[step]));
@@ -155,7 +160,10 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
       reading = showReading(area, book, {}); // from page 1, with no top row of its own
       area.querySelector('.read-voice').addEventListener('click', () => label(true));
     } else if (step === 'check') {
-      drawCheck(heading);
+      tapped = [];
+      drawCheck(heading, plan.check, tapped);
+    } else if (step === 'spiral') { // an earlier lesson's check; the kind message still names the first one's tap
+      drawCheck(heading, plan.spiral, []);
     } else if (step === 'job') {
       go.remove(); // "Not now" is this step's Skip
       card('✨', plan.job, [button('pill', 'Not now ›', next), button('pill pill-go', '✏️ Do it', onWrite)]);
@@ -174,17 +182,18 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
     return box;
   }
 
-  /** The self-check: tap a page then a second one, or tap a sentence. A tap is marked, then the next step comes. */
-  function drawCheck(heading) {
-    const check = plan.check;
-    tapped = [];
+  /**
+   * A self-check (`check`): tap a page then a second one, or tap a sentence. A tap is marked
+   * (into `marks`), then the next step comes.
+   */
+  function drawCheck(heading, check, marks) {
     let done = false;
     const mark = (node, page) => {
       if (done) return;
       node.classList.add('finish-picked');
       node.setAttribute('aria-pressed', 'true');
-      tapped.push(page);
-      if (check.kind === 'two-pages' && tapped.length === 1) { heading.textContent = check.secondPrompt; return; }
+      marks.push(page);
+      if (check.kind === 'two-pages' && marks.length === 1) { heading.textContent = check.secondPrompt; return; }
       done = true;
       const here = at;
       setTimeout(() => { if (at === here && screen.isConnected) next(); }, MARKED);

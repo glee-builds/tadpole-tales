@@ -7,7 +7,7 @@
 //   '#finish/<id>'        after "Finish": title, author name, cover, then the lesson steps (finish.js)
 //   '#pick/<id>'          pick a lesson to keep in mind, once every lesson is done
 //   '#grown-ups'          the grown-up page
-//   '#lesson/...', '#plan/...', '#example/...'   the lesson screens (src/lesson-screens.js)
+//   '#lesson/...', '#kit/...', '#plan/...', '#example/...'   the lesson screens (src/lesson-screens.js)
 
 import { make, button, saveMark, plural } from './ui.js';
 import { mountWriter } from './keyboard.js';
@@ -18,7 +18,9 @@ import { holdToOpen, showGrownup, isInstalled, INSTALL_NOTE } from './grownup.js
 import { mountPicture } from './stickers.js';
 import { showReading } from './reading.js';
 import { showFinish, startFinish } from './finish.js';
-import { loadLessonData, drawLessonRoute, lessonBar, tadpoleBooks } from './lesson-screens.js';
+import { loadLessonData, drawLessonRoute, lessonBar, tadpoleBooks, kitFor } from './lesson-screens.js';
+import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas } from './kit.js';
+import { isScene } from './scenes.js';
 import { lessonPathNodes } from './lesson-path.js';
 import { currentLesson, pickOptions, withPickedLesson } from './lessons.js';
 import { planOf, setPlanAnswer, ideaCards } from './plan.js';
@@ -183,7 +185,7 @@ function go(index) {
 /** The book changed: keep it, and save it (but never an empty book nobody wrote in). */
 function changed(next) {
   open.book = next;
-  if (open.stored || !isBlank(next) || Object.keys(planOf(next)).length) { // a plan answer is saved too
+  if (open.stored || !isBlank(next) || Object.keys(planOf(next)).length || next.kit) { // a plan answer or a story card is saved too
     open.stored = true;
     saveSoon(next);
   }
@@ -312,9 +314,15 @@ function drawWriteMode(book, index, title, lessons, tellOn) {
   title.classList.add('page-label');
   const lesson = lessons?.lessons.find((one) => one.id === book.lesson);
   const cards = ideaCards(lessons?.planning, book);
-  if (lesson || cards.length) screen.classList.add('has-lesson');
-  const lessonRow = lesson || cards.length
-    ? screen.appendChild(lessonBar({ lesson, cards, onLesson: () => { location.hash = `lesson/${book.id}/${lesson.id}/${index}`; } }))
+  const kit = kitFor(lessons, book); // a story kit book: this page's prompt and cards, and "Need an idea?" cards
+  const strip = kit && kitStrip(kit, lessons.cards, book, index);
+  const own = kit ? ownIdeas(kit, lessons.cards, book, index) : [];
+  if (lesson || cards.length || own.length) screen.classList.add('has-lesson');
+  const lessonRow = lesson || cards.length || own.length
+    ? screen.appendChild(lessonBar({
+      lesson, cards, strip, ownIdeas: own, ideasHeading: lessons?.cards?.screen?.ideas,
+      onLesson: () => { location.hash = `lesson/${book.id}/${lesson.id}/${index}`; },
+    }))
     : null;
   const slot = screen.appendChild(make('div', 'picture-slot'));
   const openPictures = () => { mode = 'picture'; show(); };
@@ -450,6 +458,12 @@ async function showLessonRoute(parts, token) {
     progress,
     onPick: (id) => { open.book = withPickedLesson(open.book, id, data.lessons); },
     onAnswer: (id, text) => changed(setPlanAnswer(open.book, id, text, Date.now())),
+    onCard: (part, id) => changed(pickCard(open.book, data.cards, part, id, Date.now())),
+    onKitDone: () => { // a surprise card for any row left empty, then the pages from the kit (only while no page has words)
+      const kit = kitFor(data, open.book);
+      const picked = pickTheRest(open.book, kit, data.cards, Date.now());
+      changed(applyKit(picked, kit, data.cards, Date.now(), newId, isScene));
+    },
     go: (hash, replace) => (replace ? location.replace(`#${hash}`) : (location.hash = hash)),
   });
   if (drawn === false || !data) { screen.remove(); screen = null; location.hash = ''; return; }
@@ -466,7 +480,7 @@ async function show() {
   const [kind, id, page] = parts;
   clearScreen();
   if (kind !== 'book') mode = 'write';
-  const lessonScreen = ['lesson', 'plan', 'example', 'pick'].includes(kind); // these keep the book that is open
+  const lessonScreen = ['lesson', 'kit', 'plan', 'example', 'pick'].includes(kind); // these keep the book that is open
   if (!(kind === 'book' || lessonScreen) || (open && open.book.id !== id)) { // leaving the book: the put-back is gone, and so are removed pages' recordings
     if (open) deleteRecordings(open.book.id, open.book.pages.map((one) => one.id)).catch(() => {});
     open = null;

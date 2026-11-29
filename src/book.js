@@ -13,10 +13,13 @@
 // gets 'p' + its place when read (upgradeBook), and keeps that once the book is saved.
 // `scene` (on a page or the cover) is a background scene's id from scenes.js;
 // no scene means no `scene` field. It is still format 1: an old book simply has none.
+// A story kit book (kit.js) also has `kit` ({ <story part>: <card id> }, the cards picked)
+// and its pages a `part` (beginning, middle, end ...). Both are optional, so still format 1.
 // The 300-character limit per page is kept by typing.js while the writer types.
 // setPageText stores whatever it is given, so a book's words are never cut.
 
 import { isScene } from './scenes.js';
+import { cleanKit, isPagePart } from './kit.js';
 
 export const BOOK_FORMAT = 1; // bump only with an upgrade step in upgradeBook
 export const MAX_PAGES = 12;
@@ -133,7 +136,8 @@ export const isNewer = (book) => book.format > BOOK_FORMAT;
  * numeric x, y and size is left out, `finished` is true or false, and the
  * dates are numbers. A page's or the cover's `scene` is kept only if it is
  * a scene id this version knows (scenes.js); anything else is dropped, so it
- * never reaches a class name. Every page gets a unique id (see newPage). Throws
+ * never reaches a class name. A story kit's `kit` keeps only known parts with a
+ * card-like id, and a page's `part` only a known part (kit.js). Every page gets a unique id (see newPage). Throws
  * 'not a book' without a good id (see ID).
  */
 export function upgradeBook(record) {
@@ -147,10 +151,13 @@ export function upgradeBook(record) {
     let id = typeof page?.id === 'string' && ID.test(page.id) && !ids.has(page.id) ? page.id : `p${i}`;
     while (ids.has(id)) id += 'x';
     ids.add(id);
-    return withScene({ ...(isObject(page) ? page : {}), id, text: asText(page?.text), stickers: stickersOf(page?.stickers) }, page?.scene);
+    return withPart(withScene({ ...(isObject(page) ? page : {}), id, text: asText(page?.text), stickers: stickersOf(page?.stickers) }, page?.scene), page?.part);
   });
+  const { kit: _kit, ...rest } = record;
+  const kit = cleanKit(record.kit);
   return {
-    ...record,
+    ...rest,
+    ...(kit && { kit }),
     format: BOOK_FORMAT,
     created,
     changed: time(record.changed) ?? created,
@@ -159,6 +166,12 @@ export function upgradeBook(record) {
     cover: isObject(record.cover) ? withScene({ ...record.cover, stickers: stickersOf(record.cover.stickers) }, record.cover.scene) : null,
     pages: pages.length ? pages : [{ id: 'p0', text: '', stickers: [] }],
   };
+}
+
+/** `page` with `part` if it is a kit page part (kit.js), else with no part field. */
+function withPart(page, part) {
+  const { part: _old, ...rest } = page;
+  return isPagePart(part) ? { ...rest, part } : rest;
 }
 
 /** A book or page id: short, letters, digits, '-' and '_' only (never '/' or '#', which the screen addresses and recording keys use). */
