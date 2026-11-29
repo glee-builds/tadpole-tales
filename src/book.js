@@ -21,11 +21,17 @@
 // and its pages a `part` (beginning, middle, end ...). Both are optional, so still format 1.
 // `own: true` marks the writer's own book ("✏️ My own book" on the shelf): no lesson, no story kit,
 // no planning, and the page screen has a 🎨 Picture button. Only there when true, so still format 1.
+// `together` on a lesson book is the short story from "Let's write together" (we do, teach.js):
+// { lesson: <lesson id>, lines: [{ text, by: 'tadpole' | 'writer', picked? }] }, in story order.
+// `by: 'writer'` is the writer's own sentence; `picked: true` marks the line the writer chose
+// (Tadpole's words, the writer's pick). Optional, so still format 1. The reading view shows it
+// as a page before page 1 (reading.js); Polish and Finish look only at the pages.
 // The 300-character limit per page is kept by typing.js while the writer types.
 // setPageText stores whatever it is given, so a book's words are never cut.
 
 import { isScene } from './scenes.js';
 import { cleanKit, isPagePart } from './kit.js';
+import { planOf } from './plan.js';
 
 export const BOOK_FORMAT = 1; // bump only with an upgrade step in upgradeBook
 export const MAX_PAGES = 12;
@@ -145,6 +151,52 @@ export function bookTitle(book, limit) {
 /** True when no page has any words, stickers or a scene. */
 export const isBlank = (book) => book.pages.every((page) => page.text === '' && page.stickers.length === 0 && !page.scene);
 
+/**
+ * True when the writer has done something in the book: words, a picture, a plan answer, a story
+ * card or "Let's write together". Only such a book is saved, so backing out of a new book with
+ * nothing done leaves no book on the shelf.
+ */
+export const hasWork = (book) => !isBlank(book) || Object.keys(planOf(book)).length > 0 || Boolean(book.kit) || Boolean(cleanTogether(book.together));
+
+/**
+ * Where an unfinished book picks up when its shelf card is tapped: 'page' (page 1) for a book with
+ * words or a picture, or the writer's own book; 'kit' (the story cards) for a story kit book whose
+ * cards are not made into pages yet; 'plan' for any other lesson book with nothing written or planned
+ * yet when there are questions to plan. `kit` is its lesson's story kit (or null), `planning` how many
+ * planning questions it has.
+ */
+export function resumeStep(book, { kit = null, planning = 0 } = {}) {
+  if (!isBlank(book) || isOwnBook(book)) return 'page';
+  if (kit) return book.pages.some((page) => page.part) ? 'page' : 'kit';
+  // Planning not started yet (a plan answer means it was: then the page, where 💡 Ideas shows them).
+  const planned = Object.keys(planOf(book)).length > 0;
+  return typeof book.lesson === 'string' && !planned && planning > 0 ? 'plan' : 'page';
+}
+
+/** The book with its "Let's write together" story (see `together` above). Bad data leaves the book as it is. */
+export function setTogether(book, together, now) {
+  const clean = cleanTogether(together);
+  return clean ? { ...book, together: clean, changed: now } : book;
+}
+
+export const TOGETHER_LINES = 20;  // lines a shared story can hold (a real one has 3 to 5)
+export const TOGETHER_TEXT = 300;  // characters in one line (the writer's own is at most 64)
+
+/**
+ * A "Let's write together" story as { lesson, lines }, or null when it can't be one: no lesson id
+ * (see ID), or no good line. A line needs words (text, at most TOGETHER_TEXT characters) and `by`
+ * 'tadpole' or 'writer'; other lines are left out, and anything else on a line is dropped. A new line
+ * inside a line's text becomes a space (the reading view counts on one line being one piece of text).
+ */
+export function cleanTogether(value) {
+  if (!isObject(value) || typeof value.lesson !== 'string' || !ID.test(value.lesson) || !Array.isArray(value.lines)) return null;
+  const lines = value.lines
+    .filter((line) => isObject(line) && typeof line.text === 'string' && line.text.trim() !== '' && line.text.length <= TOGETHER_TEXT && (line.by === 'tadpole' || line.by === 'writer'))
+    .slice(0, TOGETHER_LINES)
+    .map((line) => ({ text: line.text.replace(/\s+/g, ' ').trim(), by: line.by, ...(line.picked === true && { picked: true }) }));
+  return lines.length ? { lesson: value.lesson, lines } : null;
+}
+
 /** True for a book made by a newer version of the app: shown on the shelf, never opened or changed. */
 export const isNewer = (book) => book.format > BOOK_FORMAT;
 
@@ -160,7 +212,7 @@ export const isNewer = (book) => book.format > BOOK_FORMAT;
  * a scene id this version knows (scenes.js); anything else is dropped, so it
  * never reaches a class name. The book's `own`, a page's `pictureByWriter` and `autoPicture` are kept only if
  * exactly true. A story kit's `kit` keeps only known parts with a card-like id, and a page's
- * `part` only a known part (kit.js). Every page gets a unique id (see newPage). Throws
+ * `part` only a known part (kit.js). `together` is kept only as cleanTogether leaves it (else dropped). Every page gets a unique id (see newPage). Throws
  * 'not a book' without a good id (see ID).
  */
 export function upgradeBook(record) {
@@ -181,11 +233,13 @@ export function upgradeBook(record) {
       ...(page?.autoPicture === true && { autoPicture: true }),
     }, page?.scene), page?.part);
   });
-  const { kit: _kit, own: _own, ...rest } = record;
+  const { kit: _kit, own: _own, together: _together, ...rest } = record;
   const kit = cleanKit(record.kit);
+  const together = cleanTogether(record.together);
   return {
     ...rest,
     ...(kit && { kit }),
+    ...(together && { together }),
     ...(record.own === true && { own: true }), // only exactly true: anything else is dropped
     format: BOOK_FORMAT,
     created,

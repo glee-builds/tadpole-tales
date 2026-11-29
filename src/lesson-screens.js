@@ -17,6 +17,7 @@
 //   lesson/<book>/<lesson>/<from>/together  we do: "Let's write together", then on to the book (you do)
 //   example/<book>/<lesson>/<from>  the example story, then "Find it"; <from> as above, or 'direct' from Tadpole's books
 //                                   on the Lessons screen (Close goes back there)
+// The end of "Let's write together" is kept on the book (onTogether), so a lesson book is saved before its first word.
 // A lesson without `think` stops (examples.json) or a `weDo` block (lessons.json) skips that step.
 // A lesson with a `kit` (and data/story-cards.json there) makes a story kit book (src/kit.js):
 // "Try it in your book" goes to the story cards, then planning only for the writer's own parts
@@ -95,11 +96,11 @@ const backButton = (onClick, label) => {
 
 /**
  * Draw the screen for a lesson address into `root`. `host` has { data, book, onAnswer(id, text),
- * onPick(lessonId), onCard(part, cardId), onKitDone(), go(hash, replace) }. onKitDone makes the
- * book's pages from its kit. Returns false if the address names nothing that can be drawn,
+ * onPick(lessonId), onCard(part, cardId), onKitDone(), onTogether(together), go(hash, replace) }. onKitDone makes the
+ * book's pages from its kit; onTogether keeps the end of "Let's write together" on the book (only when one is open). Returns false if the address names nothing that can be drawn,
  * else an object with remove() (or null).
  */
-export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, onCard, onKitDone, go }) {
+export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, onCard, onKitDone, onTogether, go }) {
   if (kind === 'pick') {
     const options = pickOptions(progress, data.lessons);
     if (!book || !options.length) return false;
@@ -163,6 +164,8 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
   if (step === 'together' && steps.includes('together')) {
     return showTogether(root, {
       weDo: weDoOf(lesson),
+      lessonId: lesson.id,
+      onFinish: book && book.lesson === lesson.id ? onTogether : null, // from the Lessons screen there is no book
       doneLabel: from === 'shelf' ? '✓ Done' : '✏️ Try it in your book',
       onBack: () => toStep(stepBefore(steps, 'together')),
       onDone: onTry,

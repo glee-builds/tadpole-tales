@@ -58,13 +58,13 @@ src/app.js               starts the app; draws the bookshelf (Next lesson, My ow
 src/ui.js                small helpers: make, button, plural, tapScale (taps under tablet zoom), the "not saved" mark (saveMark)
 src/typing.js            the writer's text and cursor, as plain functions
 src/keyboard.js          the app's own keyboard and drawn writing area (mountWriter)
-src/book.js              a book as plain functions: pages, title (bookTitle), cover, backup file
+src/book.js              a book as plain functions: pages, title (bookTitle), cover, backup file, the kept "Let's write together" story (together)
 src/store.js             saving books and Tell it recordings on the device (the only file that uses IndexedDB)
 src/stickers.js          the picture area: placing, moving and sizing stickers (mountPicture)
 src/autopicture.js       pictures from a page's words: up to 3 stickers and a scene, never over the writer's own picture
 src/stickers.css         styles for the picture area and the sticker tray, grouped by kind (linked from index.html)
 src/scenes.js            the background scenes (sky gradient plus simple SVG shapes) behind a page's stickers; SCENE_WORDS picks one from a page's words
-src/reading.js           the reading view (showReading): one page at a time, with Read to me
+src/reading.js           the reading view (showReading): one page at a time, with Read to me; a lesson book's "Written with Tadpole" page first
 src/lessons.js           the lesson path as plain functions: which lesson is next, the self-check, tips, the find check
 src/lesson-screens.js    lesson card, "Plan your story" (and "Plan your own way"), example story with "Find it", the page screen's reminder and idea cards, Tadpole's books; loads data/lessons.json and examples.json if they exist
 src/lesson-screens.css   styles for those
