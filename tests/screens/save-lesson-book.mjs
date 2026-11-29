@@ -5,7 +5,7 @@
 // Also: backing out of the lesson card with nothing done leaves no book.
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs it.
 
-import { evaluate, waitFor, settle, HOME, open, press, tapOn, tapButton, fitProblem, noFields, STORE, shot, page, reachPage } from './lib.mjs';
+import { evaluate, waitFor, settle, HOME, open, press, tapOn, tapButton, fitProblem, noFields, STORE, shot, page, reachPage, tryItInYourBook } from './lib.mjs';
 
 const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)}) !== null`;
 const SCREEN = (title) => `document.querySelector('.screen-title')?.textContent === ${JSON.stringify(title)}`;
@@ -49,7 +49,7 @@ export async function trySaveLessonBook() {
   const { id } = books[0];
 
   // On to the story cards, then back to the card and the shelf, before any word.
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   if (!await waitFor(SHOWS('.kit-rows'), 3)) return '"Try it in your book" did not open the story cards';
   await tapOn('.back');
   if (!await waitFor(SCREEN('Lesson 1'), 3)) return '← on the story cards did not go back to the card';

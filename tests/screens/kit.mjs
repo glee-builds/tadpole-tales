@@ -4,7 +4,7 @@
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
 
 import { readFileSync } from 'node:fs';
-import { evaluate, waitFor, settle, HOME, open, press, typed, tapOn, tapButton, noFields, fitProblem, STORE, saveNow, shot } from './lib.mjs';
+import { evaluate, waitFor, settle, HOME, open, press, typed, tapOn, tapButton, noFields, fitProblem, STORE, saveNow, shot, tryItInYourBook } from './lib.mjs';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}`, import.meta.url), 'utf8'));
 const { lessons } = load('lessons.json');
@@ -29,7 +29,7 @@ async function freshAt(id) {
 async function toCards() {
   await tapOn('.go');
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return false;
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   return waitFor(`${SHOWS('.kit-rows')} || ${SHOWS('.plan-question')} || ${SHOWS('.plan-tiles')} || ${SHOWS('.keyboard')}`, 3);
 }
 /** The card with the longest words in each deck: the hardest to fit. */
@@ -101,7 +101,7 @@ export async function tryKitBooks() {
   // ← goes back to the card; the picks are kept.
   await tapOn('.back');
   if (!await waitFor(SCREEN('Lesson 1'), 3)) return '← on the story cards did not go back to the lesson card';
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   await waitFor(SHOWS('.kit-rows'), 3);
   if (await text('.kit-row:nth-child(1) .kit-picked .kit-card-words') !== who || await text('.kit-row:nth-child(2) .kit-picked .kit-card-words') !== again) return 'the picks were lost going back to the lesson card';
   // Start writing: the row left empty gets a card, no planning, three pages made from the kit.
@@ -138,7 +138,7 @@ export async function tryKitBooks() {
   // The kit line opens the lesson card, as the reminder does; "Try it in your book" comes back to the page.
   await tapOn('.kit-strip');
   if (!await waitFor(SCREEN('Lesson 1'), 3)) return 'the kit line did not open the lesson card';
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   if (!await waitFor(SHOWS('.kit-strip') + ` && document.querySelector('.screen-title')?.textContent === 'Page 2 of 3'`, 3)) return 'Try it did not return to page 2';
   // Back to the shelf and in again: the words and the kit line are still there.
   await tapOn('.back');
