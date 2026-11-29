@@ -28,7 +28,12 @@
         ]
       }
     ],
-    "find": { "kind": "page", "prompt": "Tap the page where the middle starts.", "page": 1 }
+    "find": { "kind": "page", "prompt": "Tap the page where the middle starts.", "page": 1 },
+    "think": [
+      { "page": 0, "sentence": "Dot wanted to build a snow friend.", "say": "Here is the beginning. We meet Dot, and Dot wants to make something." },
+      { "page": 1, "sentence": "Then a puppy ran by and knocked the top off!", "say": "Now the middle. Something happens! What will Dot do?" },
+      { "page": 2, "sentence": "Now the snow friend was done, and Dot had a new friend.", "say": "And here is the end. The snow friend is done. The story feels finished." }
+    ]
   },
   {
     "lesson": "wants-something",
@@ -67,7 +72,12 @@
         ]
       }
     ],
-    "find": { "kind": "sentence", "prompt": "Tap where Pip wants something.", "page": 1, "sentence": "Pip wanted to see the stars up close." }
+    "find": { "kind": "sentence", "prompt": "Tap where Pip wants something.", "page": 1, "sentence": "Pip wanted to see the stars up close." },
+    "think": [
+      { "page": 1, "sentence": "Pip wanted to see the stars up close.", "say": "See? Pip wants something. Now we want to know if Pip gets it!" },
+      { "page": 2, "sentence": "Pip climbed the tallest tree.", "say": "Pip tries to get it. Wanting makes Pip do things!" },
+      { "page": 3, "sentence": "Pip counted and counted, and smiled all night long.", "say": "Pip got what Pip wanted. What a happy ending!" }
+    ]
   },
   {
     "lesson": "gets-in-the-way",
@@ -106,7 +116,12 @@
         ]
       }
     ],
-    "find": { "kind": "sentence", "prompt": "Tap where something gets in Tam's way.", "page": 1, "sentence": "But the little bridge had washed away!" }
+    "find": { "kind": "sentence", "prompt": "Tap where something gets in Tam's way.", "page": 1, "sentence": "But the little bridge had washed away!" },
+    "think": [
+      { "page": 0, "sentence": "Tam wanted to cheer Mo up, so Tam baked a carrot cake.", "say": "First, Tam wants something: to cheer Mo up." },
+      { "page": 1, "sentence": "But the little bridge had washed away!", "say": "Uh oh! Something gets in the way. Now the story is exciting!" },
+      { "page": 2, "sentence": "Tam tried hopping on the stones, but the cake wobbled.", "say": "Tam tries to fix it. Now we have to read on!" }
+    ]
   },
   {
     "lesson": "three-acts",
@@ -145,7 +160,12 @@
         ]
       }
     ],
-    "find": { "kind": "page", "prompt": "Tap the page where the trouble gets bigger.", "page": 2 }
+    "find": { "kind": "page", "prompt": "Tap the page where the trouble gets bigger.", "page": 2 },
+    "think": [
+      { "page": 1, "sentence": "Then a gust of wind tugged the string loose.", "say": "Act one: the trouble starts. The balloon gets away!" },
+      { "page": 2, "sentence": "The balloon sailed over the hill, toward the dark clouds.", "say": "Act two: the trouble gets bigger. Now it's even worse!" },
+      { "page": 3, "sentence": "Kit jumped high and caught the string!", "say": "Act three: the trouble gets solved. Hooray for Kit!" }
+    ]
   },
   {
     "lesson": "senses",
@@ -184,7 +204,12 @@
         ]
       }
     ],
-    "find": { "kind": "sentence", "prompt": "Tap the sentence that tells what the smell is like.", "page": 1, "sentence": "Something smelled sweet, like flowers in the sun." }
+    "find": { "kind": "sentence", "prompt": "Tap the sentence that tells what the smell is like.", "page": 1, "sentence": "Something smelled sweet, like flowers in the sun." },
+    "think": [
+      { "page": 0, "sentence": "Grrrumble!", "say": "Grrrumble! We can hear Ollie's tummy. That's a sound." },
+      { "page": 1, "sentence": "Something smelled sweet, like flowers in the sun.", "say": "Sniff, sniff! Now we know what the smell is like." },
+      { "page": 3, "sentence": "It tasted like sunshine!", "say": "Now we know how the honey tastes. Yum!" }
+    ]
   },
   {
     "lesson": "talking",
@@ -223,7 +248,12 @@
         ]
       }
     ],
-    "find": { "kind": "sentence", "prompt": "Tap something a character says.", "page": 0, "sentence": "\"Let's eat by the pond!\"" }
+    "find": { "kind": "sentence", "prompt": "Tap something a character says.", "page": 0, "sentence": "\"Let's eat by the pond!\"" },
+    "think": [
+      { "page": 0, "sentence": "\"Let's eat by the pond!\"", "say": "Pim talks! We can hear Pim's own words." },
+      { "page": 1, "sentence": "\"Oh no,\" Fig said.", "say": "Fig's words show how Fig feels about the rain." },
+      { "page": 2, "sentence": "\"Quick, under here!\"", "say": "Pim shouts! Talking makes the story feel fast." }
+    ]
   },
   {
     "lesson": "show-feelings",
@@ -260,7 +290,12 @@
         ]
       }
     ],
-    "find": { "kind": "sentence", "prompt": "Tap where you can tell how Juno feels.", "page": 1, "sentence": "Juno's paws shook, and Juno's voice came out as tiny as a squeak." }
+    "find": { "kind": "sentence", "prompt": "Tap where you can tell how Juno feels.", "page": 1, "sentence": "Juno's paws shook, and Juno's voice came out as tiny as a squeak." },
+    "think": [
+      { "page": 0, "sentence": "On show day, Juno's tummy did flip-flops.", "say": "Juno's tummy does flip-flops. That shows Juno is worried." },
+      { "page": 1, "sentence": "Juno's paws shook, and Juno's voice came out as tiny as a squeak.", "say": "Shaky paws, a tiny voice. The story never says scared, but we can tell!" },
+      { "page": 3, "sentence": "Juno's tail swished, and Juno bowed with the biggest grin.", "say": "A swishy tail and a big grin! Now Juno feels happy and proud." }
+    ]
   },
   {
     "lesson": "change-ending",
@@ -300,6 +335,11 @@
         ]
       }
     ],
-    "find": { "kind": "sentence", "prompt": "Tap where Olo has changed.", "page": 3, "sentence": "Now Olo loves the dark, and the lantern stays home." }
+    "find": { "kind": "sentence", "prompt": "Tap where Olo has changed.", "page": 3, "sentence": "Now Olo loves the dark, and the lantern stays home." },
+    "think": [
+      { "page": 0, "sentence": "Olo was scared of the dark!", "say": "At the start, Olo is scared. Let's see if Olo changes." },
+      { "page": 2, "sentence": "But slowly, Olo's big eyes could see.", "say": "Here Olo learns something new about the dark." },
+      { "page": 3, "sentence": "Now Olo loves the dark, and the lantern stays home.", "say": "See? Olo is different now. Olo is brave!" }
+    ]
   }
 ]

@@ -9,7 +9,10 @@
 //                                   'new' (a new book: "Try it" goes on to planning), 'shelf', or a page number
 //   pick/<book>                     after the last lesson: which lesson to keep in mind (then its card, or planning)
 //   plan/<book>/<n>                 "Plan your story", question n (from 0)
+//   lesson/<book>/<lesson>/<from>/watch     I do: "Watch Tadpole" (src/teach-screens.js)
+//   lesson/<book>/<lesson>/<from>/together  we do: "Let's write together", then on to the book (you do)
 //   example/<book>/<lesson>/<from>  the example story, then "Find it"; <from> as above, or 'direct' from the shelf
+// A lesson without `think` stops (examples.json) or a `weDo` block (lessons.json) skips that step.
 // Nothing here says right or wrong: a tap only lights up a place.
 
 import { make, button } from './ui.js';
@@ -18,6 +21,8 @@ import { mountPicture } from './stickers.js';
 import { showReading } from './reading.js';
 import { sentencesOf, openedLessons, checkFind, pickOptions } from './lessons.js';
 import { PLAN_LIMIT, planOf } from './plan.js';
+import { thinkStops, weDoOf, stepsFor, stepAfter, stepBefore } from './teach.js';
+import { showWatch, showTogether } from './teach-screens.js';
 
 let loaded; // the one load of the lesson files, for this visit to the app
 
@@ -51,7 +56,7 @@ const backButton = (onClick, label) => {
  * go(hash, replace) }. Returns false if the address names nothing that can be drawn,
  * else an object with remove() (or null).
  */
-export function drawLessonRoute(root, [kind, bookId, extra, from], { data, book, progress, onAnswer, onPick, go }) {
+export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, go }) {
   if (kind === 'pick') {
     const options = pickOptions(progress, data.lessons);
     if (!book || !options.length) return false;
@@ -73,13 +78,30 @@ export function drawLessonRoute(root, [kind, bookId, extra, from], { data, book,
     return null;
   }
   const page = /^\d+$/.test(from) ? from : null; // opened from a page of the book
+  const onTry = () => go(from === 'new' ? `plan/${bookId}/0` : page === null ? '' : `book/${bookId}/${page}`, true);
+  // I do and we do: each step goes on to the next, and the last one on to the book (you do).
+  const steps = stepsFor(lesson, example);
+  const toStep = (to) => (to === 'card' ? go(card, true) : to ? go(`${card}/${to}`, true) : onTry());
+  if (step === 'watch' && steps.includes('watch')) {
+    return showWatch(root, { example, stops: thinkStops(example), onBack: () => toStep('card'), onNext: () => toStep(stepAfter(steps, 'watch')) });
+  }
+  if (step === 'together' && steps.includes('together')) {
+    return showTogether(root, {
+      weDo: weDoOf(lesson),
+      doneLabel: from === 'shelf' ? '✓ Done' : '✏️ Try it in your book',
+      onBack: () => toStep(stepBefore(steps, 'together')),
+      onDone: onTry,
+    });
+  }
   showLessonCard(root, {
     lesson,
-    example,
+    example: steps.includes('watch') ? null : example, // "Watch Tadpole" already shows the example
+    steps,
     done: from === 'shelf' ? 'Done' : null,
     onBack: () => go(page === null ? '' : `book/${bookId}/${page}`),
     onExample: () => go(`example/${bookId}/${lesson.id}/${from}`),
-    onTry: () => go(from === 'new' ? `plan/${bookId}/0` : page === null ? '' : `book/${bookId}/${page}`, true),
+    onLearn: () => toStep(stepAfter(steps, 'card')),
+    onTry,
   });
   return null;
 }
@@ -98,7 +120,9 @@ function showPick(root, { options, messages, onPick, onBack }) {
 
 // ---------- The lesson card ----------
 
-function showLessonCard(root, { lesson, example, done, onBack, onExample, onTry }) {
+const STEP_NAMES = { watch: '👀 Watch', together: '🤝 Together' };
+
+function showLessonCard(root, { lesson, example, steps = [], done, onBack, onExample, onLearn, onTry }) {
   const top = root.appendChild(make('div', 'screen-top'));
   top.append(backButton(onBack, 'Back'), make('h1', 'screen-title', `Lesson ${lesson.number}`), make('span', 'top-balance')); // the spacer keeps the title in the middle
 
@@ -115,8 +139,19 @@ function showLessonCard(root, { lesson, example, done, onBack, onExample, onTry 
     box.append(make('span', 'lesson-tag', tag), make('p', 'lesson-sentence', words));
   }
 
+  if (steps.length) { // the path: watch, together, then the writer's own book
+    const path = card.appendChild(make('ol', 'lesson-steps'));
+    path.setAttribute('aria-label', 'The steps');
+    for (const name of [...steps.map((s) => STEP_NAMES[s]), '✏️ Your book']) path.append(make('li', 'lesson-step', name));
+  }
+
   const actions = root.appendChild(make('div', 'lesson-actions'));
   if (example) actions.append(button('pill', '👀 Look at an example', onExample));
+  if (steps.length) {
+    actions.append(button('pill pill-go', '🐸 Learn it with Tadpole', onLearn));
+    actions.append(button('pill', done ? `✓ ${done}` : '✏️ Try it in your book', onTry));
+    return;
+  }
   actions.append(button('pill pill-go', done ? `✓ ${done}` : '✏️ Try it in your book', onTry));
 }
 

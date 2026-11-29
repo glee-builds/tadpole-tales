@@ -67,6 +67,8 @@ src/reading.js           the reading view (showReading): one page at a time, wit
 src/lessons.js           the lesson path as plain functions: which lesson is next, the self-check, tips, the find check
 src/lesson-screens.js    lesson card, "Plan your story", example story with "Find it", the page screen's reminder and idea cards, the second shelf; loads data/lessons.json and examples.json if they exist
 src/lesson-screens.css   styles for those
+src/teach.js             I do and we do as plain functions: the think-aloud stops and the shared story
+src/teach-screens.js     the Watch Tadpole (I do) and Let's write together (we do) screens
 src/lesson-path.js       the bookshelf's lesson path: all 8 lessons, done, next and not yet open
 src/lesson-path.css      styles for the lesson path
 src/plan.js              a book's plan (planning answers) as plain functions

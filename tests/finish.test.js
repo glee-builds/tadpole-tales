@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { finishLesson, lessonPlan, kindWords, stepsFor, firstPicture } from '../src/finish.js';
-import { currentLesson } from '../src/lessons.js';
+import { currentLesson, openedLessons } from '../src/lessons.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/lessons.json', import.meta.url), 'utf8'));
 const { lessons } = data;
@@ -20,7 +20,8 @@ test('finishing a book gives it the current lesson and opens the next', () => {
 test('a book that already has a lesson keeps it', () => {
   const done = finishLesson({ ...book('a', 'x'), lesson: lessons[2].id }, { lessonsOpened: 1 }, lessons);
   assert.equal(done.lesson, lessons[2].id);
-  assert.equal(done.progress.lessonsOpened, 2);
+  assert.equal(openedLessons(done.progress, lessons).length, 2);
+  assert.equal(currentLesson(done.progress, lessons).id, lessons[1].id);
 });
 
 test('a finished book finished again (after Edit) opens no lesson, even after another book', () => {
@@ -31,14 +32,15 @@ test('a finished book finished again (after Edit) opens no lesson, even after an
   const again = finishLesson({ ...book('a', 'x'), finished: true, lesson: a.lesson }, progress, lessons);
   assert.equal(again.progress, progress);
   assert.equal(again.lesson, lessons[0].id);
-  assert.equal(progress.lessonsOpened, 3);
+  assert.equal(openedLessons(progress, lessons).length, 3);
 });
 
 test('after the last lesson a book gets no lesson and nothing more opens', () => {
   const all = { lessonsOpened: lessons.length + 1 };
   const done = finishLesson(book('z', 'x'), all, lessons);
   assert.equal(done.lesson, null);
-  assert.equal(done.progress.lessonsOpened, lessons.length + 1);
+  assert.equal(currentLesson(done.progress, lessons), null);
+  assert.equal(openedLessons(done.progress, lessons).length, lessons.length);
 });
 
 test('the plan: lesson 1 on a 3-page book has the two-page check and its own job', () => {
