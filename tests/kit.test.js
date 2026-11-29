@@ -21,7 +21,7 @@ let ids = 0;
 const newId = () => `page-${++ids}`;
 
 // The lessons up to this one have a story kit; the ones after it get theirs in a later change.
-const LAST_KIT = 'review-life-1';
+const LAST_KIT = 'review-bigger-1';
 
 test('the lessons up to the last kit lesson have a kit the app accepts; the others have none yet', () => {
   const upTo = lessons.findIndex((l) => l.id === LAST_KIT) + 1;

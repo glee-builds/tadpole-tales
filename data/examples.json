@@ -709,5 +709,145 @@
       { "page": 2, "sentence": "But slowly, Olo's big eyes could see.", "say": "Here Olo learns something new about the dark." },
       { "page": 3, "sentence": "Now Olo loves the dark, and the lantern stays home.", "say": "See? Olo is different now. Olo is brave!" }
     ]
+  },
+  {
+    "lesson": "two-characters",
+    "title": "Bo, Fig and the Apple",
+    "pages": [
+      {
+        "text": "Bo the bear wanted the last apple on the tree. It was big, red, and sweet.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "bear", "x": 0.3, "y": 0.72, "size": 1.25 },
+          { "id": "tree", "x": 0.65, "y": 0.5, "size": 2.5 },
+          { "id": "apple", "x": 0.66, "y": 0.22, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "But Fig the fox wanted it too! Bo and Fig both ran to the tree.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "bear", "x": 0.25, "y": 0.72, "size": 1.25 },
+          { "id": "fox", "x": 0.82, "y": 0.75, "size": 1.25 },
+          { "id": "tree", "x": 0.55, "y": 0.5, "size": 2.5 },
+          { "id": "apple", "x": 0.56, "y": 0.22, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "The apple was too high for Bo. It was too high for Fig, too.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "tree", "x": 0.5, "y": 0.5, "size": 2.5 },
+          { "id": "apple", "x": 0.51, "y": 0.2, "size": 0.75 },
+          { "id": "bear", "x": 0.3, "y": 0.75, "size": 1 },
+          { "id": "fox", "x": 0.72, "y": 0.75, "size": 1 }
+        ]
+      },
+      {
+        "text": "\"Let's help each other,\" said Bo. Fig stood on Bo's back and picked it. They shared the apple.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "bear", "x": 0.4, "y": 0.72, "size": 1.25 },
+          { "id": "fox", "x": 0.6, "y": 0.72, "size": 1.25 },
+          { "id": "apple", "x": 0.5, "y": 0.45, "size": 0.75 },
+          { "id": "heart", "x": 0.5, "y": 0.2, "size": 0.75 }
+        ]
+      }
+    ],
+    "find": { "kind": "sentence", "prompt": "Tap where the second character comes in.", "page": 1, "sentence": "But Fig the fox wanted it too!" },
+    "think": [
+      { "page": 1, "sentence": "But Fig the fox wanted it too!", "say": "Here comes a second character. Fig wants the same thing!" },
+      { "page": 2, "sentence": "It was too high for Fig, too.", "say": "Now they both have the same problem. What will they do?" },
+      { "page": 3, "sentence": "\"Let's help each other,\" said Bo.", "say": "Now the rival is a helper. Two characters, one happy ending." }
+    ]
+  },
+  {
+    "lesson": "surprise-clue",
+    "title": "Nell's Big Night",
+    "pages": [
+      {
+        "text": "Nell's friends were very busy. Lu hid something behind the door. Bo had flour on both paws.",
+        "stickers": [
+          { "id": "rabbit", "x": 0.25, "y": 0.72, "size": 1.25 },
+          { "id": "cat", "x": 0.55, "y": 0.72, "size": 1 },
+          { "id": "bear", "x": 0.8, "y": 0.72, "size": 1.25 },
+          { "id": "door", "x": 0.55, "y": 0.35, "size": 1 }
+        ]
+      },
+      {
+        "text": "\"What are you up to?\" Nell asked. Lu and Bo just smiled.",
+        "stickers": [
+          { "id": "rabbit", "x": 0.25, "y": 0.72, "size": 1.25 },
+          { "id": "thinking", "x": 0.25, "y": 0.3, "size": 0.75 },
+          { "id": "cat", "x": 0.6, "y": 0.72, "size": 1 },
+          { "id": "bear", "x": 0.8, "y": 0.72, "size": 1.25 }
+        ]
+      },
+      {
+        "text": "That night, Nell opened the door. Surprise! Lu and Bo had baked a big cake for Nell's birthday.",
+        "stickers": [
+          { "id": "cake", "x": 0.5, "y": 0.6, "size": 1.25 },
+          { "id": "party-popper", "x": 0.2, "y": 0.25, "size": 0.75 },
+          { "id": "rabbit", "x": 0.25, "y": 0.75, "size": 1 },
+          { "id": "bear", "x": 0.78, "y": 0.72, "size": 1.25 }
+        ]
+      }
+    ],
+    "find": { "kind": "page", "prompt": "Tap the page with the clue.", "page": 0 },
+    "think": [
+      { "page": 0, "sentence": "Bo had flour on both paws.", "say": "Hmm, flour. That's a little clue. Keep it in mind!" },
+      { "page": 1, "sentence": "Lu and Bo just smiled.", "say": "They just smile? I think they have a secret." },
+      { "page": 2, "sentence": "Lu and Bo had baked a big cake for Nell's birthday.", "say": "Surprise! The flour was a clue. Now it all makes sense!" }
+    ]
+  },
+  {
+    "lesson": "review-bigger-1",
+    "title": "The Old Map",
+    "pages": [
+      {
+        "text": "Juno the turtle and Tam the puppy found an old map. It showed a big X by the lake.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "turtle", "x": 0.3, "y": 0.75, "size": 1.25 },
+          { "id": "dog", "x": 0.7, "y": 0.72, "size": 1.25 },
+          { "id": "map", "x": 0.5, "y": 0.35, "size": 1 }
+        ]
+      },
+      {
+        "text": "They dug by the lake, but they found only mud. Then the wind blew the map into the water!",
+        "scene": "forest",
+        "stickers": [
+          { "id": "wind", "x": 0.25, "y": 0.25, "size": 1 },
+          { "id": "map", "x": 0.65, "y": 0.6, "size": 0.75 },
+          { "id": "ocean-wave", "x": 0.7, "y": 0.8, "size": 1.25 },
+          { "id": "turtle", "x": 0.25, "y": 0.78, "size": 1 }
+        ]
+      },
+      {
+        "text": "Tam saw a small X on a tree. \"Look, a clue!\" Tam said. They followed it to a hollow log.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "tree", "x": 0.6, "y": 0.5, "size": 2.5 },
+          { "id": "dog", "x": 0.3, "y": 0.72, "size": 1.25 },
+          { "id": "magnifying-glass", "x": 0.42, "y": 0.35, "size": 0.75 }
+        ]
+      },
+      {
+        "text": "Inside was a box of shiny shells. Now Juno and Tam go looking for treasure every week.",
+        "scene": "forest",
+        "stickers": [
+          { "id": "treasure", "x": 0.5, "y": 0.68, "size": 1.25 },
+          { "id": "shell", "x": 0.72, "y": 0.4, "size": 0.75 },
+          { "id": "turtle", "x": 0.22, "y": 0.75, "size": 1 },
+          { "id": "dog", "x": 0.82, "y": 0.75, "size": 1 }
+        ]
+      }
+    ],
+    "find": { "kind": "page", "prompt": "Tap the page where the trouble gets bigger.", "page": 1 },
+    "think": [
+      { "page": 1, "sentence": "Then the wind blew the map into the water!", "say": "The trouble gets bigger! First mud, and now no map." },
+      { "page": 2, "sentence": "Tam saw a small X on a tree.", "say": "Two friends work together, and find a clue." },
+      { "page": 3, "sentence": "Now Juno and Tam go looking for treasure every week.", "say": "They changed. Now they love adventures!" }
+    ]
   }
 ]

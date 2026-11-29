@@ -193,7 +193,7 @@ Tell it records the writer telling a page out loud. It is off until a grown-up t
 
 ## 20. The lesson path
 
-The bookshelf shows every lesson (17 for now, 24 when the course is done) under **📖 Lessons**, after your books. Do this on both devices.
+The bookshelf shows every lesson (20 for now, 24 when the course is done) under **📖 Lessons**, after your books. Do this on both devices.
 
 1. On the bookshelf, scroll the books down to **📖 Lessons**. Every lesson is there, two across. The lesson for the next book has an orange edge, a **★** and "· Next". Lessons already open have a teal **✓**. The rest are grey with a dashed edge and a **🔒**, with "🔒 Finish a book to open the next lesson." under them.
 2. Tap a **🔒** lesson. It wiggles a little and nothing opens.
@@ -260,7 +260,7 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Tell it: record again replaces it; stops by itself at 2 minutes (Phase 4) | | | |
 | Tell it: microphone dot goes off after Stop, Next, Home Screen (Phase 4) | | | |
 | Tell it: still there after leaving the book (Phase 4) | | | |
-| Lesson path: all 17 lessons on the shelf, ✓ ★ 🔒; 🔒 only wiggles | | | |
+| Lesson path: all 20 lessons on the shelf, ✓ ★ 🔒; 🔒 only wiggles | | | |
 | Lesson path: Open the next lesson on the grown-up page | | | |
 | Story cards: tap a card (ring and ✓), 🎲 Surprise me, ← keeps the picks | | | |
 | Story cards: every card's emoji shows (no empty boxes) | | | |
@@ -271,3 +271,4 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Lesson 7: Story cards has one row (🔑 Solved); the book has 4 pages (2026-11-29) | | | |
 | Lesson 8: no Story cards; straight to Plan your story, then 4 pages; 💡 Ideas on page 1 shows 9 cards and fits (2026-11-29) | | | |
 | Lesson 10 to 15: no Story cards; 3 pages; 💡 Ideas has "Need an idea?" cards on every page (2026-11-29) | | | |
+| Lesson 20: no Story cards and no "Need an idea?" cards; ⭐ on every page (2026-11-29) | | | |

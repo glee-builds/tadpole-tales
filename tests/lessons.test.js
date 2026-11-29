@@ -377,7 +377,7 @@ const COURSE = [
   'beginning-middle-end', 'who-is-in-it', 'where-and-when', 'review-shape-1', // unit 1: the shape of a story
   'wants-something', 'gets-in-the-way', 'try-try-again', 'solves-it', 'review-go-1', // unit 2: what makes it go
   'senses', 'talking', 'show-feelings', 'action-words', 'first-line', 'review-life-1', // unit 3: bring it to life
-  'three-acts', 'change-ending', // unit 4: bigger stories
+  'three-acts', 'change-ending', 'two-characters', 'surprise-clue', 'review-bigger-1', // unit 4: bigger stories
 ];
 
 test('the real course: new lessons go in around the old 8, and every writer keeps their place', () => {

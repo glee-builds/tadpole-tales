@@ -689,6 +689,18 @@
         "hint": "A crab helped Pip build a new one.",
         "done": "The trouble started, got bigger, and got solved. Three acts!"
       },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "tries"],
+        "focus": ["problem", "middle", "solved"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "problem", "prompt": "Act 1: the trouble starts.", "uses": ["problem"] },
+          { "part": "middle", "prompt": "Act 2: the trouble gets bigger!", "uses": ["tries"] },
+          { "part": "solved", "prompt": "Act 3: the trouble gets solved.", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "action-words",
       "tip": { "check": "under-three-pages", "job": "Add a page in the middle where the trouble gets bigger." }
     },
     {
@@ -721,7 +733,151 @@
         "hint": "Bo shared a snack too.",
         "done": "Bo changed by the end. Readers will remember that!"
       },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["end"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: the problem and the tries.", "uses": ["problem", "tries"] },
+          { "part": "solved", "prompt": "How do they fix it?", "uses": ["solved"] },
+          { "part": "end", "prompt": "End: how are they different now?", "uses": [] }
+        ]
+      },
+      "spiral": "solves-it",
       "tip": { "check": "dream-ending", "job": "Try an ending where the problem really gets solved." }
+    },
+    {
+      "id": "two-characters",
+      "number": 18,
+      "title": "Two characters",
+      "idea": "Add a second character. A helper helps out. A rival wants the same thing.",
+      "before": "Bo wanted the last apple on the tree.",
+      "after": "Bo wanted the last apple on the tree. So did Fig the fox! Bo and Fig both ran for it.",
+      "tryIt": "Try it in your book: add a helper or a rival.",
+      "reminder": "Who helps? Who wants the same thing?",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap where your second character comes in.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "Your second character comes in on page {page}. Now there are two!",
+      "job": "Add one thing your two characters say to each other.",
+      "weDo": {
+        "prompt": "Let's write together! Who comes along? Pick one.",
+        "story": ["Juno wanted to build the tallest sandcastle.", "But the waves kept knocking it down."],
+        "gap": 2,
+        "choices": [
+          { "text": "Then Kit came with a bucket to help.", "reply": "A helper! Kit and Juno can work together." },
+          { "text": "Then Mo came. Mo wanted the tallest one too!", "reply": "A rival! Now it's a race to build." },
+          { "text": "Then a crab came and dug a wall for it.", "reply": "A crab helper! What a fun idea." }
+        ],
+        "write": "Now you! What do they say to each other?",
+        "hint": "Let's build it together!",
+        "done": "Two characters make our story bigger!"
+      },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["middle"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: a helper or a rival comes!", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "How do they fix it?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "talking",
+      "tip": null
+    },
+    {
+      "id": "surprise-clue",
+      "number": 19,
+      "title": "A surprise with a clue",
+      "idea": "End with a surprise. Hide a small clue earlier, so the surprise makes sense.",
+      "before": "Nell opened the door. There was a party!",
+      "after": "Nell saw balloons in Bo's window. Later, Nell opened the door. Surprise! A party!",
+      "tryIt": "Try it in your book: hide a clue, then end with a surprise.",
+      "reminder": "Hide a clue, then the surprise",
+      "selfCheck": {
+        "kind": "two-pages",
+        "prompt": "Tap the page with your clue.",
+        "secondPrompt": "Now tap the page with the surprise.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "Your clue is on page {page}. Readers will say, \"Oh, I see!\"",
+      "job": "Add one more little clue before the surprise.",
+      "weDo": {
+        "prompt": "Let's write together! Pick a clue for the surprise.",
+        "story": ["Pip's friends were busy all day.", "That night, Pip hopped into the pond house.", "Surprise! It was a party just for Pip!"],
+        "gap": 1,
+        "choices": [
+          { "text": "Pip saw Lu carry a big cake box.", "reply": "A cake box! That's a sneaky clue." },
+          { "text": "Pip heard giggles behind the door.", "reply": "Giggles! Readers will remember that." },
+          { "text": "Pip saw balloons in the window.", "reply": "Balloons! Now the surprise makes sense." }
+        ],
+        "write": "Now you! What does Pip say?",
+        "hint": "Wow, thank you!",
+        "done": "We hid a clue, then sprang the surprise!"
+      },
+      "kit": {
+        "cards": [],
+        "own": ["who", "where", "wants", "problem", "tries", "solved"],
+        "focus": ["beginning", "end"],
+        "pages": [
+          { "part": "beginning", "prompt": "Hide a little clue here!", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: the problem and the tries.", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "End: the big surprise!", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "first-line",
+      "tip": null
+    },
+    {
+      "id": "review-bigger-1",
+      "number": 20,
+      "title": "Make it bigger",
+      "idea": "Use three acts, two characters, a change, or a surprise. Make a bigger story!",
+      "before": "Tam found a lost puppy. Tam took it home.",
+      "after": "Tam found a lost puppy. Then it ran into the woods! Lu helped Tam find it. Now Tam helps every lost pet.",
+      "tryIt": "Try it in your book: a bigger story, with two of your moves.",
+      "reminder": "Acts, two characters, a change, a surprise",
+      "selfCheck": {
+        "kind": "two-pages",
+        "prompt": "Tap the page where the trouble gets bigger.",
+        "secondPrompt": "Now tap the page where it gets solved.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "The trouble grows on page {page}. What a big story!",
+      "job": "Add one thing a second character says or does.",
+      "weDo": {
+        "prompt": "Let's write a bigger story! What happens next? Pick one.",
+        "story": ["Nell and Bo built a snow fort.", "Then the sun came out, and it began to melt."],
+        "gap": 2,
+        "choices": [
+          { "text": "Then a big snowball hit the roof!", "reply": "Bigger trouble! What will they do?" },
+          { "text": "Then Mo came. Mo wanted the fort too!", "reply": "A rival! Now the story is bigger." },
+          { "text": "Then Nell saw tiny footprints in the snow.", "reply": "A clue! I wonder whose they are." }
+        ],
+        "write": "Now you! How does it end?",
+        "hint": "They built it again, even bigger.",
+        "done": "Bigger trouble, a rival, or a clue. Our story got bigger!"
+      },
+      "kit": {
+        "cards": [],
+        "own": [],
+        "focus": ["who", "where", "wants", "problem", "tries", "solved"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "problem", "prompt": "Act 1: the trouble starts.", "uses": ["problem"] },
+          { "part": "middle", "prompt": "Act 2: it gets bigger!", "uses": ["tries"] },
+          { "part": "end", "prompt": "Act 3: solved! Who changed?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "three-acts",
+      "tip": null
     }
   ],
   "messages": {
