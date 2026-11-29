@@ -120,3 +120,21 @@ test('chooseVoice keeps the grown-up\'s voice while it is usable, and otherwise 
   assert.equal(chooseVoice(MAC_CHROME, null).name, 'Ava (Premium)');
   assert.equal(chooseVoice([], daniel), null);
 });
+
+test('voiceKind and voiceDetails describe each voice in the full list', async () => {
+  const { voiceKind, voiceDetails } = await import('../src/reading-voice.js');
+  const premium = { name: 'Ava (Premium)', lang: 'en-US', localService: true, voiceURI: 'com.apple.voice.premium.en-US.Ava' };
+  const enhanced = { name: 'Zoe', lang: 'en-US', localService: true, voiceURI: 'com.apple.voice.enhanced.en-US.Zoe' };
+  const compact = { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 'com.apple.voice.compact.en-US.Samantha', default: true };
+  const online = { name: 'Online English', lang: 'en-GB', localService: false, voiceURI: 'online' };
+  const fred = { name: 'Fred', lang: 'en-US', localService: true, voiceURI: 'com.apple.speech.synthesis.voice.Fred' };
+  const french = { name: 'Thomas', lang: 'fr-FR', localService: true, voiceURI: 'com.apple.voice.compact.fr-FR.Thomas' };
+  assert.equal(voiceKind(premium), 'Premium');
+  assert.equal(voiceKind(enhanced), 'Enhanced');
+  assert.equal(voiceKind(compact), 'Compact');
+  assert.equal(voiceDetails(premium), 'en-US · Premium');
+  assert.equal(voiceDetails(compact), 'en-US · Compact · device default');
+  assert.equal(voiceDetails(online), 'en-GB · online: never used');
+  assert.equal(voiceDetails(fred), 'en-US · a novelty voice: never used');
+  assert.equal(voiceDetails(french), 'fr-FR · Compact · not English');
+});
