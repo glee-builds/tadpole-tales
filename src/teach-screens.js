@@ -8,14 +8,16 @@
 //
 // Both have ← (one step back) and "Skip ›" at the top, and 🔊 to hear the words (the device's
 // own voice, only when it has one). The wording comes from src/teach.js (data/*.json).
-// Nothing here says right or wrong, and nothing is saved: it is practice before the book.
+// Nothing here says right or wrong. Watch Tadpole saves nothing; when Let's write together reaches
+// its end, the whole story (with the writer's line) goes to `onFinish`, and the app keeps it on the
+// book (book.js `together`), so the book is saved even before its first word.
 
 import { make, button } from './ui.js';
 import { mountWriter } from './keyboard.js';
 import { mountPicture } from './stickers.js';
 import { readAloud } from './readaloud.js';
 import { canSpeak, voiceMissing } from './voice.js';
-import { stopOn, sharedLines } from './teach.js';
+import { stopOn, sharedLines, togetherOf } from './teach.js';
 
 const OWN_LIMIT = 64; // one sentence, a long one (three lines of the writing area on a phone)
 const TINY = 40; // px: a picture shorter than this is hidden (a sliver looks broken)
@@ -157,9 +159,10 @@ export function showWatch(root, { example, stops, onBack, onNext }) {
 
 /**
  * `weDo` is weDoOf(lesson). onBack goes one step back, onDone (Skip, or the last button,
- * labelled `doneLabel`) on to the book. Returns { remove }.
+ * labelled `doneLabel`) on to the book. `onFinish(together)` is called each time the end is
+ * reached, with togetherOf(`lessonId`, the story's lines). Returns { remove }.
  */
-export function showTogether(root, { weDo, onBack, onDone, doneLabel }) {
+export function showTogether(root, { weDo, lessonId, onBack, onDone, onFinish, doneLabel }) {
   let phase = 'pick'; // then 'write', then 'end'
   let choice = null;
   let own = '';
@@ -217,6 +220,7 @@ export function showTogether(root, { weDo, onBack, onDone, doneLabel }) {
       return;
     }
     if (phase === 'end') {
+      onFinish?.(togetherOf(lessonId, sharedLines(weDo, choice, own)));
       actions.append(button('pill pill-go', doneLabel, leave(onDone)));
       return;
     }
