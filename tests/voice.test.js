@@ -148,4 +148,8 @@ test('voiceKind and voiceDetails describe each voice in the full list', async ()
   assert.equal(voiceDetails(online), 'en-GB · online: never used');
   assert.equal(voiceDetails(fred), 'en-US · a novelty voice: never used');
   assert.equal(voiceDetails(french), 'fr-FR · Compact · not English');
+  const { markSilent } = await import('../src/voice.js');
+  const quiet = { name: 'Nathan', lang: 'en-US', localService: true, voiceURI: 'details-silent-nathan' };
+  markSilent(quiet.voiceURI);
+  assert.equal(voiceDetails(quiet), 'en-US · gave no sound here: skipped by automatic');
 });

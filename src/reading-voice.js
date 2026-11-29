@@ -11,7 +11,7 @@
 // The choice is saved as the "voice" setting (a voiceURI).
 
 import { make, button } from './ui.js';
-import { canSpeak, chooseVoice, chosenVoice, setChosenVoice, voiceChoices, isBetterVoice, scoreVoice } from './voice.js';
+import { canSpeak, chooseVoice, chosenVoice, setChosenVoice, voiceChoices, isBetterVoice, scoreVoice, isSilent } from './voice.js';
 import { readAloud } from './readaloud.js';
 
 export const VOICE_SAMPLE = 'Hello! I am the voice that reads your stories. Once upon a time, a little tadpole swam up to say hi.';
@@ -40,6 +40,7 @@ export function voiceDetails(voice) {
   if (voice.localService === false) parts.push('online: never used');
   else if (!(voice.lang || '').toLowerCase().startsWith('en')) parts.push('not English');
   else if (scoreVoice(voice) < 0) parts.push('a novelty voice: never used');
+  else if (isSilent(voice)) parts.push('gave no sound here: skipped by automatic');
   return parts.join(' · ');
 }
 
