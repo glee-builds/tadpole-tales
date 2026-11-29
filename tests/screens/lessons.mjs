@@ -269,8 +269,9 @@ export async function tryPlanAfterLessons() {
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return 'picking a lesson did not show its card';
   const title = await text('.lesson-title');
   await tapButton('Try it in your book');
-  if (!await waitFor(SHOWS('.plan-question'), 3)) return 'the card did not go on to planning';
-  await tapButton('Skip planning');
+  // The last lesson lets the writer plan their own way (the tiles); an earlier one asks the questions.
+  if (!await waitFor(`${SHOWS('.plan-question')} || ${SHOWS('.plan-tiles')}`, 3)) return 'the card did not go on to planning';
+  await tapButton(await evaluate(SHOWS('.plan-tiles')) ? 'Start writing' : 'Skip planning');
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'Skip planning did not go to writing';
   if (!(await text('.lesson-reminder'))) return `the picked lesson ("${title}") gave no reminder on the page`;
   await press('h', 'i');

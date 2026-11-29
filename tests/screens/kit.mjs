@@ -30,7 +30,7 @@ async function toCards() {
   await tapOn('.go');
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return false;
   await tapButton('Try it in your book');
-  return waitFor(`${SHOWS('.kit-rows')} || ${SHOWS('.plan-question')} || ${SHOWS('.keyboard')}`, 3);
+  return waitFor(`${SHOWS('.kit-rows')} || ${SHOWS('.plan-question')} || ${SHOWS('.plan-tiles')} || ${SHOWS('.keyboard')}`, 3);
 }
 /** The card with the longest words in each deck: the hardest to fit. */
 const LONGEST = Object.fromEntries(Object.entries(cards.parts).map(([part, deck]) => [part, deck.cards.reduce((a, c) => (c.words.length > a.words.length ? c : a)).id]));
@@ -222,8 +222,9 @@ export async function tryKitFits() {
       if (problem) return problem;
       await tapButton('Start writing');
     } else if (await evaluate(SHOWS('.kit-rows'))) return `${lesson.id}: story cards with no rows`;
-    if (!await waitFor(SHOWS('.plan-question') + ' || ' + SHOWS('.keyboard'), 3)) return `${lesson.id}: Start writing went nowhere`;
+    if (!await waitFor(SHOWS('.plan-question') + ' || ' + SHOWS('.plan-tiles') + ' || ' + SHOWS('.keyboard'), 3)) return `${lesson.id}: Start writing went nowhere`;
     if (await evaluate(SHOWS('.plan-question'))) await tapButton('Skip planning');
+    if (await evaluate(SHOWS('.plan-tiles'))) await tapButton('Start writing'); // "Plan your own way" (lessons 20 to 24)
     if (!await waitFor(SHOWS('.kit-strip'), 3)) return `${lesson.id}: no kit line on the page`;
     // Every kit page, full of words; the longest card words on it.
     await press('h', 'i'); // a book with no cards picked is only saved once it has words
