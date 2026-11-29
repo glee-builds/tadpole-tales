@@ -212,7 +212,9 @@ export async function tryBackup() {
   if (JSON.stringify(texts) !== '["A snail raced a leaf.","Two fish had a party."]') return `after restoring the books are ${JSON.stringify(texts)}`;
   if (await evaluate(`(async () => { ${STORE} return store.getSetting('author'); })()`) !== 'Pip') return 'the name did not come back';
   const progress = await evaluate(`(async () => { ${STORE} return JSON.stringify(await store.getSetting('progress')); })()`);
-  if (progress !== '{"lessonsOpened":3,"lastFinished":42}') return `restoring onto a device with progress gave ${progress}`;
+  // The backup has the old count (3) and the device 1: three lessons open by id, two done, the backup's last book.
+  const opened = (prefix) => Object.keys(JSON.parse(progress)).filter((key) => key.startsWith(prefix)).length;
+  if (opened('lesson-') !== 3 || opened('done-') !== 2 || JSON.parse(progress).lastFinished !== 42 || progress.includes('lessonsOpened')) return `restoring onto a device with progress gave ${progress}`;
 
   // Restoring the same file again adds nothing.
   said = await restoreFrom(file);
