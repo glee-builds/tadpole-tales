@@ -76,9 +76,9 @@ Do this with a book or two on the **phone**, and none (or different ones) on the
 4. If the iPad already had books, check that none of them changed or went missing. Restoring only adds books.
 5. Restore the same file a second time. No book should appear twice.
 
-## 10. Stickers (from Phase 2)
+## 10. Stickers (from Phase 2; changed 2026-11-29)
 
-Open a book and go to its picture.
+The page screen is for writing: there is no **Write** / **Picture** switch any more, and its small picture can't be tapped. Pictures are changed at the end, in **✓ Finish**, on the step "Fix up your pictures (optional)" (just after the title). Open a book, tap **✓ Finish**, tap **Skip** on the title, and use that step for these checks.
 
 1. Tap a sticker in the tray. It appears on the picture.
 2. Drag it with one finger. It follows your finger and stays inside the picture.
@@ -89,8 +89,19 @@ Open a book and go to its picture.
 7. Scroll through every tab and look for an empty box or a question mark instead of a picture. If you see one, note the tab and where it was: that sticker is too new for this device.
 8. Tap **🏞️ Scenes**, then **Forest**. The forest fills the picture behind the stickers, and Forest gets a purple ring and a ✓. Your stickers are still on top and can still be dragged.
 9. Try a few more scenes (Space, Under the sea, Castle). Each one fills the whole picture, with no gap or white edge.
-10. Tap **Write** at the top. The small picture shows the same scene. Go to another page: it has no scene until you pick one there.
-11. Go back to Picture, tap **🏞️ Scenes**, then **No scene**. The scene goes away and the stickers stay.
+10. Tap **Next ›** at the bottom: the next page's picture shows, with its words under it (in place of "Tap a sticker to change it"). Tap **‹ Prev** to come back.
+11. Tap **🏞️ Scenes**, then **No scene**. The scene goes away and the stickers stay.
+12. The button at the top right reads **Skip** until something is changed, then **✓ Done**. Tap it and finish the other steps. Open the book again with **✎ Edit**: the page screen's small picture shows the same stickers and scene.
+
+## 10a. Pictures from the words (2026-11-29)
+
+1. Make a new book. On page 1 type "a cat at the beach". The small picture above the words stays as it was while typing.
+2. Tap **Next ›**, then **‹ Prev**. Page 1's small picture now has a cat and a beach umbrella, with the beach behind them. The stickers sit apart, not on top of each other.
+3. Add "with a dog" and tap **←** to go back to the bookshelf. Open the book again: the dog has joined the picture (3 stickers at most).
+4. On page 2 type "the moon" and tap **✓ Finish** straight away. On "Fix up your pictures", tap **Next ›**: page 2 has the moon.
+5. On page 1, tap a sticker and **Remove**, then **✓ Done**. The cover step starts with page 1's picture.
+6. Tap **✎ Edit** on the shelf, add "and a frog" to page 1, and tap **Next ›**. Page 1's picture does not change: a picture the writer changed is never made again.
+7. Words that match nothing (for example "The end.") give no picture. Try a few words a story might use (dog, rain, rocket, princess, pizza) and note any that should have a sticker but didn't.
 
 ## 11. Read to me (from Phase 2)
 
@@ -105,8 +116,9 @@ Open a book you wrote in and tap **✓ Finish** at the top right.
 
 1. The first question is "What's your book called?". Type a title. The button reads **Skip** while the box is empty, and **Next ›** once something is there.
 2. Tap **Next ›**. The next question is "What's your author name?". It is asked only the first time: once a name is saved, this step is left out. Type a name, or tap **Skip**.
-3. Next is "Add stickers to your cover". Tap stickers from the tray, or tap **🏞️ Scenes** and pick one for behind the title's picture, or tap **Skip** to leave the cover plain. With only a scene, the button reads **Next ›**.
-4. Tap **Next ›** (or **Skip**). The steps after the cover are in sections 13 to 15.
+3. Next is "Fix up your pictures (optional)", one page at a time: each page's picture was made from its words. Change any of them with the tray (section 10), or tap **Skip** to keep them.
+4. Next is "Add stickers to your cover". It starts with the first page's picture (if a page has one). Tap stickers from the tray, or tap **🏞️ Scenes** and pick one for behind the title's picture, or tap **Skip**. With only a scene, the button reads **Next ›**.
+5. Tap **Next ›** (or **Skip**). The steps after the cover are in sections 13 to 15.
 
 ## 13. After Finish: hear your book, the self-check, make it better
 
@@ -132,15 +144,14 @@ Steps (phone, then iPad): finish a book that has a few misspelled lowercase word
 1. The heading shows the book's title. A card gives a kind line about the page your self-check tapped (or "You finished your book. You're an author!"), with "Read it to someone!" under it.
 2. Tap **✓ Done**. The shelf shows "🎉 Your book is on the shelf!", and the book is marked **✓ Finished**.
 
-## 16. Moving a page (from Phase 2)
+## 16. Moving a page (from Phase 2; moved to Finish 2026-11-29)
 
 Open a book with at least three pages.
 
-1. Tap **🖼 Picture** at the top.
+1. Tap **✓ Finish**, then **Skip** on the title. "Fix up your pictures" shows page 1; tap **Next ›** at the bottom to go to page 2.
 2. On page 2, tap **Move ▶** (the tinted button at the top). The page moves to the next place, and its number at the top changes to match. Its words and stickers move with it.
 3. Tap **◀ Move** to move it back. On the first page **◀ Move** can't be tapped; on the last page, **Move ▶** can't be. The **‹ Prev** and **Next ›** buttons at the bottom only go to another page; they never move one.
-4. Go to the last page and tap **Next ›** at the bottom. A new empty page opens, as **+ Add page** would. On that empty page, **Next ›** only wiggles.
-5. Tap **✏️ Write** at the top to go back to the words.
+4. Finish the other steps, open the book with **✎ Edit**, go to the last page and tap **Next ›** at the bottom. A new empty page opens, as **+ Add page** would. On that empty page, **Next ›** only wiggles.
 
 ## 17. Reading stops (from Phase 2)
 
@@ -154,7 +165,7 @@ Open a finished book and tap **🔊 Read to me** so it starts reading.
 
 Use a book with stickers on a page, that the iPad does not have yet.
 
-1. On the phone, open that book, tap **🖼 Picture**, and note one sticker and where it sits (for example, top left).
+1. On the phone, open that book and note one sticker in a page's small picture and where it sits (for example, top left).
 2. On the phone, open the grown-up page and tap **Back up all books**. Save the file somewhere both devices can reach.
 3. On the iPad, press and hold **For grown-ups**, tap **Restore from a file…**, and pick the file. Open the same book.
 4. The same sticker should sit in the same place, at the same size, on the same page, on both devices.
@@ -220,10 +231,12 @@ Version of iOS / iPadOS: phone ______  iPad ______   Phase: ______   Date: _____
 | Stickers: two taps, bigger, smaller, remove (Phase 2) | | | |
 | Sticker tabs: swipe, tap, every sticker shows (no empty boxes) | | | |
 | Scenes: pick, fills the picture, stickers on top, No scene | | | |
-| Scenes: Write mode, reading view, shelf cover, finish cover | | | |
+| Scenes: page screen, reading view, shelf cover, finish cover | | | |
+| Pictures from the words: made on leaving a page, follow new words, never over the writer's (2026-11-29) | | | |
+| Fix up your pictures: Prev, Next, Skip keeps them, Done (2026-11-29) | | | |
 | Read to me: hear it, underline, Stop (Phase 2) | | | |
 | Underline follows: sentence / word | | | |
-| Finish: title, author name, cover, Skip on each step (Phase 2) | | | |
+| Finish: title, pictures, author name, cover (starts with page 1's picture), Skip on each step | | | |
 | Hear your book: Read to me, Stop, Next | | | |
 | Self-check: a tap is marked, nothing red or wrong | | | |
 | Self-check: "I don't have one yet", Carry on, Go back and add it | | | |

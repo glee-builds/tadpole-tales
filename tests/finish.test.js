@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { finishLesson, lessonPlan, kindWords, stepsFor } from '../src/finish.js';
+import { finishLesson, lessonPlan, kindWords, stepsFor, firstPicture } from '../src/finish.js';
 import { currentLesson } from '../src/lessons.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/lessons.json', import.meta.url), 'utf8'));
@@ -76,8 +76,23 @@ test('the kind message names the first tapped page, else says the book is finish
 });
 
 test('the steps: as before lessons without the wording; then hear, check, job, polish, kind', () => {
-  assert.deepEqual(stepsFor('', null, null), ['title', 'name', 'cover']);
-  assert.deepEqual(stepsFor('pip', null, null), ['title', 'cover']);
-  assert.deepEqual(stepsFor('pip', data, { check: {}, job: 'x' }), ['title', 'cover', 'hear', 'check', 'job', 'polish', 'kind']);
-  assert.deepEqual(stepsFor('pip', data, { check: null, job: null }), ['title', 'cover', 'hear', 'polish', 'kind']);
+  assert.deepEqual(stepsFor('', null, null), ['title', 'pictures', 'name', 'cover']);
+  assert.deepEqual(stepsFor('pip', null, null), ['title', 'pictures', 'cover']);
+  assert.deepEqual(stepsFor('pip', data, { check: {}, job: 'x' }), ['title', 'pictures', 'cover', 'hear', 'check', 'job', 'polish', 'kind']);
+  assert.deepEqual(stepsFor('pip', data, { check: null, job: null }), ['title', 'pictures', 'cover', 'hear', 'polish', 'kind']);
+});
+
+test('"Fix up your pictures" comes straight after the title, before the author name and the cover', () => {
+  for (const steps of [stepsFor('', null, null), stepsFor('pip', data, { check: {}, job: 'x' })]) {
+    assert.equal(steps.indexOf('pictures'), steps.indexOf('title') + 1);
+    assert.ok(steps.indexOf('pictures') < steps.indexOf('cover'));
+  }
+});
+
+test('a new cover starts with the first page picture that has stickers or a scene', () => {
+  const frog = [{ id: 'frog', x: 0.5, y: 0.55, size: 2 }];
+  const page = (stickers, scene) => ({ id: 'p', text: 'x', stickers, ...(scene && { scene }) });
+  assert.equal(firstPicture({ pages: [page([]), page([])] }), null);
+  assert.deepEqual(firstPicture({ pages: [page(frog)] }), { stickers: frog, scene: null });
+  assert.deepEqual(firstPicture({ pages: [page([]), page([], 'beach'), page(frog)] }), { stickers: [], scene: 'beach' });
 });

@@ -43,6 +43,7 @@ const FILES = [
   'src/readaloud.js',
   'src/stickers.js',
   'src/scenes.js',
+  'src/autopicture.js',
   'src/record.js',
   'src/stickers.css',
   'data/known-words.txt',

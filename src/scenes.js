@@ -7,7 +7,7 @@
 // of styles.css, so the colors live in one place.
 //
 // The shapes are drawn on a 400 x 300 box, the picture's own 4:3 shape, so a
-// scene scales with the picture: in Picture mode, the small Write-mode
+// scene scales with the picture: in "Fix up your pictures", the page screen's small
 // picture, the reading view and on covers it looks the same.
 //
 // A page or cover stores only the scene's id (`page.scene`, `cover.scene`);
@@ -203,6 +203,25 @@ export const SCENES = [
     ],
   },
 ];
+
+/**
+ * Words on a page that pick a scene for its automatic picture (src/autopicture.js):
+ * plain lowercase whole words, the scene's id first. The first of these words on the page wins.
+ */
+export const SCENE_WORDS = {
+  forest: ['forest', 'forests', 'woods', 'jungle'],
+  beach: ['beach', 'beaches', 'seaside', 'sand', 'sandcastle'],
+  sea: ['sea', 'ocean', 'underwater', 'reef'],
+  space: ['space', 'planet', 'planets', 'astronaut', 'astronauts', 'galaxy', 'mars'],
+  city: ['city', 'town', 'street', 'streets'],
+  farm: ['farm', 'farmer', 'barn'],
+  snow: ['snow', 'snowy', 'winter', 'icy'],
+  night: ['night', 'nighttime', 'midnight', 'tonight', 'dark'],
+  desert: ['desert', 'dunes'],
+  school: ['school', 'classroom', 'teacher'],
+  home: ['home', 'bedroom', 'kitchen'],
+  castle: ['castle', 'palace', 'kingdom'],
+};
 
 /** Every scene id, for book.js to check a saved one. */
 export const SCENE_IDS = new Set(SCENES.map((scene) => scene.id));

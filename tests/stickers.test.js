@@ -34,10 +34,26 @@ test('about 300 stickers, and no emoji twice', () => {
   assert.equal(new Set(emoji).size, emoji.length);
 });
 
-test('every sticker has id, group, label and emoji, and no src', () => {
+test('every sticker has id, group, label and emoji (and words for the automatic picture), and no src', () => {
   for (const s of stickers) {
-    assert.deepEqual(Object.keys(s).sort(), ['emoji', 'group', 'id', 'label']);
+    assert.deepEqual(Object.keys(s).filter((key) => key !== 'words').sort(), ['emoji', 'group', 'id', 'label']);
     for (const key of ['id', 'group', 'label', 'emoji']) assert.ok(s[key] && typeof s[key] === 'string', `${s.id}.${key}`);
+  }
+});
+
+test('sticker words: plain lowercase words (one or two), never on two stickers, on most stickers', () => {
+  const seen = new Map();
+  for (const s of stickers.filter((one) => 'words' in one)) {
+    assert.ok(Array.isArray(s.words) && s.words.length > 0, `${s.id}.words`);
+    for (const word of s.words) {
+      assert.match(word, /^[a-z]+( [a-z]+)?$/, `${s.id}: "${word}"`);
+      assert.ok(!seen.has(word), `"${word}" is on ${seen.get(word)} and ${s.id}`);
+      seen.set(word, s.id);
+    }
+  }
+  assert.ok(stickers.filter((s) => s.words).length >= 250, 'most stickers have words');
+  for (const id of ['dog', 'cat', 'fish', 'rain', 'sun', 'tree', 'house', 'frog', 'dragon', 'rocket']) {
+    assert.ok(stickers.find((s) => s.id === id).words.includes(id), `${id} is matched by its own name`);
   }
 });
 
