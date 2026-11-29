@@ -55,6 +55,7 @@
     "pages": [
       {
         "text": "Pip was a small green frog with very long legs. Pip could hop higher than anyone at the pond.",
+        "drawing": "assets/stories/pip-can-hop-1.svg",
         "scene": "pond",
         "stickers": [
           { "id": "butterfly", "x": 0.84, "y": 0.36, "size": 0.5 },
@@ -66,6 +67,7 @@
       },
       {
         "text": "One day, a red ball flew up into a tall tree. The ducks could not reach it. The turtle could not reach it.",
+        "drawing": "assets/stories/pip-can-hop-2.svg",
         "scene": "pond",
         "stickers": [
           { "id": "tree", "x": 0.6, "y": 0.48, "size": 2.6 },
@@ -77,6 +79,7 @@
       },
       {
         "text": "Pip took a big hop and got the ball down. Everyone cheered for Pip!",
+        "drawing": "assets/stories/pip-can-hop-3.svg",
         "scene": "pond",
         "stickers": [
           { "id": "party-popper", "x": 0.22, "y": 0.28, "size": 0.8, "flip": true },
@@ -101,6 +104,7 @@
     "pages": [
       {
         "text": "On the first snowy morning of winter, Lu stood on the big hill behind the school. Everything was white and quiet.",
+        "drawing": "assets/stories/lu-snow-day-1.svg",
         "scene": "snow",
         "stickers": [
           { "id": "sun-and-cloud", "x": 0.86, "y": 0.13, "size": 0.6 },
@@ -112,6 +116,7 @@
       },
       {
         "text": "Lu sat on a red sled. Whoosh! Down the hill Lu went, faster and faster.",
+        "drawing": "assets/stories/lu-snow-day-2.svg",
         "scene": "snow",
         "stickers": [
           { "id": "evergreen", "x": 0.86, "y": 0.42, "size": 0.7 },
@@ -123,6 +128,7 @@
       },
       {
         "text": "At the bottom, Lu laughed and laughed. Then Lu ran back up the hill to go again.",
+        "drawing": "assets/stories/lu-snow-day-3.svg",
         "scene": "snow",
         "stickers": [
           { "id": "evergreen", "x": 0.9, "y": 0.44, "size": 0.7 },
@@ -145,6 +151,7 @@
     "pages": [
       {
         "text": "Tam was a puppy with floppy ears. One sunny day at the park, Tam had a big red balloon.",
+        "drawing": "assets/stories/tams-red-balloon-1.svg",
         "scene": "park",
         "stickers": [
           { "id": "tree", "x": 0.88, "y": 0.5, "size": 1 },
@@ -156,6 +163,7 @@
       },
       {
         "text": "Then the wind pulled the balloon away! It got stuck high in a tree.",
+        "drawing": "assets/stories/tams-red-balloon-2.svg",
         "scene": "park",
         "stickers": [
           { "id": "wind", "x": 0.12, "y": 0.42, "size": 1 },
@@ -168,6 +176,7 @@
       },
       {
         "text": "A kind owl flew up and brought it back. Tam wagged and wagged.",
+        "drawing": "assets/stories/tams-red-balloon-3.svg",
         "scene": "park",
         "stickers": [
           { "id": "tree", "x": 0.86, "y": 0.46, "size": 2 },
@@ -191,6 +200,7 @@
     "pages": [
       {
         "text": "Pip was a small frog in a quiet pond. Every night, Pip looked up at the twinkly stars. Pip loved them.",
+        "drawing": "assets/stories/pip-and-the-stars-1.svg",
         "scene": "night",
         "stickers": [
           { "id": "glowing-star", "x": 0.3, "y": 0.18, "size": 0.6 },
@@ -202,6 +212,7 @@
       },
       {
         "text": "Pip wanted to see the stars up close. How many were there? Nobody in the pond knew. Pip had to find out!",
+        "drawing": "assets/stories/pip-and-the-stars-2.svg",
         "scene": "night",
         "stickers": [
           { "id": "star", "x": 0.15, "y": 0.14, "size": 0.4 },
@@ -214,6 +225,7 @@
       },
       {
         "text": "Pip climbed the tallest tree. The stars were still far away. A kind owl offered a ride. Pip felt a bit scared, but brave too.",
+        "drawing": "assets/stories/pip-and-the-stars-3.svg",
         "scene": "night",
         "stickers": [
           { "id": "star", "x": 0.15, "y": 0.14, "size": 0.4 },
@@ -225,6 +237,7 @@
       },
       {
         "text": "Up they flew, past the clouds. The stars sparkled all around. Pip counted and counted, and smiled all night long.",
+        "drawing": "assets/stories/pip-and-the-stars-4.svg",
         "scene": "night",
         "stickers": [
           { "id": "cloud", "x": 0.16, "y": 0.74, "size": 1.2 },
@@ -249,6 +262,7 @@
     "pages": [
       {
         "text": "Mo the bear was sick in bed all week. Tam the rabbit felt sad for Mo. Tam wanted to cheer Mo up, so Tam baked a carrot cake.",
+        "drawing": "assets/stories/a-cake-for-mo-1.svg",
         "scene": "home",
         "stickers": [
           { "id": "bed", "x": 0.3, "y": 0.72, "size": 1.6 },
@@ -260,6 +274,7 @@
       },
       {
         "text": "Tam carried the cake to the river. But the little bridge had washed away! Tam felt so worried. How could a rabbit get across?",
+        "drawing": "assets/stories/a-cake-for-mo-2.svg",
         "scene": "pond",
         "stickers": [
           { "id": "cottage", "x": 0.82, "y": 0.42, "size": 0.8 },
@@ -271,6 +286,7 @@
       },
       {
         "text": "Tam tried hopping on the stones, but the cake wobbled. Then a big turtle swam up. The turtle let Tam ride across, cake and all!",
+        "drawing": "assets/stories/a-cake-for-mo-3.svg",
         "scene": "pond",
         "stickers": [
           { "id": "cottage", "x": 0.85, "y": 0.4, "size": 0.8 },
@@ -282,6 +298,7 @@
       },
       {
         "text": "Mo opened the door and grinned a big bear grin. Tam felt warm and proud inside. They shared the cake with the turtle.",
+        "drawing": "assets/stories/a-cake-for-mo-4.svg",
         "scene": "home",
         "stickers": [
           { "id": "door", "x": 0.18, "y": 0.55, "size": 2 },
