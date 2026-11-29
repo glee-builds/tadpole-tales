@@ -13,6 +13,8 @@
 // this screen open. `lessons` is loadLessonData() (lesson-screens.js), null without the files. Every step saves as it goes (through onBook and onAuthor),
 // so closing the app at any step loses nothing. Each step can be skipped.
 // Nothing here says right or wrong: a self-check tap is only marked.
+// The writer's own book (isOwnBook in book.js) has no lesson: after the cover it has
+// "Hear your book", the spelling check and the kind message, and no self-check or job.
 //
 //   showFinish(screen, { book, author, lessons, progress, onBook(book), onAuthor(name), onWrite(), onDone() })
 
@@ -23,7 +25,7 @@ import { showReading } from './reading.js';
 import { showPolish, namesFrom } from './polish-screen.js';
 import { canSpeak, voiceMissing } from './voice.js';
 import { getSetting, setSetting, saveNow } from './store.js';
-import { TITLE_LIMIT, setTitle, setCoverStickers, setCoverScene, setPageStickers, setPageScene, movePage } from './book.js';
+import { TITLE_LIMIT, isOwnBook, setTitle, setCoverStickers, setCoverScene, setPageStickers, setPageScene, movePage } from './book.js';
 import { currentLesson, openLessonAfterFinish, selfCheckFor, jobFor, praiseFor, sentencesOf } from './lessons.js';
 import { fixMoves } from './ownway.js';
 
@@ -34,9 +36,11 @@ const HAS_SOUND = /[\p{L}\p{N}]/u; // a "sentence" that is only "..." can't be t
 /**
  * At "Finish": the book's lesson id (kept if it has one, else the current
  * lesson's; null when every lesson is done) and the progress with the next
- * lesson open. A book finished before (opened again with Edit) opens none.
+ * lesson open. A book finished before (opened again with Edit) opens none, and so
+ * does the writer's own book (isOwnBook): it has no lesson and never moves the lessons on.
  */
 export function finishLesson(book, progress, lessons) {
+  if (isOwnBook(book)) return { lesson: null, progress };
   if (book.finished) return { lesson: book.lesson ?? null, progress };
   return {
     lesson: book.lesson ?? currentLesson(progress, lessons)?.id ?? null,
@@ -50,7 +54,7 @@ export function finishLesson(book, progress, lessons) {
  * Throws if the progress can't be saved.
  */
 export async function startFinish(book, data) {
-  if (!data) return {};
+  if (!data || isOwnBook(book)) return {}; // the writer's own book: no lesson, and the progress is not read or saved
   const progress = await getSetting('progress');
   const done = finishLesson(book, progress, data.lessons);
   if (done.progress !== progress) await setSetting('progress', done.progress);
@@ -65,9 +69,10 @@ export async function startFinish(book, data) {
  * The self-check asks about the lesson's own idea; the spiral check (the lesson's
  * `spiral`, from lesson 2 on) asks the self-check of an earlier lesson, so old
  * ideas come back. Only tips of lessons up to the book's own can choose the job.
+ * The writer's own book has none of them.
  */
 export function lessonPlan(lessons, book, progress) {
-  const at = lessons.findIndex((one) => one.id === book.lesson);
+  const at = isOwnBook(book) ? -1 : lessons.findIndex((one) => one.id === book.lesson);
   const lesson = lessons[at] ?? null;
   const back = lesson && lessons.slice(0, at).find((one) => one.id === lesson.spiral); // only an earlier lesson
   return {

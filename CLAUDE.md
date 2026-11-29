@@ -23,7 +23,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 - **Writing:** the writer makes up the story and writes the words themself. Spelling never interrupts writing. Offering spelling corrections is only ever at the end of a book.
 - **No grammar:** grammar and punctuation are never taught, checked, or corrected.
 - **No AI** in the app for now.
-- **Pictures:** stickers only. No freehand drawing. Writing comes first: a page's picture is made from its words when the writer leaves the page (`src/autopicture.js`), and changed by hand only at the end, in Finish's "Fix up your pictures".
+- **Pictures:** stickers only. No freehand drawing. Writing comes first: a page's picture is made from its words when the writer leaves the page (`src/autopicture.js`), and in a lesson book changed by hand only at the end, in Finish's "Fix up your pictures". The writer's own book ("✏️ My own book", `own: true`, no lesson) can also change a page's picture while writing, with "🎨 Picture".
 
 ## Design rules
 
@@ -53,7 +53,7 @@ data/examples.json       the example story for each lesson, with its "Find it" p
 data/story-cards.json    the story card decks (who, where, what happens ... with emoji, stickers, scenes) and the Story cards screen's words
 data/known-words.txt     words Polish never questions (built by tools/build-words.mjs); data/extra-known.txt: everyday words it lacks (ok, gonna, wifi); data/common-words.txt: the only words Polish may suggest
 tools/build-words.mjs    rebuilds data/known-words.txt
-src/app.js               starts the app; draws the bookshelf and the page screen (words, keys, a small picture);
+src/app.js               starts the app; draws the bookshelf (Next lesson, My own book) and the page screen (words, keys, a small picture; 🎨 Picture in the writer's own book);
                          picks the other screens by location.hash
 src/ui.js                small helpers: make, button, plural, tapScale (taps under tablet zoom), the "not saved" mark (saveMark)
 src/typing.js            the writer's text and cursor, as plain functions
@@ -87,7 +87,7 @@ src/finish.js            after Finish (showFinish): title, "Fix up your pictures
 src/grownup.js           the grown-up page, one function per section: device check, Tell it switch, backup and restore, books, start over
 src/record.js            Tell it: recording a page (start, stop, isSupported, the 2-minute limit), playing it back, its row on the page screen (mountTellIt)
 tests/                   tests for the plain functions (node --test) and tests/screens.mjs (a real browser; its checks are in tests/screens/, `page-fit.mjs` tries every mix of the page screen's parts)
-docs/                    decisions.md (the decisions log), phase-1-plan.md (task notes), device-checks.md (the owner's checklist), lesson-wording-review*.md (wording for the owner to approve)
+docs/                    decisions.md (the decisions log), phase-1-plan.md (task notes), device-checks.md (the owner's checklist), lesson-wording-review*.md (wording for the owner to approve, including -own-book.md)
 .github/                 the tests workflow and the pull request template
 README.md                what the app does and how to run it and the tests
 .gitignore               files Git ignores (backup files hold the writer's books)
