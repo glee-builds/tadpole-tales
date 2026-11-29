@@ -29,7 +29,7 @@ import { loadLessonData, drawLessonRoute, lessonBar, kitFor, questionsOf, planni
 import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas, kitSeed } from './kit.js';
 import { isScene } from './scenes.js';
 import { lessonsRow, showLessons, showCurrent } from './lessons-screen.js';
-import { currentLesson, pickOptions, withPickedLesson } from './lessons.js';
+import { currentLesson, pickOptions, withPickedLesson, bookFrom } from './lessons.js';
 import { setPlanAnswer, ideaCards } from './plan.js';
 import { tellItOn, mountTellIt } from './record.js';
 import { collectionOf } from './gifts.js';
@@ -92,6 +92,8 @@ function bookCard(book, lessons) {
     ? make('span', 'card-status', '✓ Finished')
     : make('span', 'card-status keep-going', '✎ Keep going'));
   info.append(make('span', 'card-pages', plural(book.pages.length, 'page')));
+  const from = bookFrom(book, lessons);
+  if (from) info.append(make('span', 'card-from', from));
   // A finished book opens to read; "Edit" opens its pages to change (Finish then asks for the title and cover again).
   if (book.finished) card.append(button('pill card-edit', '✎ Edit', () => { location.hash = `book/${book.id}/0`; }));
   return card;
