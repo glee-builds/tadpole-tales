@@ -4,7 +4,7 @@
 // no-lessons case (those two files are missing: the app behaves as it did before lessons).
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
 
-import { evaluate, waitFor, settle, HOME, open, press, typed, tapOn, tapButton, noFields, fitProblem, STORE, saveNow, shot, lessonFiles } from './lib.mjs';
+import { evaluate, waitFor, settle, HOME, open, press, typed, tapOn, tapButton, noFields, fitProblem, STORE, saveNow, shot, lessonFiles, tryItInYourBook } from './lib.mjs';
 import { tryTeachPath } from './teach.mjs';
 
 const text = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? null`);
@@ -50,7 +50,8 @@ export const tryLessons = withKits(async () => {
   for (const part of ['Beginning, middle, end', 'Every story starts', 'Before', 'Dot planted a seed.', 'After', 'At last, a tall sunflower grew!']) {
     if (!card.includes(part)) return `the lesson card lacks "${part}"`;
   }
-  if (await evaluate(`!document.querySelector('.back') || ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('Learn it with Tadpole')) || ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('Try it in your book'))`)) return 'the card lacks its buttons';
+  if (await evaluate(`!document.querySelector('.back') || ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('Learn it with Tadpole')) `)) return 'the card lacks its buttons';
+  if (await evaluate(`[...document.querySelectorAll('button')].some((b) => b.offsetParent !== null && b.textContent.includes('Try it in your book'))`)) return 'a new book\'s card offers "Try it in your book" before the lesson (the book comes at the end of Together)';
   if (await evaluate(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Look at an example'))`)) return 'the card still offers "Look at an example" (Watch Tadpole shows it)';
   if (await evaluate(`[...document.querySelectorAll('.lesson-step')].map((s) => s.textContent).join('|')`) !== '👀 Watch|🤝 Together|✏️ Your book') return 'the card does not show the three steps';
   if (await fitProblem()) return `the lesson card: ${await fitProblem()}`;
@@ -89,7 +90,7 @@ export const tryLessons = withKits(async () => {
   await freshAtPlanning();
   await tapOn('.go');
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return 'lesson 5: no lesson card';
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   if (!await waitFor(`document.querySelector('.plan-question')?.textContent === 'Who is in your story? Give them a name.'`, 3)) return 'planning did not start with the first question';
   if (!await noFields()) return 'a text field on the planning screen';
   if (await fitProblem()) return `planning: ${await fitProblem()}`;
@@ -131,7 +132,7 @@ export const tryLessons = withKits(async () => {
   // The reminder opens the lesson card; "Try it in your book" comes back to this page.
   await tapOn('.lesson-reminder');
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 5'`, 3)) return 'the reminder did not open the lesson card';
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'Try it did not return to the page';
   if (await typed() !== 'hi') return `the page holds "${await typed()}" after the lesson card`;
   return '';
@@ -144,7 +145,7 @@ export const tryLessonPaths = withKits(async () => {
   // "Skip planning": straight to writing, no idea cards, and no book saved until something is written.
   await tapOn('.go');
   await waitFor(SHOWS('.lesson-card'), 3);
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   await waitFor(SHOWS('.plan-question'), 3);
   await tapButton('Skip planning');
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'Skip planning did not go to writing';
@@ -158,7 +159,7 @@ export const tryLessonPaths = withKits(async () => {
   // All five questions: the last says "Start writing"; the answers are on the book, cut to 40 characters.
   await tapOn('.go');
   await waitFor(SHOWS('.lesson-card'), 3);
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   for (let i = 0; i < 4; i++) {
     await waitFor(`document.querySelector('.plan-count')?.textContent === 'Idea ${i + 1} of 5'`, 3);
     if (i === 0) await press(...'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopq'.split('')); // 43 letters
@@ -270,7 +271,7 @@ export async function tryPlanAfterLessons() {
   await tapOn('.pick-lesson', lessonCount - 1);
   if (!await waitFor(SHOWS('.lesson-card'), 3)) return 'picking a lesson did not show its card';
   const title = await text('.lesson-title');
-  await tapButton('Try it in your book');
+  await tryItInYourBook();
   // The last lesson lets the writer plan their own way (the tiles); an earlier one asks the questions.
   if (!await waitFor(`${SHOWS('.plan-question')} || ${SHOWS('.plan-tiles')}`, 3)) return 'the card did not go on to planning';
   await tapButton(await evaluate(SHOWS('.plan-tiles')) ? 'Start writing' : 'Skip planning');

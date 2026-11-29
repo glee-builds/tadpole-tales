@@ -176,6 +176,7 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
     example: steps.includes('watch') ? null : example, // "Watch Tadpole" already shows the example
     steps,
     done: from === 'shelf' ? 'Done' : null,
+    learnFirst: from === 'new', // a new book: the book comes at the end of the lesson, after Watch and Together
     onBack: () => go(page !== null ? `book/${bookId}/${page}` : lessonsScreen ? 'lessons' : ''),
     onExample: () => go(`example/${bookId}/${lesson.id}/${from}`),
     onLearn: () => toStep(stepAfter(steps, 'card')),
@@ -200,7 +201,7 @@ function showPick(root, { options, messages, onPick, onBack }) {
 
 const STEP_NAMES = { watch: '👀 Watch', together: '🤝 Together' };
 
-function showLessonCard(root, { lesson, example, steps = [], done, onBack, onExample, onLearn, onTry }) {
+function showLessonCard(root, { lesson, example, steps = [], done, learnFirst = false, onBack, onExample, onLearn, onTry }) {
   const top = root.appendChild(make('div', 'screen-top'));
   top.append(backButton(onBack, 'Back'), make('h1', 'screen-title', `Lesson ${lesson.number}`), make('span', 'top-balance')); // the spacer keeps the title in the middle
 
@@ -227,7 +228,7 @@ function showLessonCard(root, { lesson, example, steps = [], done, onBack, onExa
   if (example) actions.append(button('pill', '👀 Look at an example', onExample));
   if (steps.length) {
     actions.append(button('pill pill-go', '🐸 Learn it with Tadpole', onLearn));
-    actions.append(button('pill', done ? `✓ ${done}` : '✏️ Try it in your book', onTry));
+    if (!learnFirst) actions.append(button('pill', done ? `✓ ${done}` : '✏️ Try it in your book', onTry)); // a new book is reached at the end of Together
     return;
   }
   actions.append(button('pill pill-go', done ? `✓ ${done}` : '✏️ Try it in your book', onTry));

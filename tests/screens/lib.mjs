@@ -405,13 +405,31 @@ export async function shutDown() {
 }
 
 /**
+ * From a lesson card, on to the book: "Try it in your book" when the card has it (a lesson reread from a
+ * page, or one with no teaching steps); on a new book's card, "Learn it with Tadpole" and then Skip on
+ * Watch Tadpole and Let's write together, since a new book comes at the end of the lesson.
+ */
+export async function tryItInYourBook() {
+  const visible = (label) => `[...document.querySelectorAll('button')].some((b) => b.offsetParent !== null && b.textContent.includes(${JSON.stringify(label)}))`;
+  if (await evaluate(visible('Try it in your book'))) return tapButton('Try it in your book');
+  await tapButton('Learn it with Tadpole');
+  for (let step = 0; step < 3; step++) {
+    if (!await waitFor(`document.querySelector('.teach-skip') !== null || !location.hash.startsWith('#lesson/')`, 3)) return;
+    if (!await evaluate(`location.hash.startsWith('#lesson/')`)) return;
+    const before = await evaluate('location.hash');
+    await tapOn('.teach-skip');
+    await waitFor(`location.hash !== ${JSON.stringify(before)}`, 3);
+  }
+}
+
+/**
  * After "Make a new book" is tapped: click through the lesson card, the story cards and "Plan your story"
  * (or "Plan your own way", from lesson 20) to the page screen. True when the keyboard shows.
  */
 export async function reachPage() {
   for (const [shows, button] of [['.lesson-card', 'Try it in your book'], ['.kit-rows', 'Start writing'], ['.plan-question', 'Skip planning'], ['.plan-tiles', 'Start writing']]) {
     const or = shows.startsWith('.plan') ? ", .plan-question, .plan-tiles" : ''; // either way of planning shows, then the other is not coming
-    if (await waitFor(`document.querySelector('${shows}${or}') !== null || document.querySelector('.keyboard') !== null`, 3) && await evaluate(`document.querySelector('${shows}') !== null`)) await tapButton(button);
+    if (await waitFor(`document.querySelector('${shows}${or}') !== null || document.querySelector('.keyboard') !== null`, 3) && await evaluate(`document.querySelector('${shows}') !== null`)) await (shows === '.lesson-card' ? tryItInYourBook() : tapButton(button));
   }
   return waitFor('document.querySelector(".keyboard") !== null', 3);
 }
