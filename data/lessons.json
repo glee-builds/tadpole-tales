@@ -570,7 +570,7 @@
         ]
       },
       "spiral": "show-feelings",
-      "tip": null
+      "tip": { "check": "went", "job": "Find a \"went\" and try a stronger word, like ran or zoomed." }
     },
     {
       "id": "first-line",
@@ -877,6 +877,178 @@
         ]
       },
       "spiral": "three-acts",
+      "tip": null
+    },
+    {
+      "id": "title-fits",
+      "number": 21,
+      "title": "A title that fits",
+      "idea": "A good title tells a little about your story, and makes readers curious.",
+      "before": "My Story",
+      "after": "The Day the Pond Froze",
+      "tryIt": "Try it in your book: at Finish, give it a title that fits.",
+      "reminder": "What title fits your story?",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap the sentence your title is about.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "Your title fits page {page}. Readers will want to open your book!",
+      "job": "Think of one more title, then pick the one you like best.",
+      "weDo": {
+        "prompt": "Let's pick a title together! Which one fits? Pick one.",
+        "story": ["Fig the pig wanted to fly a kite.", "The wind was so strong, the kite flew away!", "Fig ran and ran, and caught it on the hill."],
+        "gap": 0,
+        "choices": [
+          { "text": "Fig and the Runaway Kite", "reply": "Runaway Kite! That tells what happens." },
+          { "text": "The Windy Day", "reply": "Windy! That fits, and makes me curious." },
+          { "text": "Catch That Kite!", "reply": "Catch it! That title is full of action." }
+        ],
+        "write": "Now you! Write one more title for it.",
+        "hint": "Fig Flies High",
+        "done": "A title that fits makes readers want to read!"
+      },
+      "kit": {
+        "cards": [],
+        "own": [],
+        "focus": ["who", "where", "wants", "problem", "tries", "solved"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who is it? What do they want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Middle: the problem and the tries.", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "End: now, what title fits?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "senses",
+      "tip": null
+    },
+    {
+      "id": "tell-it-as-i",
+      "number": 22,
+      "title": "Tell it as \"I\"",
+      "idea": "Tell the story as if you are the character. Use I, me, and my.",
+      "before": "Bo climbed the tall hill.",
+      "after": "I climbed the tall hill. My legs were tired, but I kept going!",
+      "tryIt": "Try it in your book: tell it as I, like you are the character.",
+      "reminder": "Use I, me, and my",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap a sentence that uses I or my.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "On page {page}, readers hear the story from you!",
+      "job": "Add one thing you think or feel, using I.",
+      "weDo": {
+        "prompt": "Let's write together, as I! Pick one.",
+        "story": ["I woke up and looked out the window.", "Snow covered everything!"],
+        "gap": 2,
+        "choices": [
+          { "text": "I pulled on my boots and ran outside.", "reply": "My boots! Now we are in the story." },
+          { "text": "I yelled, \"Snow day!\"", "reply": "I yelled! We can hear you." },
+          { "text": "I pressed my nose on the cold glass.", "reply": "Cold glass! I can feel it too." }
+        ],
+        "write": "Now you! What do I do next?",
+        "hint": "I made a snow angel.",
+        "done": "We told it as I. It feels like we were there!"
+      },
+      "kit": {
+        "cards": [],
+        "own": [],
+        "focus": ["who", "where", "wants", "problem", "tries", "solved"],
+        "pages": [
+          { "part": "beginning", "prompt": "Who are you? What do you want?", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "What gets in your way?", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "How do you fix it?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "show-feelings",
+      "tip": null
+    },
+    {
+      "id": "letter-or-diary",
+      "number": 23,
+      "title": "A letter or a diary",
+      "idea": "A story can be a letter to someone. Or a diary, one day at a time.",
+      "before": "Pip went to the beach and found a shell.",
+      "after": "Dear Lu, Today I went to the beach. I found a pink shell for you! Love, Pip",
+      "tryIt": "Try it in your book: write it as a letter or a diary.",
+      "reminder": "Dear ... or Day 1, Day 2",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap where it starts like a letter or a diary.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "Page {page} starts your letter or diary. What a fun shape!",
+      "job": "Add a goodbye at the end, like Love, or See you soon.",
+      "weDo": {
+        "prompt": "Let's write a diary together! Pick a Day 2.",
+        "story": ["Day 1: I planted a tiny seed.", "Day 3: A green leaf popped up!"],
+        "gap": 1,
+        "choices": [
+          { "text": "Day 2: I gave it water. Nothing yet.", "reply": "Nothing yet! Now we wait and see." },
+          { "text": "Day 2: I sang to it. Still just dirt.", "reply": "Singing! What a kind diary day." },
+          { "text": "Day 2: It rained. I checked ten times!", "reply": "Ten times! I can tell you can't wait." }
+        ],
+        "write": "Now you! Write Day 4.",
+        "hint": "Day 4: Two leaves!",
+        "done": "A diary tells a story one day at a time!"
+      },
+      "kit": {
+        "cards": [],
+        "own": [],
+        "focus": ["who", "where", "wants", "problem", "tries", "solved"],
+        "pages": [
+          { "part": "beginning", "prompt": "Start: Dear ... or Day 1.", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Next: what gets in the way?", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "End: how is it fixed?", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "who-is-in-it",
+      "tip": null
+    },
+    {
+      "id": "your-own-book",
+      "number": 24,
+      "title": "Your own book",
+      "idea": "Now you are the author! Pick the moves you love, and show them off.",
+      "before": "Dot had a dog. The dog ran away.",
+      "after": "\"Woof!\" Dot's dog dashed off with Dot's hat. Dot chased and chased, then had a clever idea.",
+      "tryIt": "Try it in your book: pick two moves you love, and show them off.",
+      "reminder": "Show off the moves you love",
+      "selfCheck": {
+        "kind": "sentence",
+        "prompt": "Tap the sentence you are most proud of.",
+        "notYet": "I don't have one yet",
+        "notYetOffer": "That's okay! Want to go back and add it?"
+      },
+      "praise": "You are proud of page {page}. You are an author!",
+      "job": "Add one more move you love to one page.",
+      "weDo": {
+        "prompt": "Let's show off together! Pick a move for the next line.",
+        "story": ["Kit had a new toy boat.", "Kit set it on the pond."],
+        "gap": 2,
+        "choices": [
+          { "text": "\"Sail away, little boat!\" Kit called.", "reply": "Talking! That's a fun move." },
+          { "text": "Splish, splash! The boat bobbed on the waves.", "reply": "A sound! I can hear the pond." },
+          { "text": "Kit's toes wiggled with joy.", "reply": "Wiggly toes! We can tell Kit is happy." }
+        ],
+        "write": "Now you! Add a move you love.",
+        "hint": "The boat zoomed away.",
+        "done": "Our story shows off lots of moves. We are authors!"
+      },
+      "kit": {
+        "cards": [],
+        "own": [],
+        "focus": ["who", "where", "wants", "problem", "tries", "solved"],
+        "pages": [
+          { "part": "beginning", "prompt": "Start with a grabby first line!", "uses": ["who", "where", "wants"] },
+          { "part": "middle", "prompt": "Show off a move you love!", "uses": ["problem", "tries"] },
+          { "part": "end", "prompt": "End with a change or a surprise.", "uses": ["solved"] }
+        ]
+      },
+      "spiral": "change-ending",
       "tip": null
     }
   ],

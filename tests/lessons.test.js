@@ -156,6 +156,17 @@ const made = (id, check) => ({ id, tip: check && { check, job: `job ${id}` }, jo
 const talk = made('talk', 'no-talking');
 const dream = made('dream', 'dream-ending');
 
+test('tip went: three "went" across the book, any case, whole words only', () => {
+  const went = made('went', 'went');
+  const opened = [made('a'), went];
+  assert.equal(tipFor(went, book('Pip went out.', 'Bo went in. Lu WENT up.'), opened).check, 'went');
+  assert.equal(tipFor(went, book('Pip went out.', 'Bo went in.'), opened), null); // only two
+  assert.equal(tipFor(went, book('Wentworth went to the went-away tree.', 'Unwent'), opened), null); // "went-away" counts once: two in all
+  assert.equal(tipFor(went, book('went went went'), [made('a')]), null); // not opened yet
+  // The real lesson: "Strong action words" has it.
+  assert.equal(byId('action-words').tip.check, 'went');
+});
+
 test('tip no-talking: fires with no speech marks and no speaking words, in any case', () => {
   const opened = [made('a'), talk];
   assert.equal(tipFor(talk, book('Pip sat.', 'Pip slept.'), opened).check, 'no-talking');
@@ -378,6 +389,7 @@ const COURSE = [
   'wants-something', 'gets-in-the-way', 'try-try-again', 'solves-it', 'review-go-1', // unit 2: what makes it go
   'senses', 'talking', 'show-feelings', 'action-words', 'first-line', 'review-life-1', // unit 3: bring it to life
   'three-acts', 'change-ending', 'two-characters', 'surprise-clue', 'review-bigger-1', // unit 4: bigger stories
+  'title-fits', 'tell-it-as-i', 'letter-or-diary', 'your-own-book', // unit 5: author's choices
 ];
 
 test('the real course: new lessons go in around the old 8, and every writer keeps their place', () => {
