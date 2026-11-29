@@ -201,6 +201,8 @@ test('a voice that never starts is skipped, and the reading starts again with th
   readAloud(['Hi. Bye.'], { sound: NOW });
   assert.equal(spoken[0].voice, ava);
   t.mock.timers.tick(START_WAIT);
+  assert.equal(spoken.length, 1); // a short wait after the cancel
+  t.mock.timers.tick(150);
   assert.equal(spoken.length, 2);
   assert.equal(spoken[1].voice, sam);
   assert.equal(spoken[1].text, 'Hi.');
@@ -234,4 +236,15 @@ test("a grown-up's chosen voice is never swapped", (t) => {
     t.mock.timers.tick(START_WAIT);
     assert.equal(spoken.length, 1);
   } finally { setChosenVoice(null); }
+});
+
+test('a voice whose first sentence ends without saying "start" is kept', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const ava = { name: 'Ava (Premium)', lang: 'en-US', localService: true, voiceURI: 'read-nostart-ava' };
+  const sam = { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 'read-nostart-sam' };
+  const { spoken } = fakeDevice({ voices: [ava, sam] });
+  readAloud(['Hi. Bye.'], { sound: NOW });
+  spoken[0].onend();
+  t.mock.timers.tick(START_WAIT);
+  assert.deepEqual(spoken.map((u) => [u.text, u.voice.name]), [['Hi.', 'Ava (Premium)'], ['Bye.', 'Ava (Premium)']]);
 });

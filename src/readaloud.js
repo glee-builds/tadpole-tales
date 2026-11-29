@@ -104,7 +104,8 @@ export function readAloud(pages, { onSentence, onWord, onDone, sound } = {}) {
         playing.delete(utterance);
         utterance.onend = utterance.onerror = null;
         synth.cancel();
-        next(0);
+        // A line spoken right after a cancel can be swallowed on iPhones: wait a moment first.
+        setTimeout(() => next(0), 150);
       }, START_WAIT);
     }
     utterance.voice = voice;
@@ -118,6 +119,7 @@ export function readAloud(pages, { onSentence, onWord, onDone, sound } = {}) {
       if (span) onWord?.(pageIndex, span.start, span.end);
     };
     utterance.onend = () => {
+      started = true; // some browsers never say "start", but a line that ended was heard
       playing.delete(utterance);
       const wait = pauseAfter(queue, i, how);
       if (wait > 0) pause = setTimeout(() => next(i + 1), wait);
