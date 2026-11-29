@@ -16,6 +16,21 @@
   --size-ink: #12705f;   /* teal text (5.9:1 on white) */
   --water: #cdeef5;
 
+  /* The sticker book (src/gift-book.css): gold, the page colors and the rainbow edge. The same colors as Lily Pad's. */
+  --star: #ffb627;
+  --page-pond: #4cb062;
+  --page-orange: #ff8a5c;
+  --page-sea: #7fcbe0;
+  --page-pink: #ff9aa2;
+  --page-purple: #7461de;
+  --page-teal: #1f9e89;
+  --rainbow-1: #ff8a5c;
+  --rainbow-2: #ffb627;
+  --rainbow-3: #4cb062;
+  --rainbow-4: #1f9e89;
+  --rainbow-5: #7b68e0;
+  --rainbow-6: #ff9aa2;
+
   /* Scene colors: the background scenes behind a picture's stickers (src/scenes.js draws them, src/stickers.css colors them). Soft, so stickers stand out. */
   --scene-sky-top: #b9e3f4;  /* a day sky, top to bottom */
   --scene-sky: #eaf7fb;

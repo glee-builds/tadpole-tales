@@ -184,7 +184,8 @@ export async function tryBackup() {
   await evaluate(`(async () => { ${STORE} await store.startOver();
     await store.saveBook(book.setPageText(book.newBook('made-up-3', 3), 0, 'A snail raced a leaf.', 3));
     await store.saveBook(book.setPageText(book.newBook('made-up-4', 4), 0, 'Two fish had a party.', 4));
-    await store.setSetting('author', 'Pip'); await store.setSetting('progress', { lessonsOpened: 3, lastFinished: 42 }); })()`);
+    await store.setSetting('author', 'Pip'); await store.setSetting('progress', { lessonsOpened: 3, lastFinished: 42 });
+    await store.setSetting('gifts', { stickers: ['0-0', '4-2'], shiny: [], rainbow: [], books: ['made-up-3'] }); })()`); // the sticker book
   await evaluate(`location.hash = 'grown-ups'`);
   if (!await waitFor(`[...document.querySelectorAll('.grownups button')].some((b) => b.textContent === 'Back up all books' && !b.disabled)`)) return 'the Back up button never became ready';
   if (!await evaluate(`document.querySelector('.grownups').textContent.includes('No backup yet.')`)) return 'the page does not say there is no backup yet';
@@ -205,7 +206,9 @@ export async function tryBackup() {
   if (!await evaluate(`[...document.querySelectorAll('.grownups > .gu-ask button')].some((b) => b.textContent === 'Back up first')`)) return 'start over does not offer a backup first';
   await tapOn('.grownups > .gu-ask .gu-danger');
   if (!await waitFor(`document.querySelector('.gu-books').textContent === 'No books yet.'`)) return 'start over did not empty the shelf';
-  await evaluate(`(async () => { ${STORE} await store.setSetting('progress', { lessonsOpened: 1 }); })()`); // a new device, one lesson opened
+  if (await evaluate(`(async () => { ${STORE} return (await store.getSetting('gifts')) !== undefined; })()`)) return 'start over did not clear the sticker book';
+  await evaluate(`(async () => { ${STORE} await store.setSetting('progress', { lessonsOpened: 1 });
+    await store.setSetting('gifts', { stickers: ['2-2'], shiny: [], rainbow: [], books: ['made-up-new'] }); })()`); // a new device, one lesson opened, one sticker
   let said = await restoreFrom(file);
   if (!said.startsWith('✓ Added 2 books.')) return `restoring said "${said}"`;
   const texts = (await savedTexts()).sort();
@@ -215,6 +218,9 @@ export async function tryBackup() {
   // The backup has the old count (3) and the device 1: three lessons open by id, two done, the backup's last book.
   const opened = (prefix) => Object.keys(JSON.parse(progress)).filter((key) => key.startsWith(prefix)).length;
   if (opened('lesson-') !== 3 || opened('done-') !== 2 || JSON.parse(progress).lastFinished !== 42 || progress.includes('lessonsOpened')) return `restoring onto a device with progress gave ${progress}`;
+  // The sticker book is merged: the device's sticker stays, the backup's come back, and so does which books gave a gift.
+  const gifts = await evaluate(`(async () => { ${STORE} return JSON.stringify(await store.getSetting('gifts')); })()`);
+  if (gifts !== JSON.stringify({ stickers: ['2-2', '0-0', '4-2'], shiny: [], rainbow: [], books: ['made-up-new', 'made-up-3'] })) return `after restoring the sticker book is ${gifts}`;
 
   // Restoring the same file again adds nothing.
   said = await restoreFrom(file);
