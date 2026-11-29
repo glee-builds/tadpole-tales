@@ -17,9 +17,13 @@
 // the writer writes every word.
 //
 // On the book: `book.kit` is { <part>: <card id> } for the cards picked, and each kit page
-// has `part` (its page part). The who card's sticker and the where card's scene are put
-// on every new kit page (the writer can change them in Picture mode).
+// has `part` (its page part). The who card's sticker and the where card's scene are the
+// seed of every kit page's automatic picture (kitSeed, autopicture.js): they are there
+// from the start, and leaving the page adds what the words say. The writer can change
+// the picture in Finish's "Fix up your pictures" step.
 // Nothing here says right or wrong.
+
+import { autoPictureFor } from './autopicture.js';
 
 /** The story parts that have a deck. A later lesson adds craft layers, never a new part. */
 export const STORY_PARTS = Object.freeze(['who', 'where', 'happens', 'wants', 'problem', 'tries', 'solved', 'ending']);
@@ -142,33 +146,36 @@ export function pickTheRest(book, kit, cards, now, random = Math.random) {
   return next;
 }
 
-/** The picture the picked cards give a kit page: { stickers, scene } (the who sticker, the where scene). */
-export function kitPicture(kit, cards, book) {
-  const picked = pickedCards(kit, cards, book);
-  const sticker = picked.who?.sticker;
-  const scene = picked.where?.scene;
-  return {
-    stickers: typeof sticker === 'string' ? [{ id: sticker, x: 0.3, y: 0.68, size: 1.5 }] : [],
-    ...(typeof scene === 'string' && { scene }),
-  };
+/**
+ * The seed a kit page's automatic picture starts from (autopicture.js): { stickers: [id], scene },
+ * the picked who card's sticker and where card's scene. Null for a page that is not a kit page
+ * (no `part`), or when no picked card has a sticker or a scene.
+ */
+export function kitSeed(cards, book, page) {
+  if (!page?.part) return null;
+  const picks = cleanKit(book?.kit) ?? {};
+  const sticker = cardOf(cards, 'who', picks.who)?.sticker;
+  const scene = cardOf(cards, 'where', picks.where)?.scene;
+  if (typeof sticker !== 'string' && typeof scene !== 'string') return null;
+  return { stickers: typeof sticker === 'string' ? [sticker] : [], ...(typeof scene === 'string' && { scene }) };
 }
 
 /**
  * The book with its pages made from the kit: one empty page per kit page, each with its `part`
- * and the picture from the picked cards. Only while no page has words, so nothing the writer
- * wrote is ever lost (then the book is returned as it is). `newId()` makes the page ids.
- * `isScene(id)` says whether a scene id is known (scenes.js), so an odd one is never stored.
+ * and the picture its seed gives (kitSeed: the who card's sticker, the where card's scene), marked
+ * `autoPicture` so leaving the page can add what the words say. Only while no page has words, so
+ * nothing the writer wrote is ever lost (then the book is returned as it is). `newId()` makes the
+ * page ids. `isScene(id)` says whether a scene id is known (scenes.js), so an odd one is never stored.
  */
 export function applyKit(book, kit, cards, now, newId, isScene = () => true) {
   if (book.pages.some((page) => page.text.trim() !== '')) return book;
-  const { stickers, scene } = kitPicture(kit, cards, book);
-  const pages = kit.pages.map((page) => ({
-    id: newId(),
-    text: '',
-    stickers: stickers.map((one) => ({ ...one })),
-    part: page.part,
-    ...(scene && isScene(scene) && { scene }),
-  }));
+  const pages = kit.pages.map((page) => {
+    const made = { id: newId(), text: '', stickers: [], part: page.part };
+    const seed = kitSeed(cards, book, made);
+    const { stickers, scene } = autoPictureFor('', [], seed && { ...seed, scene: seed.scene && isScene(seed.scene) ? seed.scene : undefined });
+    const pictured = stickers.length > 0 || Boolean(scene);
+    return { ...made, stickers, ...(scene && { scene }), ...(pictured && { autoPicture: true }) };
+  });
   return { ...book, pages, changed: now };
 }
 

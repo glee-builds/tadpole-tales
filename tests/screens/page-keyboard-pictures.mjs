@@ -1,13 +1,14 @@
-// page-keyboard-pictures.mjs: the page screen: the app's own keyboard, the picture area and its stickers,
-// and that every screen fits at the current size.
+// page-keyboard-pictures.mjs: the page screen: the app's own keyboard, the picture made from the words,
+// the picture area and its stickers (in Finish's "Fix up your pictures"), and that every screen fits at the current size.
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
 
+import { writeFileSync } from 'node:fs';
 import {
   reachPage,
   page, outside, evaluate, waitFor, frame, settle,
   HOME, open, touch, holdUntil, middleOf, press,
   typed, cursorAt, tapOn, tapButton, drag, noFields,
-  isDisabled, fitProblem, STORE, saveNow, shot,
+  isDisabled, fitProblem, STORE, saveNow, shot, openPictures,
 } from './lib.mjs';
 
 /** Open the keyboard from the home screen and try it with real taps. Returns a problem, or ''. */
@@ -134,7 +135,7 @@ const placed = () => evaluate(`(() => {
 })()`);
 const toolsShow = () => evaluate(`getComputedStyle(document.querySelector('.sticker-tools')).visibility !== 'hidden'`);
 
-/** Add, drag, size and remove stickers in the demo, with real touches. Returns a problem, or ''. */
+/** Add, drag, size and remove stickers in "Fix up your pictures", with real touches. Returns a problem, or ''. */
 export async function tryStickers() {
   await open('', HOME);
   await evaluate(`(async () => { ${STORE} await store.startOver();
@@ -143,10 +144,17 @@ export async function tryStickers() {
     await store.saveBook(book.setPageText(book.addPage(one, 1, 1000), 2, 'page c', 1000));
   })()`);
   if (!await open('#book/made-up-pic-1/0', 'document.querySelector(".keyboard") !== null')) return 'the page screen did not draw';
-  // Write mode shows a small picture; tapping it opens Picture mode, with no keyboard.
+  // The page screen is for writing: no Write | Picture switch, and the small picture is not a button.
+  if (await evaluate('document.querySelector(".mode-switch, .mode-choice, .sticker-tray") !== null')) return 'the page screen still has a way into Picture mode';
+  if (await evaluate(`document.querySelector('.picture-slot .picture').getAttribute('role')`) !== 'img') return 'the small picture is not just a picture';
   await tapOn('.picture-slot');
-  if (!await waitFor('document.querySelector(".tray-sticker .emoji") !== null', 3)) return 'tapping the small picture did not open Picture mode';
-  if (await evaluate('document.querySelector(".keyboard") !== null')) return 'the keyboard shows in Picture mode';
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  if (await evaluate('document.querySelector(".tray-sticker") !== null || location.hash !== "#book/made-up-pic-1/0"')) return 'tapping the small picture opened something';
+  // "Fix up your pictures", after the title in Finish: the sticker tray, with no keyboard.
+  if (!await openPictures('made-up-pic-1')) return '"Fix up your pictures" did not open after the title';
+  if (!await waitFor('document.querySelector(".tray-sticker .emoji") !== null', 3)) return '"Fix up your pictures" has no stickers in its tray';
+  if (await evaluate('document.querySelector(".keyboard") !== null')) return 'the keyboard shows in "Fix up your pictures"';
+  if (await evaluate(`document.querySelector('.finish-top .pill').textContent`) !== 'Skip') return 'an untouched "Fix up your pictures" should offer Skip';
   await settle();
   if (await evaluate('document.querySelectorAll("input, textarea, [contenteditable]").length')) return 'a text field is on the screen';
   const shape = await evaluate(`(() => { const box = document.querySelector('.picture').getBoundingClientRect(); return box.width / box.height; })()`);
@@ -157,6 +165,7 @@ export async function tryStickers() {
   for (let i = 0; i < 3; i++) await touch(tray.x, tray.y);
   if ((await placed()).length !== 3) return `three taps on the tray placed ${(await placed()).length} stickers`;
   if (!await toolsShow()) return 'a new sticker does not show its buttons';
+  if (await evaluate(`document.querySelector('.finish-top .pill').textContent`) !== '✓ Done') return 'a changed picture should turn Skip into Done';
 
   // Drag the top sticker 60px right and 30px down: it follows the finger (this checks the tablet zoom sums).
   const before = (await placed())[2];
@@ -202,12 +211,13 @@ export async function tryStickers() {
   if (end[11].fx < 0.85 || end[11].fy < 0.8) return `dragging past the corner left the sticker at ${end[11].fx.toFixed(2)}, ${end[11].fy.toFixed(2)}`;
 
   const beforeReload = await placed();
-  // Saved on the page: reload and see them, in Write mode's small picture and in Picture mode.
+  // Saved on the page, as the writer's own picture: reload and see them, in the page screen's small picture and in "Fix up your pictures".
   await saveNow();
+  if (await evaluate(`(async () => { ${STORE} const [one] = await store.loadBooks(); return one.pages[0].pictureByWriter === true && !('autoPicture' in one.pages[0]); })()`) !== true) return "a picture changed by hand is not marked as the writer's";
   await open('#book/made-up-pic-1/0', 'document.querySelector(".keyboard") !== null');
-  if (!await waitFor(`document.querySelectorAll('.picture .sticker').length === 12`, 3)) return `after a reload Write mode's picture has ${await evaluate(`document.querySelectorAll('.picture .sticker').length`)} stickers, not 12`;
-  if (await evaluate(`document.querySelectorAll('.picture button').length`)) return "Write mode's small picture has buttons";
-  await tapButton('Picture');
+  if (!await waitFor(`document.querySelectorAll('.picture .sticker').length === 12`, 3)) return `after a reload the page's picture has ${await evaluate(`document.querySelectorAll('.picture .sticker').length`)} stickers, not 12`;
+  if (await evaluate(`document.querySelectorAll('.picture button').length`)) return "the page screen's small picture has buttons";
+  if (!await openPictures('made-up-pic-1')) return '"Fix up your pictures" did not open again';
   await waitFor(`document.querySelectorAll('.picture .sticker').length === 12`, 3);
   const kept = await placed();
   if (kept.some((k, i) => Math.abs(k.x - beforeReload[i].x) > 2 || Math.abs(k.y - beforeReload[i].y) > 2)) return 'the stickers are not where they were after a reload';
@@ -216,11 +226,16 @@ export async function tryStickers() {
   // Move page: page 1 later puts it second, and the stickers go with it. The ends are off.
   if (!await isDisabled('◀ Move')) return 'Move earlier should be off on page 1';
   await tapButton('Move ▶');
-  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 2 of 3'`, 3)) return 'Move later did not go to page 2';
+  if (!await waitFor(`document.querySelector('.page-label')?.textContent === 'Page 2 of 3'`, 3)) return 'Move later did not go to page 2';
   if ((await placed()).length !== 12) return 'the stickers did not move with the page';
   await tapButton('Move ▶');
-  await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 3 of 3'`, 3);
+  await waitFor(`document.querySelector('.page-label')?.textContent === 'Page 3 of 3'`, 3);
   if (!await isDisabled('Move ▶')) return 'Move later should be off on the last page';
+  // Prev and Next go through the pages; their ends are off.
+  if (!await isDisabled('Next')) return 'Next should be off on the last page';
+  await tapButton('Prev');
+  if (!await waitFor(`document.querySelector('.page-label')?.textContent === 'Page 2 of 3' && document.querySelectorAll('.picture .sticker').length === 0`, 3)) return 'Prev did not show page 2';
+  if (await evaluate(`document.querySelector('.finish-top .pill').textContent`) !== '✓ Done') return 'another page lost the "Done"';
   await saveNow();
   await open('#book/made-up-pic-1/2', 'document.querySelector(".keyboard") !== null');
   const order = await evaluate(`(async () => { ${STORE} const [one] = await store.loadBooks(); return one.pages.map((p) => p.text + ':' + p.stickers.length).join(); })()`);
@@ -233,12 +248,12 @@ export async function tryStickers() {
   if (!await evaluate(`document.querySelector('.screen-title')?.textContent === 'Page 4 of 4'`)) return 'Next on an empty last page made another page';
   await tapButton('Remove');
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 3 of 3'`, 3)) return 'Remove did not take the new empty page away';
-  await tapButton('Picture');
+  if (!await openPictures('made-up-pic-1')) return '"Fix up your pictures" did not open a third time';
   await waitFor('document.querySelector(".tray-sticker") !== null', 3);
 
   const fit = await evaluate(`(() => ({
     scrolls: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
-    small: [...document.querySelectorAll('.tray-sticker, .pill, .mode-choice')].filter((b) => b.offsetParent !== null && (b.offsetWidth < 48 || b.offsetHeight < 48)).map((b) => b.textContent + b.offsetWidth + 'x' + b.offsetHeight).join(),
+    small: [...document.querySelectorAll('.tray-sticker, .pill')].filter((b) => b.offsetParent !== null && (b.offsetWidth < 48 || b.offsetHeight < 48)).map((b) => b.textContent + b.offsetWidth + 'x' + b.offsetHeight).join(),
   }))()`);
   if (fit.scrolls) return 'the page scrolls';
   if (fit.small) return `${fit.small} buttons are smaller than 48px`;
@@ -310,11 +325,10 @@ export async function tryFits() {
   const barProblem = await fitProblem();
   if (barProblem) return `with the put-back bar: ${barProblem}`;
   await shot('put-back bar', width);
-  // Picture mode, on a full page and on a page of a short book.
-  for (const [name, address] of [['picture mode', '#book/made-up-fit-1/0'], ['picture mode, last page', '#book/made-up-fit-1/1']]) {
-    if (!await open(address, 'document.querySelector(".keyboard") !== null')) return `${name} did not draw`;
-    await tapButton('Picture');
-    if (!await waitFor('document.querySelector(".tray-sticker .emoji") !== null', 3)) return `${name} did not open`;
+  // "Fix up your pictures", on a page with 12 stickers (and the "12 is the most" line) and on a page with none.
+  for (const [name, id] of [['fix up pictures', 'made-up-fit-1'], ['fix up pictures, no stickers', 'made-up-fit-3']]) {
+    if (!await openPictures(id)) return `${name} did not draw`;
+    if (!await waitFor(`document.querySelector(".tray-sticker .emoji") !== null`, 3)) return `${name} did not open`;
     await settle();
     const problem = await fitProblem();
     if (problem) return `${name}: ${problem}`;
@@ -338,9 +352,8 @@ export async function tryScenes() {
   // The shelf cover shows the cover's scene.
   if (!await open('', 'document.querySelector(".book-card") !== null')) return 'the shelf did not draw';
   if (!await waitFor('document.querySelector(".cover .picture .scene-space") !== null', 3)) return 'the shelf cover does not show its scene';
-  if (!await open('#book/made-up-scene-1/0', 'document.querySelector(".keyboard") !== null')) return 'the page screen did not draw';
-  await tapButton('Picture');
-  if (!await waitFor('document.querySelector(".tray-sticker .emoji") !== null', 3)) return 'Picture mode did not open';
+  if (!await openPictures('made-up-scene-1')) return '"Fix up your pictures" did not open';
+  if (!await waitFor('document.querySelector(".tray-sticker .emoji") !== null', 3)) return '"Fix up your pictures" has no sticker tray';
   const tabs = await evaluate(`[...document.querySelectorAll('.tray-tab')].map((tab) => ({ id: tab.dataset.tab, tall: tab.offsetHeight, on: tab.getAttribute('aria-pressed') }))`);
   if (tabs.length !== 14 || tabs[0].id !== 'scenes') return `the tray has ${tabs.length} tabs (${tabs.map((tab) => tab.id).join()}), not Scenes and 13 sticker groups`;
   if (tabs.some((tab) => tab.tall < 48)) return 'a tray tab is shorter than 48px';
@@ -367,25 +380,104 @@ export async function tryScenes() {
   await settle();
   const problem = await fitProblem();
   if (problem) return `the Scenes tab: ${problem}`;
-  await shot('picture mode, scenes', await evaluate('innerWidth'));
+  await shot('fix up pictures, scenes', await evaluate('innerWidth'));
   await saveNow();
   const saved = await evaluate(pageOf(0));
   if (saved.scene !== 'beach' || saved.stickers.length !== 1) return `the page saved ${JSON.stringify(saved.scene)} with ${saved.stickers.length} stickers`;
   if ('scene' in await evaluate(pageOf(1))) return 'the scene was saved on page 2 too';
-  // After a reload: the small picture in Write mode and the reading view show it.
+  // After a reload: the page screen's small picture and the reading view show it.
   await open('#book/made-up-scene-1/0', 'document.querySelector(".keyboard") !== null');
-  if (!await waitFor('document.querySelector(".picture-slot .scene-beach") !== null', 3)) return "Write mode's small picture does not show the scene";
+  if (!await waitFor('document.querySelector(".picture-slot .scene-beach") !== null', 3)) return "the page screen's small picture does not show the scene";
   await open('#read/made-up-scene-1', 'document.querySelector(".read-page") !== null');
   if (!await waitFor('document.querySelector(".read-art .scene-beach") !== null', 3)) return 'the reading view does not show the scene';
   // "No scene" takes it away.
-  await open('#book/made-up-scene-1/0', 'document.querySelector(".keyboard") !== null');
-  await tapButton('Picture');
-  await waitFor('document.querySelector(".tray-tab") !== null', 3);
+  if (!await openPictures('made-up-scene-1')) return '"Fix up your pictures" did not open again';
   await tapOn('[data-tab="scenes"]');
   await waitFor('document.querySelector(".tray-scene") !== null', 2);
   await tapOn('.tray-scene[data-scene=""]');
   if (!await waitFor('document.querySelector(".picture .scene") === null', 2)) return '"No scene" did not take the scene away';
   await saveNow();
   if ('scene' in await evaluate(pageOf(0))) return '"No scene" left a scene in the saved page';
+  return '';
+}
+
+
+
+/** The names in the page screen's small picture, as its label says them ("Picture: cat, fish"). */
+const smallPicture = () => evaluate(`document.querySelector('.picture-slot .picture')?.getAttribute('aria-label') ?? ''`);
+/** The test book's saved page `n`. */
+const savedPage = (n) => evaluate(`(async () => { ${STORE} const [one] = await store.loadBooks(); return one.pages[${n}]; })()`);
+const stickerIds = (one) => one.stickers.map((s) => s.id).join();
+
+/**
+ * Pictures from the words: typing on a page and leaving it (Next, Prev, back to the shelf, Finish)
+ * gives it stickers and a scene from its words; new words make it again; a picture the writer
+ * changed in "Fix up your pictures" is never made again. Returns a problem, or ''.
+ */
+export async function tryAutoPictures() {
+  await open('', HOME);
+  await evaluate(`(async () => { ${STORE} await store.startOver();
+    await store.saveBook(book.addPage(book.newBook('made-up-auto', 1000), 0, 1000));
+  })()`);
+  if (!await open('#book/made-up-auto/0', 'document.querySelector(".keyboard") !== null')) return 'the page screen did not draw';
+  await press('a', 'space', 'c', 'a', 't', 'space', 'a', 't', 'space', 't', 'h', 'e', 'space', 'b', 'e', 'a', 'c', 'h');
+  if (await smallPicture() !== 'Picture: empty') return 'the picture changed while typing (it should wait until the page is left)';
+  await tapButton('Next');
+  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 2 of 2'`, 3)) return 'Next did not go to page 2';
+  await tapButton('Prev');
+  if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 1 of 2'`, 3)) return 'Prev did not go back to page 1';
+  if (!await waitFor(`document.querySelector('.picture-slot .scene-beach') !== null && document.querySelectorAll('.picture-slot .sticker').length === 2`, 3)) return `after leaving the page its picture is "${await smallPicture()}", not a cat and a beach umbrella at the beach`;
+  if (await smallPicture() !== 'Picture: Beach, cat, beach umbrella') return `the picture is "${await smallPicture()}"`;
+  await saveNow();
+  let saved = await savedPage(0);
+  if (saved.autoPicture !== true || saved.pictureByWriter || saved.scene !== 'beach') return `the page saved ${JSON.stringify(saved)}`;
+  // The stickers sit apart, inside the picture.
+  const boxes = await evaluate(`[...document.querySelectorAll('.picture-slot .sticker')].map((node) => { const b = node.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; })`);
+  const pic = await evaluate(`(() => { const b = document.querySelector('.picture-slot .picture').getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; })()`);
+  if (boxes.some(([l, r, t, b]) => l < pic[0] - 1 || r > pic[1] + 1 || t < pic[2] - 1 || b > pic[3] + 1)) return 'an automatic sticker spills outside the picture';
+  if (boxes[0][1] > boxes[1][0] + 1) return 'the automatic stickers overlap';
+  if (await evaluate('innerWidth') === 375) { // a written page with its automatic picture, at 375 x 667, for the owner to see
+    await page('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
+    await settle();
+    const { data } = await page('Page.captureScreenshot', { format: 'png' });
+    writeFileSync('/tmp/tadpole-auto-picture.png', Buffer.from(data, 'base64'));
+    await page('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 2, mobile: true });
+    await settle();
+  }
+
+  // New words: the picture follows them when the page is left again (here, back to the shelf).
+  await press('space', 'w', 'i', 't', 'h', 'space', 'a', 'space', 'd', 'o', 'g');
+  await tapOn('.back');
+  if (!await waitFor(HOME, 3)) return 'back did not go to the shelf';
+  saved = await savedPage(0);
+  if (stickerIds(saved) !== 'cat,beach-umbrella,dog') return `after new words the picture has ${stickerIds(saved) || 'nothing'}`;
+
+  // Finish gives every page its picture (page 2 was never left).
+  if (!await open('#book/made-up-auto/1', 'document.querySelector(".keyboard") !== null')) return 'page 2 did not draw';
+  await press('t', 'h', 'e', 'space', 'm', 'o', 'o', 'n');
+  await tapButton('Finish');
+  if (!await waitFor(`document.querySelector('.finish-top h1')?.textContent.includes('called')`, 3)) return 'Finish did not open the title step';
+  if (stickerIds(await savedPage(1)) !== 'moon') return 'Finish did not give the last page its picture';
+
+  // "Fix up your pictures": change page 1 by hand. The cover starts with it; new words never change it again.
+  await tapOn('.finish-top .pill');
+  if (!await waitFor(`document.querySelector('.finish-top h1')?.textContent.includes('Fix up your pictures') && document.querySelectorAll('.finish-body .picture .sticker').length === 3`, 3)) return '"Fix up your pictures" does not show page 1 with its automatic picture';
+  await tapOn('.finish-body .picture .sticker');
+  await tapButton('Remove');
+  if (!await waitFor(`document.querySelectorAll('.finish-body .picture .sticker').length === 2`, 3)) return 'Remove did not take a sticker away';
+  await saveNow();
+  saved = await savedPage(0);
+  if (saved.pictureByWriter !== true || 'autoPicture' in saved) return "a picture changed by hand is not marked as the writer's";
+  await tapOn('.finish-top .pill'); // Done
+  if (!await waitFor(`document.querySelector('.finish-cover') !== null || document.querySelector('.finish-top h1')?.textContent.includes('author name')`, 3)) return 'Done did not go on';
+  if (await evaluate(`document.querySelector('.finish-cover') === null`)) await tapOn('.finish-top .pill'); // the author name: Skip
+  if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 2`, 3)) return "the cover does not start with page 1's picture";
+  if (!await open('#book/made-up-auto/0', 'document.querySelector(".keyboard") !== null')) return 'the page did not open again';
+  await press('space', 'a', 'n', 'd', 'space', 'a', 'space', 'f', 'r', 'o', 'g');
+  await tapButton('Next');
+  await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 2 of 2'`, 3);
+  await saveNow();
+  saved = await savedPage(0);
+  if (saved.stickers.length !== 2 || saved.stickers.some((s) => s.id === 'frog')) return 'new words changed a picture the writer made';
   return '';
 }

@@ -128,6 +128,8 @@ export async function tryKitBooks() {
   await press('h', 'i');
   await tapButton('Next ›');
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Page 2 of 3'`, 3)) return 'Next did not go to page 2';
+  const left = (await savedBook()).pages[0]; // leaving page 1 made its automatic picture: the who card's sticker first, then the words' ("hi": the waving hand)
+  if (left.scene !== whereCard.scene || left.stickers[0]?.id !== whoCard.sticker || left.stickers.length !== 2 || left.autoPicture !== true) return `leaving page 1 made its picture ${JSON.stringify(left)}`;
   const happens = cards.parts.happens.cards.find((c) => c.id === book.kit.happens);
   if (await evaluate(`[...document.querySelectorAll('.kit-chip')].map((c) => c.textContent).join('|')`) !== `${happens.emoji}${happens.words}`) return 'page 2 does not show the what-happens card';
   if (await text('.kit-prompt-words') !== one.pages[1].prompt) return 'page 2 has the wrong prompt';

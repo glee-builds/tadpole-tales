@@ -1,4 +1,4 @@
-// finish-lessons.mjs: the steps after the cover that teach: "Hear your book", the self-check,
+// finish-lessons.mjs: "Fix up your pictures" skipped, then the steps after the cover that teach: "Hear your book", the self-check,
 // one "make it better" job, the kind message. The lesson wording is served from
 // data/lessons.json, the real wording.
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
@@ -57,6 +57,9 @@ const onStep = (words) => waitFor(`document.querySelector('.finish-top h1')?.tex
 const tapTop = () => tapOn('.finish-top .pill');
 const cardSays = () => evaluate(`document.querySelector('.finish-card')?.textContent ?? ''`);
 const width = () => evaluate('innerWidth');
+const PICTURES = 'Fix up your pictures (optional)';
+/** From the title step: Skip it, then Skip "Fix up your pictures". True when the next step shows. */
+const pastPictures = async (next) => { await tapTop(); if (!await onStep(PICTURES)) return false; await tapTop(); return onStep(next); };
 /** A screenshot at phone width only, named <name>-finish-375.png. */
 const snap = async (name) => { if (await width() === 375) { await settle(); await shot(`${name}-finish`, 375); } };
 
@@ -88,15 +91,21 @@ export async function tryLessonSteps() {
     if (now !== `true|${lesson2.id}|4`) return `when the title step showed, the saved state was "${now}"`;
 
     await tapTop(); // title: Skip
+    if (!await onStep(PICTURES)) return 'no "Fix up your pictures" step after the title';
+    let problem = await looksRight('pictures');
+    if (problem) return problem;
+    await tapTop(); // pictures: Skip
     if (!await waitFor(`document.querySelector('.finish-cover .tray-sticker')`, 3)) return 'no cover step';
-    if (await topLabel() !== 'Skip') return 'the cover step should offer Skip (more steps follow)';
+    // The cover starts with page 1's picture (the frog, from its words), so it offers Next (not Done: more steps follow).
+    if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 1`, 2)) return "the cover does not start with page 1's picture";
+    if (await topLabel() !== 'Next ›') return `a cover with a picture should offer Next, not "${await topLabel()}"`;
     await tapOn('.tray-sticker');
-    if (!await waitFor(`document.querySelector('.finish-top .pill').textContent === 'Next ›'`, 2)) return 'a cover sticker should turn Skip into Next (not Done: more steps follow)';
+    if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 2`, 2)) return 'a tray tap did not add a cover sticker';
     await tapTop();
 
     // Hear your book: Read to me from page 1.
     if (!await onStep('Hear your book')) return `no "Hear your book" step (on "${await title()}")`;
-    let problem = await looksRight('hear');
+    problem = await looksRight('hear');
     if (problem) return problem;
     if (await evaluate(`document.querySelector('.read-count').textContent`) !== 'Page 1 of 3') return 'Hear your book did not start on page 1';
     await tapOn('.read-voice');
@@ -141,15 +150,15 @@ export async function tryLessonSteps() {
     await snap('job');
     await tapButton('Do it');
     if (!await waitFor(`location.hash === '#book/made-up-take/0' && document.querySelector('.keyboard')`, 3)) return '"Do it" did not open the book to write';
-    if (!await waitFor(`document.querySelectorAll('.picture .sticker').length === 0 && document.querySelector('.writing .ch')`, 2)) return 'the book did not open';
+    if (!await waitFor(`document.querySelector('.writing .ch')`, 2)) return 'the book did not open';
 
     // Finish the same book again: no second lesson, the same lesson's steps.
     await tapButton('Finish');
     if (!await onStep('What\'s your book called?')) return 'Finish again did not open the title step';
     now = await saved('made-up-take');
     if (now !== `true|${lesson2.id}|4`) return `finishing the same book again saved "${now}" (another lesson opened?)`;
-    await tapTop();
-    if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 1`, 3)) return 'the cover sticker was lost';
+    if (!await pastPictures('Add stickers to your cover')) return 'Finish again did not reach the cover';
+    if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 2`, 3)) return 'the cover stickers were lost';
     await tapTop();
     await onStep('Hear your book');
     await tapTop();
@@ -182,8 +191,7 @@ export async function tryLessonSkips() {
   return await withVoice(NO_VOICE, async () => {
     await fresh('made-up-skip', STORY); // no author, no progress: lesson 1, tap two pages
     if (!await finish('made-up-skip')) return 'Finish did not open the title step';
-    await tapTop();
-    if (!await onStep('What\'s your author name?')) return 'no author name step';
+    if (!await pastPictures('What\'s your author name?')) return 'no author name step';
     await tapTop();
     if (!await onStep('Add stickers to your cover')) return 'no cover step';
     await tapTop();
@@ -207,8 +215,7 @@ export async function tryNotYet() {
     await fresh('made-up-notyet', STORY, { author: 'pip' });
     const toCheck = async () => {
       if (!await finish('made-up-notyet')) return false;
-      await tapTop();
-      await onStep('Add stickers to your cover');
+      await pastPictures('Add stickers to your cover');
       await tapTop();
       return onStep(lesson1.selfCheck.prompt);
     };
@@ -257,7 +264,7 @@ export async function tryNotYet() {
 /** Close the app at each step, open it again: the book is finished and one lesson opened. */
 export async function tryCloseAtEachStep() {
   return await withVoice(FAKE_VOICE, async () => {
-    const steps = ['What\'s your book called?', 'Add stickers to your cover', 'Hear your book', lesson1.selfCheck.prompt, 'Make it better', 'kind'];
+    const steps = ['What\'s your book called?', PICTURES, 'Add stickers to your cover', 'Hear your book', lesson1.selfCheck.prompt, 'Make it better', 'kind'];
     for (let n = 0; n < steps.length; n++) {
       await fresh('made-up-close', STORY, { author: 'pip' });
       if (!await finish('made-up-close')) return 'Finish did not open the title step';
@@ -280,8 +287,7 @@ export async function tryOnePage() {
   return await withVoice(NO_VOICE, async () => {
     await fresh('made-up-one', ['Pip sat on a log.'], { author: 'pip' });
     if (!await finish('made-up-one')) return 'Finish did not open the title step';
-    await tapTop();
-    await onStep('Add stickers to your cover');
+    await pastPictures('Add stickers to your cover');
     await tapTop();
     if (!await onStep('Make it better')) return `a one-page book should skip the self-check (on "${await title()}")`;
     await tapButton('Not now');
@@ -299,8 +305,7 @@ export async function tryFinishNoLessons() {
     const missing = await evaluate(`fetch('data/lessons.json').then((r) => r.status)`);
     if (missing !== 404) return `data/lessons.json answered ${missing}, not 404`;
     if (!await finish('made-up-none')) return 'Finish did not open the title step';
-    await tapTop();
-    if (!await onStep('Add stickers to your cover')) return 'no cover step';
+    if (!await pastPictures('Add stickers to your cover')) return 'no cover step';
     await tapOn('.tray-sticker');
     if (!await waitFor(`document.querySelector('.finish-top .pill').textContent === '✓ Done'`, 2)) return 'without lessons the cover should be the last step (Done)';
     await tapTop();

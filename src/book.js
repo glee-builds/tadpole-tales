@@ -13,6 +13,10 @@
 // gets 'p' + its place when read (upgradeBook), and keeps that once the book is saved.
 // `scene` (on a page or the cover) is a background scene's id from scenes.js;
 // no scene means no `scene` field. It is still format 1: an old book simply has none.
+// `pictureByWriter: true` on a page means the writer changed its picture (set by
+// setPageStickers and setPageScene), so the automatic picture (autopicture.js) never
+// touches it; `autoPicture: true` means the picture was made from the page's words.
+// Both are there only when true.
 // A story kit book (kit.js) also has `kit` ({ <story part>: <card id> }, the cards picked)
 // and its pages a `part` (beginning, middle, end ...). Both are optional, so still format 1.
 // The 300-character limit per page is kept by typing.js while the writer types.
@@ -86,13 +90,23 @@ export const setCoverStickers = (book, stickers, now) => ({ ...book, cover: with
 /** The cover's background scene: an id from scenes.js, or null for none. Its stickers stay. */
 export const setCoverScene = (book, scene, now) => ({ ...book, cover: withScene({ stickers: book.cover?.stickers ?? [] }, scene), changed: now });
 
-/** Replace page `index`'s stickers (a list of { id, x, y, size }, kept by stickers.js). */
-export const setPageStickers = (book, index, stickers, now) => updatePage(book, index, { stickers }, now);
+/** Page `index` with `change`, marked as the writer's own picture (never made again from its words). */
+function writerPicture(page, change) {
+  const { autoPicture: _auto, ...rest } = page;
+  return { ...rest, ...change, pictureByWriter: true };
+}
 
-/** Page `index`'s background scene: an id from scenes.js, or null for none (an unknown id is none too). */
+/** Replace page `index`'s stickers (a list of { id, x, y, size }, kept by stickers.js). The picture is now the writer's. */
+export function setPageStickers(book, index, stickers, now) {
+  if (!book.pages[index]) return book;
+  const pages = book.pages.map((page, i) => (i === index ? writerPicture(page, { stickers }) : page));
+  return { ...book, pages, changed: now };
+}
+
+/** Page `index`'s background scene: an id from scenes.js, or null for none (an unknown id is none too). The picture is now the writer's. */
 export function setPageScene(book, index, scene, now) {
   if (!book.pages[index]) return book;
-  const pages = book.pages.map((page, i) => (i === index ? withScene(page, scene) : page));
+  const pages = book.pages.map((page, i) => (i === index ? withScene(writerPicture(page, {}), scene) : page));
   return { ...book, pages, changed: now };
 }
 
@@ -136,8 +150,9 @@ export const isNewer = (book) => book.format > BOOK_FORMAT;
  * numeric x, y and size is left out, `finished` is true or false, and the
  * dates are numbers. A page's or the cover's `scene` is kept only if it is
  * a scene id this version knows (scenes.js); anything else is dropped, so it
- * never reaches a class name. A story kit's `kit` keeps only known parts with a
- * card-like id, and a page's `part` only a known part (kit.js). Every page gets a unique id (see newPage). Throws
+ * never reaches a class name. A page's `pictureByWriter` and `autoPicture` are kept only if
+ * exactly true. A story kit's `kit` keeps only known parts with a card-like id, and a page's
+ * `part` only a known part (kit.js). Every page gets a unique id (see newPage). Throws
  * 'not a book' without a good id (see ID).
  */
 export function upgradeBook(record) {
@@ -151,7 +166,12 @@ export function upgradeBook(record) {
     let id = typeof page?.id === 'string' && ID.test(page.id) && !ids.has(page.id) ? page.id : `p${i}`;
     while (ids.has(id)) id += 'x';
     ids.add(id);
-    return withPart(withScene({ ...(isObject(page) ? page : {}), id, text: asText(page?.text), stickers: stickersOf(page?.stickers) }, page?.scene), page?.part);
+    const { pictureByWriter: _writer, autoPicture: _auto, ...rest } = isObject(page) ? page : {};
+    return withPart(withScene({
+      ...rest, id, text: asText(page?.text), stickers: stickersOf(page?.stickers),
+      ...(page?.pictureByWriter === true && { pictureByWriter: true }), // only exactly true: anything else is dropped
+      ...(page?.autoPicture === true && { autoPicture: true }),
+    }, page?.scene), page?.part);
   });
   const { kit: _kit, ...rest } = record;
   const kit = cleanKit(record.kit);

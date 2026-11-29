@@ -5,7 +5,7 @@
 
 import {
   evaluate, waitFor, settle, HOME, open, touch, tapOn, tapButton, press, typed, cursorAt,
-  heading, noFields, fitProblem, STORE, savedTexts, shot,
+  heading, noFields, fitProblem, STORE, savedTexts, shot, skipPictures,
 } from './lib.mjs';
 
 const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)}) !== null`;
@@ -142,7 +142,7 @@ export async function tryShelfFits() {
   return problem ? `the shelf with both shelves: ${problem}` : '';
 }
 
-/** Finish with the lesson steps on: title, author name (asked once), cover; then Edit, Finish again, close mid-title and open again. */
+/** Finish with the lesson steps on: title, pictures (skipped), author name (asked once), cover; then Edit, Finish again, close mid-title and open again. */
 export async function tryFinishAndEdit() {
   await fresh();
   await evaluate(`(async () => { ${STORE}
@@ -155,15 +155,17 @@ export async function tryFinishAndEdit() {
   await press('t', 'r', 'e', 'e');
   if (await typed() !== 'tree') return `the title holds "${await typed()}"`;
   await tapButton('Next');
+  if (!await skipPictures()) return 'no "Fix up your pictures" step after the title';
   if (!await waitFor(`document.querySelector('.screen h1')?.textContent.includes('author name')`, 3)) return 'no author name step on the first book';
   await press('p', 'i', 'p');
   await tapButton('Next');
   if (!await waitFor(`document.querySelector('.finish-cover .tray-sticker') !== null`, 3)) return 'no cover step';
   const tray = await evaluate(`(() => { const box = document.querySelector('.tray-sticker').getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
+  if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 1`, 2)) return "the cover does not start with page 1's frog";
   await touch(tray.x, tray.y);
-  if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 1`, 2)) return 'a tray tap did not put a sticker on the cover';
+  if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 2`, 2)) return 'a tray tap did not put a sticker on the cover';
   if (!await goOnToShelf()) return 'the steps after the cover did not reach the shelf';
-  const shelfNow = `document.querySelector('h1').textContent === 'Books by pip' && document.querySelector('.book-card.finished .cover-title')?.textContent === 'tree' && document.querySelectorAll('.book-card.finished .cover .sticker').length === 1`;
+  const shelfNow = `document.querySelector('h1').textContent === 'Books by pip' && document.querySelector('.book-card.finished .cover-title')?.textContent === 'tree' && document.querySelectorAll('.book-card.finished .cover .sticker').length === 2`;
   if (!await waitFor(shelfNow, 3)) return 'the shelf does not show "Books by pip" and the finished cover';
 
   // Edit opens the pages; Finish again shows the title already typed; close in the middle of it.
@@ -175,7 +177,7 @@ export async function tryFinishAndEdit() {
   await press('o', 'w', 'l');
   await open('', `${BOOK_CARDS}.length === 1`);
   const kept = await evaluate(`(async () => { ${STORE} const [one] = await store.loadBooks(); return [one.finished, one.title, one.cover?.stickers.length, await store.getSetting('author')].join('|'); })()`);
-  return kept === 'true|treeowl|1|pip' ? '' : `closing mid-title left the book as "${kept}"`;
+  return kept === 'true|treeowl|2|pip' ? '' : `closing mid-title left the book as "${kept}"`;
 }
 
 /** The page screen with a lesson row: tapping the writing area still moves the cursor, and the row stays. */

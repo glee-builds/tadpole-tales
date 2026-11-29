@@ -2,9 +2,9 @@
 //
 // Screens, by location.hash:
 //   ''                    the bookshelf
-//   '#book/<id>/<page>'   the page screen (Write or Picture mode); <page> counts from 0
+//   '#book/<id>/<page>'   the page screen: words first, with a small picture made from them; <page> counts from 0
 //   '#read/<id>'          the reading view
-//   '#finish/<id>'        after "Finish": title, author name, cover, then the lesson steps (finish.js)
+//   '#finish/<id>'        after "Finish": title, fix up the pictures, author name, cover, then the lesson steps (finish.js)
 //   '#pick/<id>'          pick a lesson to keep in mind, once every lesson is done
 //   '#grown-ups'          the grown-up page
 //   '#lesson/...', '#kit/...', '#plan/...', '#example/...'   the lesson screens (src/lesson-screens.js)
@@ -12,14 +12,15 @@
 import { make, button, saveMark, plural } from './ui.js';
 import { mountWriter } from './keyboard.js';
 import { LIMIT, isFull } from './typing.js';
-import { newBook, newId, addPage, removePage, putBackPage, movePage, setPageText, setPageStickers, setPageScene, canAddPage, isBlank, isNewer, bookTitle } from './book.js';
+import { newBook, newId, addPage, removePage, putBackPage, setPageText, canAddPage, isBlank, isNewer, bookTitle } from './book.js';
 import { loadBooks, saveSoon, saveNow, onSaveState, getSetting, setSetting, deleteRecordings } from './store.js';
 import { holdToOpen, showGrownup, isInstalled, INSTALL_NOTE } from './grownup.js';
-import { mountPicture } from './stickers.js';
+import { mountPicture, loadStickerList } from './stickers.js';
+import { applyAutoPicture, applyAutoPictures } from './autopicture.js';
 import { showReading } from './reading.js';
 import { showFinish, startFinish } from './finish.js';
 import { loadLessonData, drawLessonRoute, lessonBar, tadpoleBooks, kitFor } from './lesson-screens.js';
-import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas } from './kit.js';
+import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas, kitSeed } from './kit.js';
 import { isScene } from './scenes.js';
 import { lessonPathNodes } from './lesson-path.js';
 import { currentLesson, pickOptions, withPickedLesson } from './lessons.js';
@@ -151,14 +152,25 @@ refresh.addEventListener('click', async () => {
   location.replace(location.pathname);
 });
 
-// ---------- The page screen (Write and Picture modes) ----------
+// ---------- The page screen ----------
+//
+// Writing comes first: the page screen has the words, the keys and a small
+// picture that only shows. The picture is made from the words when the writer
+// leaves the page (autopicture.js); changing it by hand comes at the end, in
+// Finish's "Fix up your pictures" step (finish.js).
+
+let stickerList = null; // data/stickers.json, for the automatic pictures
+loadStickerList().then((all) => { stickerList = all; }).catch(() => { /* no automatic pictures */ });
+let storyCards = null; // data/story-cards.json: a kit page's picture starts from its who and where cards
+loadLessonData().then((data) => { storyCards = data?.cards ?? null; });
+const seedOf = (book) => (page) => kitSeed(storyCards, book, page);
 
 let open = null; // { book, removed, stored }: the book being written; `removed` is a stack of pages that can be put back, the latest last
 let screen = null; // the writer screen on show, if any
 let writer = null;
-let picture = null; // the picture on show (editable in Picture mode)
+let picture = null; // the small picture on show
 let tell = null; // the Tell it row on show, if any
-let mode = 'write'; // 'write' (keyboard, small picture) or 'picture' (big picture, sticker tray)
+let onPage = null; // { bookId, pageId }: the page on show, so leaving it can make its picture
 let stopWatching = null;
 let shown = 0; // counts screens drawn, so a slow load for an old screen is ignored
 
@@ -173,6 +185,17 @@ function clearScreen() {
   stopWatching = null;
   screen?.remove();
   screen = null;
+}
+
+/** The writer is leaving the page on show: make its picture from its words (unless the writer made it). */
+function leavePage() {
+  const here = onPage;
+  onPage = null;
+  if (!here || !open || open.book.id !== here.bookId || isNewer(open.book)) return;
+  const index = open.book.pages.findIndex((page) => page.id === here.pageId); // gone after a Remove
+  if (index < 0) return;
+  const next = applyAutoPicture(open.book, index, stickerList, Date.now(), seedOf(open.book)(open.book.pages[index]));
+  if (next !== open.book) changed(next);
 }
 
 /** Go to a page. Draws again even if the address is the same. */
@@ -211,7 +234,7 @@ async function showPage(id, wanted, token) {
   const { book } = open;
   const index = Math.min(Math.max(wanted, 0), book.pages.length - 1);
   if (index !== wanted || !Number.isInteger(wanted)) history.replaceState(null, '', `#book/${id}/${index}`);
-  const tellOn = mode === 'write' && await tellItOn();
+  const tellOn = await tellItOn();
   const lessons = await loadLessonData();
   if (token !== shown) return;
   screen = make('main', 'screen page-screen');
@@ -220,27 +243,26 @@ async function showPage(id, wanted, token) {
   stopWatching = onSaveState(mark.update);
   screen.append(mark.node);
   const title = make('h1', 'screen-title', `Page ${index + 1} of ${book.pages.length}`);
-  if (mode === 'picture') drawPictureMode(book, index, title);
-  else drawWriteMode(book, index, title, lessons, tellOn);
+  drawWriteMode(book, index, title, lessons, tellOn);
+  onPage = { bookId: id, pageId: book.pages[index].id };
   shelf.hidden = true;
   document.body.append(screen);
 }
 
-/** The top row, the same in both modes: back, Write | Picture, Finish. */
+/** The top row: back and Finish. */
 function drawTopRow() {
   const top = screen.appendChild(make('div', 'screen-top'));
   const back = top.appendChild(button('back', '←', () => { location.hash = ''; }));
   back.setAttribute('aria-label', 'Back to the bookshelf');
-  const modes = top.appendChild(make('div', 'mode-switch'));
-  modes.setAttribute('role', 'group');
-  modes.setAttribute('aria-label', 'What to work on');
-  for (const [name, words] of [['write', '✏️ Write'], ['picture', '🖼 Picture']]) {
-    const choice = modes.appendChild(button('pill mode-choice', words, () => { mode = name; show(); }));
-    choice.setAttribute('aria-pressed', String(mode === name));
-  }
+  top.append(make('span', 'top-gap'));
   const finish = top.appendChild(button('pill pill-go', '✓ Finish', async () => {
     if (isBlank(open.book)) { location.hash = ''; return; }
     const { id } = open.book;
+    // Every page the writer hasn't made a picture for gets one from its words, so "Fix up your pictures" has them.
+    try { stickerList ??= await loadStickerList(); } catch { /* no automatic pictures */ }
+    if (open?.book.id !== id) return;
+    const pictured = applyAutoPictures(open.book, stickerList, Date.now(), seedOf(open.book));
+    if (pictured !== open.book) changed(pictured);
     let lesson;
     try {
       lesson = await startFinish(open.book, await loadLessonData()); // the next lesson opens and saves first
@@ -263,7 +285,7 @@ function wiggle(node) {
   node.classList.add('wiggle');
 }
 
-/** Prev, Add page, Remove, (after a Remove) put back, Next. Returns the "Add page" button so Write mode can light it up. */
+/** Prev, Add page, Remove, (after a Remove) put back, Next. Returns the "Add page" button so it can light up on a full page. */
 function drawPageTools(book, index, chip) {
   const tools = screen.appendChild(make('div', 'page-tools'));
   if (chip) tools.append(chip); // "Page 2 of 3" sits here, so a squeezed picture can never clip it
@@ -309,7 +331,7 @@ function drawPageTools(book, index, chip) {
   return add;
 }
 
-/** Write mode: a small picture (tap it for Picture mode), the page tools, the writing area and keys. */
+/** The page: a small picture (it only shows; it is made from the words), the page tools, the writing area and keys. */
 function drawWriteMode(book, index, title, lessons, tellOn) {
   title.classList.add('page-label');
   const lesson = lessons?.lessons.find((one) => one.id === book.lesson);
@@ -325,17 +347,9 @@ function drawWriteMode(book, index, title, lessons, tellOn) {
     }))
     : null;
   const slot = screen.appendChild(make('div', 'picture-slot'));
-  const openPictures = () => { mode = 'picture'; show(); };
-  slot.addEventListener('click', openPictures);
   // Under 24px tall the picture is a useless sliver: hide it (the slot stays, so the layout doesn't move).
   new ResizeObserver(() => slot.classList.toggle('slot-tiny', slot.clientHeight < 24)).observe(slot);
-  picture = mountPicture(slot, { stickers: book.pages[index].stickers, scene: book.pages[index].scene });
-  picture.node.setAttribute('role', 'button'); // the whole picture is a button to Picture mode
-  picture.node.setAttribute('tabindex', '0');
-  picture.node.setAttribute('aria-label', 'Add stickers to this page');
-  picture.node.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPictures(); }
-  });
+  picture = mountPicture(slot, { stickers: book.pages[index].stickers, scene: book.pages[index].scene }); // read-only
   if (tellOn) {
     const here = open;
     // A recording keeps the book, even before it has words.
@@ -365,32 +379,6 @@ function drawWriteMode(book, index, title, lessons, tellOn) {
       showFull(text);
     },
   });
-}
-
-/** Picture mode: the page number between the move buttons, a big picture with its sticker tray, then the page tools. */
-function drawPictureMode(book, index, title) {
-  screen.classList.add('picture-mode'); // an iPad held sideways puts the tray beside the picture (styles.css)
-  const head = screen.appendChild(make('div', 'page-head'));
-  title.classList.add('page-label');
-  // "Move" buttons, tinted, so they are not read as Prev and Next (which only go to another page).
-  const [earlier, later] = [['◀ Move', 'Move this page earlier', -1], ['Move ▶', 'Move this page later', 1]].map(([words, label, step]) => {
-    const moveButton = button('pill move-page', words, () => {
-      changed(movePage(open.book, index, index + step, Date.now()));
-      go(index + step);
-    });
-    moveButton.setAttribute('aria-label', label);
-    moveButton.disabled = index + step < 0 || index + step >= book.pages.length;
-    return moveButton;
-  });
-  head.append(earlier, title, later);
-  picture = mountPicture(screen, {
-    stickers: book.pages[index].stickers,
-    scene: book.pages[index].scene,
-    editable: true,
-    onChange: (stickers) => changed(setPageStickers(open.book, index, stickers, Date.now())),
-    onScene: (scene) => changed(setPageScene(open.book, index, scene, Date.now())),
-  });
-  drawPageTools(book, index);
 }
 
 // ---------- The reading view ----------
@@ -478,8 +466,8 @@ async function show() {
   const token = ++shown;
   const parts = location.hash.slice(1).split('/');
   const [kind, id, page] = parts;
+  leavePage(); // before the book can be let go, so the picture is saved with it
   clearScreen();
-  if (kind !== 'book') mode = 'write';
   const lessonScreen = ['lesson', 'kit', 'plan', 'example', 'pick'].includes(kind); // these keep the book that is open
   if (!(kind === 'book' || lessonScreen) || (open && open.book.id !== id)) { // leaving the book: the put-back is gone, and so are removed pages' recordings
     if (open) deleteRecordings(open.book.id, open.book.pages.map((one) => one.id)).catch(() => {});

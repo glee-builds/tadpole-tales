@@ -399,3 +399,20 @@ export const withoutLessons = (check) => async () => {
   lessonFiles.missing = true;
   try { return await check(); } finally { lessonFiles.missing = false; }
 };
+
+/** The finish step "Fix up your pictures" is on show (its picture and sticker tray drawn). */
+export const ON_PICTURES = `document.querySelector('.finish-top h1')?.textContent.includes('Fix up your pictures') && document.querySelector('.finish-body .tray-tab') !== null`;
+
+/** On "Fix up your pictures": tap its top button (Skip or Done). True when the step was there. */
+export async function skipPictures() {
+  if (!await waitFor(ON_PICTURES, 3)) return false;
+  await tapOn('.finish-top .pill');
+  return true;
+}
+
+/** Open book `id`'s finish steps and skip the title, so "Fix up your pictures" shows. True when it does. */
+export async function openPictures(id) {
+  if (!await open(`#finish/${id}`, `document.querySelector('.finish-top h1')?.textContent.includes('called')`)) return false;
+  await tapOn('.finish-top .pill');
+  return waitFor(ON_PICTURES, 3);
+}

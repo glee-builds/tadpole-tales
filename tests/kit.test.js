@@ -6,10 +6,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   STORY_PARTS, cleanKit, deckOf, kitOf, cardsToShow, surpriseCard, pickCard, pickedCards, pickTheRest,
-  kitPicture, applyKit, kitStrip, ownIdeas, planningFor, isFocusPage,
+  kitSeed, applyKit, kitStrip, ownIdeas, planningFor, isFocusPage,
 } from '../src/kit.js';
 import { newBook, upgradeBook, setPageText, readBackup, makeBackup, isBlank } from '../src/book.js';
 import { isScene } from '../src/scenes.js';
+import { applyAutoPicture } from '../src/autopicture.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 const { lessons, planning } = load('lessons.json');
@@ -75,10 +76,23 @@ test('the pages: one per kit page, with its part, the who sticker and the where 
     assert.equal(page.text, '');
     assert.equal(page.scene, 'snow');
     assert.deepEqual(page.stickers.map((s) => s.id), ['bear']);
+    assert.equal(page.autoPicture, true, 'made like an automatic picture, so leaving the page can add to it');
   }
   assert.equal(new Set(made.pages.map((p) => p.id)).size, 3);
   assert.equal(isBlank(made), false, 'a picture is enough to keep the book');
-  assert.deepEqual(kitPicture(kit, cards, { kit: {} }), { stickers: [] }, 'no cards: no picture');
+  assert.equal(kitSeed(cards, { kit: {} }, made.pages[0]), null, 'no cards: no seed');
+  assert.equal(kitSeed(cards, book, { id: 'x', text: '', stickers: [] }), null, 'a page the writer added: no seed');
+  assert.deepEqual(kitSeed(cards, book, made.pages[0]), { stickers: ['bear'], scene: 'snow' });
+  // Leaving a kit page: the words add to the seed; words with nothing to match keep it.
+  const list = [{ id: 'bear', group: 'animals', words: ['bear'] }, { id: 'fish', group: 'animals', words: ['fish'] }];
+  const seed = kitSeed(cards, book, made.pages[0]);
+  const fished = applyAutoPicture(setPageText(made, 0, 'Bo sees a fish at the beach.', 10), 0, list, 11, seed);
+  assert.deepEqual(fished.pages[0].stickers.map((s) => s.id), ['bear', 'fish'], 'the who sticker first, then the words');
+  assert.equal(fished.pages[0].scene, 'beach', 'a scene word wins over the where card');
+  const plain = setPageText(made, 1, 'Bo is happy.', 10);
+  assert.equal(applyAutoPicture(plain, 1, list, 11, kitSeed(cards, book, plain.pages[1])), plain, 'nothing matched: the seed picture stays as it is');
+  const bare = applyAutoPicture(plain, 1, list, 11);
+  assert.deepEqual(bare.pages[1].stickers, [], 'without the seed the words alone decide');
   // Words on any page: the book is never changed.
   const written = setPageText(made, 0, 'Bo the bear.', 10);
   const kept = { ...written, kit: { who: 'clever-fox' } };

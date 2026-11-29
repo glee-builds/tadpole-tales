@@ -1,4 +1,4 @@
-// shelf-and-books.mjs: the bookshelf and a book's life: make a book, finish it (title, author name, cover),
+// shelf-and-books.mjs: the bookshelf and a book's life: make a book, finish it (title, pictures, author name, cover),
 // read it, "Read to me", Refresh, and a book from a newer version.
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
 
@@ -8,7 +8,7 @@ import {
   HOME, open, touch, middleOf, press, typed,
   tapOn, tapButton, heading, noFields, isDisabled, fitProblem,
   STORE, BREAK, MEND, STALL, savedTexts, markShows, MARK_SHOWS,
-  saveNow, shot,
+  saveNow, shot, ON_PICTURES, skipPictures,
 } from './lib.mjs';
 
 // The new page has started too: its first save and its shelf are done, so a broken database can't catch the start-up save.
@@ -92,10 +92,10 @@ export async function tryBooks() {
   // Finish: back on the shelf, no longer "Keep going".
   await tapButton('Finish');
   if (!await waitFor(`location.hash.startsWith('#finish/') && document.querySelector('.keyboard') !== null`, 3)) return 'Finish did not open the title step';
-  // Skip every step (title, author name, cover): the book is still finished, and no name was kept.
-  for (const step of ['called', 'author name', 'cover']) {
+  // Skip every step (title, pictures, author name, cover): the book is still finished, and no name was kept.
+  for (const step of ['called', 'Fix up your pictures', 'author name', 'cover']) {
     if (!await waitFor(`document.querySelector('.screen h1').textContent.includes(${JSON.stringify(step)})`, 3)) return `no "${step}" step`;
-    await tapButton('Skip');
+    await tapOn('.finish-top .pill'); // Skip (on the cover, Done: it starts with page 3's scene, from "home")
   }
   if (!await waitFor(`location.hash === '' && document.querySelector('.book-card:not(.example-card)')?.textContent.includes('Finished')`, 3)) return 'Skipping every step did not leave the book finished on the shelf';
   if (await heading() !== 'Your books') return `skipping the name gave the heading "${await heading()}"`;
@@ -221,6 +221,17 @@ export async function tryFinish() {
   if (problem) return `title step: ${problem}`;
   await tapButton('Next');
 
+  // "Fix up your pictures": page 1 already has a frog, made from its words when Finish was tapped. Skip keeps it.
+  if (!await waitFor(ON_PICTURES, 3)) return 'no "Fix up your pictures" step after the title';
+  if (!await waitFor(`document.querySelector('.finish-body .picture')?.getAttribute('aria-label') === 'Picture: frog'`, 3)) return `page 1's picture is "${await evaluate(`document.querySelector('.finish-body .picture')?.getAttribute('aria-label')`)}", not the frog from its words`;
+  if (await evaluate(`document.querySelector('.finish-top .pill').textContent`) !== 'Skip') return 'an untouched "Fix up your pictures" should offer Skip';
+  if (!await noFields()) return 'a text field is on "Fix up your pictures"';
+  await settle();
+  problem = await fitProblem();
+  if (problem) return `pictures step: ${problem}`;
+  await SHOTS_AT('pictures-step');
+  await tapButton('Skip');
+
   // The name, asked once.
   if (!await waitFor(`document.querySelector('.screen h1')?.textContent.includes('author name')`, 3)) return 'no author name step on the first book';
   await press('p', 'i', 'p');
@@ -228,14 +239,16 @@ export async function tryFinish() {
   if (problem) return `name step: ${problem}`;
   await tapButton('Next');
 
-  // The cover: the title, a sticker, "by pip".
+  // The cover: the title, page 1's frog to start with, a sticker more, "by pip".
   if (!await waitFor(`document.querySelector('.finish-cover .tray-sticker') !== null`, 3)) return 'no cover step';
   if (!await noFields()) return 'a text field is on the cover step';
   const cover = await evaluate(`document.querySelector('.finish-cover').textContent`);
   if (!cover.includes('tree') || !cover.includes('by pip')) return `the cover says "${cover}"`;
+  if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 1`, 2)) return "the cover does not start with page 1's picture";
+  if (!(await evaluate(`document.querySelector('.finish-top .pill').textContent`)).includes('Done')) return 'a cover that starts with a picture should offer Done';
   const tray = await middleOf('.tray-sticker');
   await touch(tray.x, tray.y);
-  if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 1`, 2)) return 'a tray tap did not put a sticker on the cover';
+  if (!await waitFor(`document.querySelectorAll('.finish-cover .picture .sticker').length === 2`, 2)) return 'a tray tap did not put a sticker on the cover';
   await settle();
   problem = await fitProblem();
   if (problem) return `cover step: ${problem}`;
@@ -245,7 +258,7 @@ export async function tryFinish() {
   // The shelf: kind message, "Books by pip", the cover with its sticker, Edit.
   if (!await waitFor(`location.hash === '' && document.querySelector('.book-card:not(.example-card)')`, 3)) return 'Done did not go back to the shelf';
   if (!await evaluate(`document.querySelector('.shelf-message')?.textContent.includes('Your book is on the shelf!')`)) return 'no kind message on the shelf';
-  const shelfNow = `document.querySelector('h1').textContent === 'Books by pip' && document.querySelector('.book-card:not(.example-card) .cover-title').textContent === 'tree' && document.querySelectorAll('.book-card:not(.example-card) .cover .sticker').length === 1`;
+  const shelfNow = `document.querySelector('h1').textContent === 'Books by pip' && document.querySelector('.book-card:not(.example-card) .cover-title').textContent === 'tree' && document.querySelectorAll('.book-card:not(.example-card) .cover .sticker').length === 2`;
   if (!await waitFor(shelfNow, 3)) return 'the shelf does not show "Books by pip" and the cover';
   // Reload: same.
   await open('', 'document.querySelector(".book-card:not(.example-card) .cover .sticker") !== null');
@@ -254,7 +267,7 @@ export async function tryFinish() {
   if (problem) return `shelf: ${problem}`;
   await SHOTS_AT('shelf');
   const kept = await evaluate(`(async () => { ${STORE} const [one] = await store.loadBooks(); return [one.finished, one.title, one.cover?.stickers.length, await store.getSetting('author')].join('|'); })()`);
-  if (kept !== 'true|tree|1|pip') return `the saved book is "${kept}"`;
+  if (kept !== 'true|tree|2|pip') return `the saved book is "${kept}"`;
 
   // Edit opens the pages; Finish again asks for the title (already filled in) and not for the name.
   await tapButton('Edit');
@@ -263,7 +276,9 @@ export async function tryFinish() {
   if (!await waitFor(`document.querySelector('.screen h1')?.textContent.includes('called') && document.querySelector('.writing .ch')`, 3)) return 'Edit then Finish did not show the title again';
   if (await typed() !== 'tree') return `the title step shows "${await typed()}"`;
   await tapButton('Next');
+  if (!await skipPictures()) return 'Edit then Finish did not show "Fix up your pictures"';
   if (!await waitFor(`document.querySelector('.finish-cover')`, 3)) return 'the name was asked a second time';
+  if (await evaluate(`document.querySelectorAll('.finish-cover .picture .sticker').length`) !== 2) return 'Finish again changed the cover the writer made';
   await tapButton('Done');
   await waitFor(`location.hash === ''`, 3);
 
