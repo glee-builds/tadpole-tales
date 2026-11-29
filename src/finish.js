@@ -15,6 +15,9 @@
 // Nothing here says right or wrong: a self-check tap is only marked.
 // The writer's own book (isOwnBook in book.js) has no lesson: after the cover it has
 // "Hear your book", the spelling check and the kind message, and no self-check or job.
+// The kind message brings a sticker gift the first time a book reaches it (src/gifts.js): a tap
+// opens it, and "Add to my sticker book" shows it in the book (#gifts/<page>). A book gives one gift,
+// ever: finishing it again (Edit, then Finish) gives none. The gift is kept even if Done is tapped first.
 //
 //   showFinish(screen, { book, author, lessons, progress, onBook(book), onAuthor(name), onWrite(), onDone() })
 
@@ -28,6 +31,8 @@ import { getSetting, setSetting, saveNow } from './store.js';
 import { TITLE_LIMIT, isOwnBook, setTitle, setCoverStickers, setCoverScene, setPageStickers, setPageScene, movePage } from './book.js';
 import { currentLesson, openLessonAfterFinish, selfCheckFor, jobFor, praiseFor, sentencesOf } from './lessons.js';
 import { fixMoves } from './ownway.js';
+import { giftFor, keepGift, collectionOf } from './gifts.js';
+import { drawGift } from './gift-book.js';
 
 export const NAME_LIMIT = 20;
 const MARKED = 700; // ms a marked self-check tap stays on show before the next step
@@ -119,6 +124,7 @@ export function showFinish(screen, { book, author, lessons, progress, onBook, on
   let plan = lessons ? lessonPlan(lessons.lessons, book, progress) : null;
   let move = null; // the move tapped in "Pick one thing to add", while its job line shows
   let noVoice = !canSpeak();
+  let gift = null; // the sticker the kind message offers, until it is kept
   const allSteps = () => stepsFor(author, lessons, plan).filter((step) => !(noVoice && step === 'hear'));
   let steps = allSteps();
   if (!noVoice) {
@@ -213,7 +219,36 @@ export function showFinish(screen, { book, author, lessons, progress, onBook, on
     } else {
       label(true);
       card('🎉', kindWords(lessons, plan.lesson, tapped), []).append(make('p', 'finish-card-more', `📖 ${lessons.messages.readItToSomeone}`));
+      offerGift();
     }
+  }
+
+  /** Under the kind message: this book's sticker gift, if it hasn't given one yet. */
+  function offerGift() {
+    const here = at;
+    const slot = screen.appendChild(make('div', 'gb-gift-slot'));
+    getSetting('gifts').catch(() => undefined).then((saved) => {
+      gift = at === here && slot.isConnected ? giftFor(collectionOf(saved), book.id) : null;
+      if (!gift) { slot.remove(); return; } // given already (or every sticker is rainbow): no gift, and nothing is said
+      const sticker = gift;
+      drawGift(slot, sticker, {
+        onOpen: keepSticker,
+        onBook: async () => { await keepSticker(); await saveNow(); location.hash = `gifts/${sticker.page}`; },
+      });
+    });
+  }
+
+  /** Put the offered sticker in the sticker book, and mark this book as having given its gift (once). */
+  let keeping = Promise.resolve();
+  function keepSticker() {
+    if (gift) {
+      const sticker = gift;
+      gift = null;
+      keeping = getSetting('gifts')
+        .then((saved) => setSetting('gifts', keepGift(saved, book.id, sticker)))
+        .catch(() => { /* not kept: the book offers its gift again next time */ });
+    }
+    return keeping;
   }
 
   /**
@@ -371,7 +406,7 @@ export function showFinish(screen, { book, author, lessons, progress, onBook, on
       plan = lessonPlan(lessons.lessons, book, progress);
       steps = [...steps.slice(0, at + 1), ...allSteps().slice(at + 1)];
     }
-    if (at < steps.length - 1) { at++; draw(); } else onDone();
+    if (at < steps.length - 1) { at++; draw(); } else keepSticker().then(onDone); // Done before opening the gift still keeps it
   }
 
   draw();

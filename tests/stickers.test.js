@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { tooNew, bannedIn } from './emoji.js';
 
 const stickers = JSON.parse(readFileSync(new URL('../data/stickers.json', import.meta.url), 'utf8'));
 const GROUPS = ['characters', 'fantasy', 'animals', 'sea', 'plants', 'food', 'vehicles', 'home', 'play', 'places', 'things', 'weather', 'feelings'];
@@ -71,26 +72,10 @@ test('each emoji is a single grapheme', { skip: typeof Intl.Segmenter !== 'funct
   for (const s of stickers) assert.equal([...seg.segment(s.emoji)].length, 1, s.id);
 });
 
-// Emoji 12.0 (2019) and later, in the blocks this list draws from. An old iPad would show these as a box.
-// (Each new sticker was also checked against Unicode's own ages when it was added: all 11.0 or older.)
-const NEWER = [
-  [0x1f6d5, 0x1f6df], [0x1f6fa, 0x1f6ff], [0x1f7e0, 0x1f7ff], [0x1f90c, 0x1f90f], [0x1f93f, 0x1f93f],
-  [0x1f971, 0x1f972], [0x1f977, 0x1f979], [0x1f97b, 0x1f97b], [0x1f9a3, 0x1f9af], [0x1f9ba, 0x1f9bf],
-  [0x1f9c3, 0x1f9cf], [0x1fa00, 0x1faff],
-];
-
 test('only Emoji 11.0 or older: nothing from 2019 on, and no joined (ZWJ) sequences', () => {
-  for (const s of stickers) {
-    assert.ok(!s.emoji.includes('‍'), `${s.id} is a joined sequence`);
-    for (const char of s.emoji) {
-      const code = char.codePointAt(0);
-      assert.ok(!NEWER.some(([from, to]) => code >= from && code <= to), `${s.id} uses U+${code.toString(16)}, newer than Emoji 11.0`);
-    }
-  }
+  for (const s of stickers) assert.equal(tooNew(s.emoji), '', s.id);
 });
 
 test('nothing scary, violent or for grown-ups', () => {
-  // Weapons, alcohol, smoking, scary creatures and the like (by code point).
-  const banned = ['🔪', '🗡', '⚔', '🔫', '🏹', '💣', '🍺', '🍻', '🍷', '🍸', '🍹', '🥂', '🥃', '🍶', '🚬', '💀', '☠', '🧟', '🧛', '👹', '👺', '🤡', '🕷', '🦂', '💉', '💊', '🩸'];
-  for (const s of stickers) for (const bad of banned) assert.ok(!s.emoji.includes(bad), `${s.id} is ${bad}`);
+  for (const s of stickers) assert.equal(bannedIn(s.emoji), undefined, s.id);
 });

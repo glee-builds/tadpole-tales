@@ -27,6 +27,7 @@
 //   save-lesson-book.mjs             a lesson book is saved from Let's write together on: on the shelf before a word, back into the lesson, "Written with Tadpole" first when read
 //   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with six books and Tadpole's books on the Lessons screen, finish and Edit, the lesson row
 //   reading-voice.mjs                the grown-up page's Reading voice: which voice, better or basic, Try the voice, choosing one, a voice that has gone
+//   gifts.mjs                        sticker gifts: a gift at the kind message, the sticker book (#gifts), one gift per book, the shelf's Stickers button
 // To find a check, look for its label below, then for the function it runs.
 
 import { PHONE, TABLETS, page, problems, checked, checkScreen, checkWith, shutDown, withoutLessons } from './screens/lib.mjs';
@@ -50,6 +51,7 @@ import { tryOwnBook, tryLessonBookNoPicture, tryOwnBookNoLessons, tryOwnPictureF
 import { tryPlanChoose, tryPickFix } from './screens/ownway.mjs';
 import { tryReadingVoice } from './screens/reading-voice.mjs';
 import { trySaveLessonBook } from './screens/save-lesson-book.mjs';
+import { tryGifts, tryStickersButton, tryGiftBookFits } from './screens/gifts.mjs';
 
 try {
   await checkWith('Test server: nothing outside the repo', tryServerLock);
@@ -106,6 +108,9 @@ try {
   await checkWith('Real lessons: six books on the shelf (it scrolls inside its list), Tadpole\'s books on the Lessons screen (375x667)', tryShelfFits);
   await checkWith('Real lessons: finish with author name and cover, Edit, close mid-title, reopen: nothing lost (phone)', tryFinishAndEdit);
   await checkWith('Real lessons: tap the writing area with the lesson row showing moves the cursor (phone)', tryTapWithLessonRow);
+  await checkWith('Sticker gifts: finish a book, open the gift, Add to my sticker book, its page and the covers, finish again gives none, Done keeps an unopened gift (375x667)', tryGifts);
+  await checkWith('Sticker gifts: the shelf\'s 📒 Stickers button, a long author name, an empty book (375x667)', tryStickersButton);
+  await checkWith('Sticker book: every page fits, empty, half full, full with shiny and rainbow (375x667)', tryGiftBookFits);
   for (const [tablet, size] of Object.entries(TABLETS)) {
     await page('Emulation.setDeviceMetricsOverride', { ...size, deviceScaleFactor: 2, mobile: true });
     await checkScreen(`Home (${tablet})`, '');
@@ -129,6 +134,9 @@ try {
     await checkWith(`Polish (${tablet})`, tryPolish);
     await checkWith(`My own book (${tablet})`, tryOwnBook);
     await checkWith(`My own book fits (${tablet})`, tryOwnPictureFits);
+    await checkWith(`Sticker gifts (${tablet})`, tryGifts);
+    await checkWith(`Sticker gifts: the Stickers button (${tablet})`, tryStickersButton);
+    await checkWith(`Sticker book fits (${tablet})`, tryGiftBookFits);
   }
   await checkOffline(); // last: it stops the server
 } catch (error) {
