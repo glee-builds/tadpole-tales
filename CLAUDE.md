@@ -66,7 +66,7 @@ src/stickers.css         styles for the picture area and the sticker tray, group
 src/scenes.js            the background scenes (sky gradient plus simple SVG shapes) behind a page's stickers; SCENE_WORDS picks one from a page's words
 src/reading.js           the reading view (showReading): one page at a time, with Read to me
 src/lessons.js           the lesson path as plain functions: which lesson is next, the self-check, tips, the find check
-src/lesson-screens.js    lesson card, "Plan your story", example story with "Find it", the page screen's reminder and idea cards, Tadpole's books; loads data/lessons.json and examples.json if they exist
+src/lesson-screens.js    lesson card, "Plan your story" (and "Plan your own way"), example story with "Find it", the page screen's reminder and idea cards, Tadpole's books; loads data/lessons.json and examples.json if they exist
 src/lesson-screens.css   styles for those
 src/teach.js             I do and we do as plain functions: the think-aloud stops and the shared story
 src/teach-screens.js     the Watch Tadpole (I do) and Let's write together (we do) screens
@@ -76,13 +76,14 @@ src/kit.js               the story kit book as plain functions: a lesson's kit, 
 src/kit-screen.js        the "Story cards" screen: pick 1 of 3 cards or Surprise me for each part
 src/lesson-path.css      styles for the Lessons row, the Lessons screen and the lesson path
 src/plan.js              a book's plan (planning answers) as plain functions
+src/ownway.js            lessons 20 to 24, the writer's own way, as plain functions: which planning tiles and which "Pick one thing to add" moves show
 src/readaloud.js        "Read to me": speaks a book one sentence at a time with the device's voice
 src/sentences.js         cuts a page's text into sentences for reading aloud
 src/polish.js            spelling suggestions for the Polish step: loadWordLists, wordsToAsk, applySuggestion
 src/polish-screen.js     the Polish step's screen ("Spelling check"): loads the word lists when reached, one word at a time
 src/voice.js             picks the best English voice on the device (or the one a grown-up chose); never an online one
 src/finish.js            after Finish (showFinish): title, "Fix up your pictures", author name, cover, then hear your book, the self-check,
-                         one "make it better" job and the kind message (from data/lessons.json, once it is there)
+                         one "make it better" job (or "Pick one thing to add") and the kind message (from data/lessons.json, once it is there)
 src/grownup.js           the grown-up page, one function per section: device check, Tell it switch, backup and restore, books, start over
 src/reading-voice.js     the grown-up page's "Reading voice": which voice Read to me uses (better or basic), Try the voice, choose a voice, how to download a better one
 src/record.js            Tell it: recording a page (start, stop, isSupported, the 2-minute limit), playing it back, its row on the page screen (mountTellIt)

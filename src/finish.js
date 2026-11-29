@@ -4,7 +4,9 @@
 // and the cover (it starts with the first page's picture); then, once the lesson wording
 // (data/lessons.json) is there, the steps that teach: "Hear your book", the
 // self-check, one "make it better" job, an optional spelling check, and a kind message. Without the
-// wording it stops after the cover, as before lessons.
+// wording it stops after the cover, as before lessons. A lesson with "fix": "choose" (20 to 24,
+// src/ownway.js) has the writer pick the job instead: "Hear your book" comes after the checks, then
+// "Pick one thing to add" shows a tile for each earlier open lesson's move.
 //
 // The page screen's Finish button calls startFinish, which opens the next
 // lesson and saves it; then the book is saved as finished; only then does
@@ -12,7 +14,7 @@
 // so closing the app at any step loses nothing. Each step can be skipped.
 // Nothing here says right or wrong: a self-check tap is only marked.
 //
-//   showFinish(screen, { book, author, lessons, onBook(book), onAuthor(name), onWrite(), onDone() })
+//   showFinish(screen, { book, author, lessons, progress, onBook(book), onAuthor(name), onWrite(), onDone() })
 
 import { make, button } from './ui.js';
 import { mountWriter } from './keyboard.js';
@@ -23,6 +25,7 @@ import { canSpeak, voiceMissing } from './voice.js';
 import { getSetting, setSetting, saveNow } from './store.js';
 import { TITLE_LIMIT, setTitle, setCoverStickers, setCoverScene, setPageStickers, setPageScene, movePage } from './book.js';
 import { currentLesson, openLessonAfterFinish, selfCheckFor, jobFor, praiseFor, sentencesOf } from './lessons.js';
+import { fixMoves } from './ownway.js';
 
 export const NAME_LIMIT = 20;
 const MARKED = 700; // ms a marked self-check tap stays on show before the next step
@@ -56,12 +59,14 @@ export async function startFinish(book, data) {
 
 /**
  * What the steps after the cover need: the book's lesson (null if it has none),
- * its self-check, the spiral check and its one job (each null when left out).
+ * its self-check, the spiral check and its one job (each null when left out), and
+ * `moves`: for a lesson that lets the writer pick the job, the moves to pick from
+ * (fixMoves in ownway.js, with `progress`; [] otherwise, and then the job is the lesson's as before).
  * The self-check asks about the lesson's own idea; the spiral check (the lesson's
  * `spiral`, from lesson 2 on) asks the self-check of an earlier lesson, so old
  * ideas come back. Only tips of lessons up to the book's own can choose the job.
  */
-export function lessonPlan(lessons, book) {
+export function lessonPlan(lessons, book, progress) {
   const at = lessons.findIndex((one) => one.id === book.lesson);
   const lesson = lessons[at] ?? null;
   const back = lesson && lessons.slice(0, at).find((one) => one.id === lesson.spiral); // only an earlier lesson
@@ -70,6 +75,7 @@ export function lessonPlan(lessons, book) {
     check: lesson && selfCheckFor(lesson, book),
     spiral: (back && selfCheckFor(back, book)) || null,
     job: (lesson && jobFor(lesson, book, lessons.slice(0, at + 1))) || null,
+    moves: lesson ? fixMoves(lessons, book, progress) : [],
   };
 }
 
@@ -82,14 +88,19 @@ export function firstPicture(book) {
 /** The kind message: the lesson's praise for the tapped page(s), else the plain "you finished" one. */
 export const kindWords = (data, lesson, tapped) => (lesson && praiseFor(lesson, tapped)) || data.messages.finished;
 
-/** The steps, in order. Without the lesson wording, only the first four (three once the author name is known). */
+/**
+ * The steps, in order. Without the lesson wording, only the first four (three once the author name is known).
+ * With moves to pick from, "Hear your book" comes just before "Pick one thing to add" (fix), in the job's place.
+ */
 export function stepsFor(author, data, plan) {
   const steps = ['title', 'pictures', ...(author ? [] : ['name']), 'cover'];
   if (!data) return steps;
-  return [...steps, 'hear', ...(plan.check ? ['check'] : []), ...(plan.spiral ? ['spiral'] : []), ...(plan.job ? ['job'] : []), 'polish', 'kind'];
+  const checks = [...(plan.check ? ['check'] : []), ...(plan.spiral ? ['spiral'] : [])];
+  if (plan.moves?.length) return [...steps, ...checks, 'hear', 'fix', 'polish', 'kind'];
+  return [...steps, 'hear', ...checks, ...(plan.job ? ['job'] : []), 'polish', 'kind'];
 }
 
-export function showFinish(screen, { book, author, lessons, onBook, onAuthor, onWrite, onDone }) {
+export function showFinish(screen, { book, author, lessons, progress, onBook, onAuthor, onWrite, onDone }) {
   if (!lessons?.messages) lessons = null; // no kind message to end on: the steps stop after the cover
   let writer = null;
   let picture = null;
@@ -100,7 +111,8 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
   let pictureAt = 0; // the page on show in "Fix up your pictures"
   let pictured = false; // something was changed there: its button says "Done", not "Skip"
   let moved = false; // a page was moved there: the self-check's pages are worked out again after it
-  let plan = lessons ? lessonPlan(lessons.lessons, book) : null;
+  let plan = lessons ? lessonPlan(lessons.lessons, book, progress) : null;
+  let move = null; // the move tapped in "Pick one thing to add", while its job line shows
   let noVoice = !canSpeak();
   const allSteps = () => stepsFor(author, lessons, plan).filter((step) => !(noVoice && step === 'hear'));
   let steps = allSteps();
@@ -132,6 +144,7 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
       check: plan?.check?.prompt,
       spiral: plan?.spiral?.prompt,
       job: 'Make it better',
+      fix: lessons?.ownWay?.fixTitle ?? 'Pick one thing to add',
       kind: book.title.trim() || 'My book',
     }[step]));
     const go = top.appendChild(button('pill', 'Skip', next));
@@ -186,6 +199,9 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
       drawCheck(heading, plan.check, tapped);
     } else if (step === 'spiral') { // an earlier lesson's check; the kind message still names the first one's tap
       drawCheck(heading, plan.spiral, []);
+    } else if (step === 'fix') {
+      go.remove(); // "Not this time" is this step's Skip
+      drawFix(top);
     } else if (step === 'job') {
       go.remove(); // "Not now" is this step's Skip
       card('✨', plan.job, [button('pill', 'Not now ›', next), button('pill pill-go', '✏️ Do it', onWrite)]);
@@ -242,6 +258,31 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
     const following = tools.appendChild(button('pill', 'Next ›', () => { pictureAt = index + 1; draw(); }));
     following.setAttribute('aria-label', 'Next page');
     following.disabled = index === book.pages.length - 1;
+  }
+
+  /**
+   * "Pick one thing to add": a tile for each move; a tap shows that move's job line with
+   * "Add it" (back to the book's pages) and "Not this time". ← goes back to the tiles. Nothing is marked.
+   */
+  function drawFix(top) {
+    const words = lessons.ownWay ?? {};
+    const skip = `${words.notThisTime ?? 'Not this time'} ›`;
+    if (move) {
+      const back = button('back', '←', () => { move = null; draw(); });
+      back.setAttribute('aria-label', 'Back to the moves');
+      top.prepend(back);
+      top.append(make('span', 'top-balance'));
+      card(move.emoji, move.job, [button('pill', skip, next), button('pill pill-go', `✏️ ${words.addIt ?? 'Add it'}`, onWrite)]);
+      return;
+    }
+    if (words.fixSay) screen.append(make('p', 'fix-say', words.fixSay));
+    const grid = screen.appendChild(make('div', 'fix-moves'));
+    for (const one of plan.moves) {
+      const tile = grid.appendChild(button('fix-move', '', () => { move = one; draw(); }));
+      tile.append(make('span', 'fix-move-emoji', one.emoji), make('span', 'fix-move-words', one.words));
+      tile.firstChild.setAttribute('aria-hidden', 'true');
+    }
+    screen.appendChild(make('div', 'finish-choices')).append(button('pill fix-skip', skip, next));
   }
 
   /** A big card: an icon, words, and buttons under them. */
@@ -320,8 +361,9 @@ export function showFinish(screen, { book, author, lessons, onBook, onAuthor, on
   }
 
   function next() {
+    move = null;
     if (steps[at] === 'pictures' && moved && lessons) { // pages moved: the self-check's pages follow them
-      plan = lessonPlan(lessons.lessons, book);
+      plan = lessonPlan(lessons.lessons, book, progress);
       steps = [...steps.slice(0, at + 1), ...allSteps().slice(at + 1)];
     }
     if (at < steps.length - 1) { at++; draw(); } else onDone();

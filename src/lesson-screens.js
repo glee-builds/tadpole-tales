@@ -11,6 +11,8 @@
 //   pick/<book>                     after the last lesson: which lesson to keep in mind (then its card, or planning)
 //   kit/<book>                      "Story cards": the story kit book's cards for the book's lesson (src/kit-screen.js)
 //   plan/<book>/<n>                 "Plan your story", question n (from 0) of the questions for this book (planningFor)
+//   plan/<book>/0, plan/<book>/<id>  for a lesson with "planning": "choose" (20 to 24, src/ownway.js): "Plan your own way",
+//                                   the story-part tiles, and the one question of the tile with that id
 //   lesson/<book>/<lesson>/<from>/watch     I do: "Watch Tadpole" (src/teach-screens.js)
 //   lesson/<book>/<lesson>/<from>/together  we do: "Let's write together", then on to the book (you do)
 //   example/<book>/<lesson>/<from>  the example story, then "Find it"; <from> as above, or 'direct' from Tadpole's books
@@ -31,11 +33,13 @@ import { thinkStops, weDoOf, stepsFor, stepAfter, stepBefore } from './teach.js'
 import { showWatch, showTogether } from './teach-screens.js';
 import { kitOf, planningFor } from './kit.js';
 import { showKit } from './kit-screen.js';
+import { choosesPlan, allQuestions, planTiles } from './ownway.js';
 
 let loaded; // the one load of the lesson files, for this visit to the app
 
 /**
- * { lessons, planning, messages, examples, cards } from the lesson files, or null if they are missing or odd.
+ * { lessons, planning, planningMore, ownWay, messages, examples, cards } from the lesson files, or null if they are missing or odd.
+ * `planningMore` (questions only "Plan your own way" asks) and `ownWay` (its words) may be missing: then [] and {}.
  * `cards` (data/story-cards.json, the story card decks) is null when that file can't be loaded: then no lesson has a kit.
  */
 export function loadLessonData() {
@@ -48,7 +52,15 @@ export function loadLessonData() {
       ]);
       if (!Array.isArray(lessons?.lessons) || !lessons.lessons.length || !Array.isArray(lessons.planning) || !Array.isArray(examples)) return null;
       const decks = cards?.parts && typeof cards.parts === 'object' ? cards : null;
-      return { lessons: lessons.lessons, planning: lessons.planning, messages: lessons.messages, examples, cards: decks };
+      return {
+        lessons: lessons.lessons,
+        planning: lessons.planning,
+        planningMore: Array.isArray(lessons.planningMore) ? lessons.planningMore : [],
+        ownWay: lessons.ownWay && typeof lessons.ownWay === 'object' ? lessons.ownWay : {},
+        messages: lessons.messages,
+        examples,
+        cards: decks,
+      };
     } catch {
       return null; // offline and never saved: just no lessons
     }
@@ -61,8 +73,19 @@ const exampleOf = (data, lesson) => data.examples.find((one) => one.lesson === l
 /** The story kit of the book's lesson (kitOf in kit.js), or null. */
 export const kitFor = (data, book) => kitOf(data?.lessons.find((one) => one.id === book?.lesson), data?.cards);
 
-/** The "Plan your story" questions for this book: with a kit, only the writer's own parts. */
-export const planningOf = (data, book) => planningFor(data.planning, kitFor(data, book));
+const lessonOf = (data, book) => data?.lessons.find((one) => one.id === book?.lesson) ?? null;
+
+/** Every planning question (for the idea cards): the fixed ones and those only "Plan your own way" asks. */
+export const questionsOf = (data) => allQuestions(data?.planning, data?.planningMore);
+
+/** The tiles of "Plan your own way" for this book (planTiles in ownway.js). */
+const tilesOf = (data, book) => planTiles(questionsOf(data), data.ownWay?.planTiles, book);
+
+/**
+ * The "Plan your story" questions for this book: with a kit, only the writer's own parts. A lesson
+ * that lets the writer choose has its tiles' questions ("Plan your own way").
+ */
+export const planningOf = (data, book) => (choosesPlan(lessonOf(data, book)) ? tilesOf(data, book) : planningFor(data.planning, kitFor(data, book)));
 
 const backButton = (onClick, label) => {
   const back = button('back', '←', onClick);
@@ -103,6 +126,15 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
     return null;
   }
   const lesson = data.lessons.find((one) => one.id === extra);
+  if (kind === 'plan' && book && choosesPlan(lessonOf(data, book))) { // "Plan your own way": the tiles, or one tile's question
+    const tiles = tilesOf(data, book);
+    if (!tiles.length) return false;
+    const words = data.ownWay ?? {};
+    if (extra === '0') return showPlanTiles(root, { tiles, words, go, bookId });
+    const tile = tiles.find((one) => one.id === extra);
+    if (!tile) return false;
+    return showPlanTile(root, { tile, book, words, onAnswer, go, bookId });
+  }
   if (kind === 'plan') {
     const index = Number(extra) || 0;
     const planning = book ? planningOf(data, book) : [];
@@ -227,6 +259,53 @@ function showPlanning(root, { planning, book, index, onAnswer, go, bookId }) {
   label(writer.getText());
   const actions = root.appendChild(make('div', 'plan-actions'));
   actions.append(next);
+  return writer;
+}
+
+// ---------- Plan your own way (lessons with "planning": "choose") ----------
+
+/** The story-part tiles: tap one to plan it, in any order; "Start writing" is always there. */
+function showPlanTiles(root, { tiles, words, go, bookId }) {
+  const top = root.appendChild(make('div', 'screen-top'));
+  top.append(backButton(() => go(''), 'Back to the bookshelf'), make('h1', 'screen-title', words.planTitle ?? 'Plan your own way'), make('span', 'top-balance'));
+  const say = root.appendChild(make('div', 'teach-say kit-say'));
+  const face = say.appendChild(make('img', 'teach-face'));
+  face.src = 'assets/tadpole.svg';
+  face.alt = '';
+  say.appendChild(make('div', 'say-words')).append(make('p', 'say-main', words.planSay ?? 'Pick what to plan, in any order.'));
+  const grid = root.appendChild(make('div', 'plan-tiles'));
+  for (const tile of tiles) {
+    const planned = tile.answer !== '';
+    const one = grid.appendChild(button(`plan-tile${planned ? ' plan-done' : ''}`, '', () => go(`plan/${bookId}/${tile.id}`, true)));
+    one.append(make('span', 'plan-tile-name', `${tile.icon} ${tile.label}`));
+    if (planned) {
+      one.append(make('span', 'plan-tile-answer', tile.answer), make('span', 'kit-check', '✓'));
+      one.setAttribute('aria-label', `${tile.label}: ${tile.answer}. Tap to change it.`);
+    } else one.setAttribute('aria-label', `Plan ${tile.label}`);
+  }
+  const actions = root.appendChild(make('div', 'lesson-actions kit-actions'));
+  actions.append(button('pill pill-go', '✏️ Start writing', () => go(`book/${bookId}/0`, true)));
+  return null;
+}
+
+/** One tile's question, with the keyboard. Done goes back to the tiles; Start writing to the book. */
+function showPlanTile(root, { tile, book, words, onAnswer, go, bookId }) {
+  const tiles = () => go(`plan/${bookId}/0`, true);
+  const top = root.appendChild(make('div', 'screen-top'));
+  top.append(backButton(tiles, 'Back to the plan'), make('h1', 'screen-title', words.planTitle ?? 'Plan your own way'), make('span', 'top-balance'));
+  const ask = root.appendChild(make('div', 'plan-ask'));
+  ask.append(make('p', 'plan-count', `${tile.icon} ${tile.label}`), make('h2', 'plan-question', tile.question));
+  if (tile.hint) ask.append(make('p', 'plan-hint', `Like: ${tile.hint}`));
+  const done = button('pill', '✓ Done', tiles);
+  const writer = mountWriter(root, {
+    text: planOf(book)[tile.id] ?? '',
+    limit: PLAN_LIMIT,
+    label: tile.question,
+    onChange: (text) => { onAnswer(tile.id, text); done.classList.toggle('pill-go', text.trim() !== ''); },
+  });
+  done.classList.toggle('pill-go', writer.getText().trim() !== '');
+  const actions = root.appendChild(make('div', 'plan-actions plan-actions-two'));
+  actions.append(done, button('pill', '✏️ Start writing', () => go(`book/${bookId}/0`, true)));
   return writer;
 }
 

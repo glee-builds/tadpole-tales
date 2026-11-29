@@ -7,6 +7,20 @@
     { "id": "problem", "question": "What gets in the way?", "hint": "frogs don't have wings" },
     { "id": "ending", "question": "How does it end?", "hint": "an owl gives Pip a ride" }
   ],
+  "planningMore": [
+    { "id": "tries", "question": "What does your character try?", "hint": "flapping very fast" },
+    { "id": "solved", "question": "How does the problem get solved?", "hint": "an owl gives Pip a ride" },
+    { "id": "change", "question": "What is different at the end?", "hint": "Pip feels brave now" }
+  ],
+  "ownWay": {
+    "planTiles": ["who", "where", "want", "problem", "tries", "solved", "change"],
+    "planTitle": "Plan your own way",
+    "planSay": "Pick what to plan, in any order. Or just start writing!",
+    "fixTitle": "Pick one thing to add",
+    "fixSay": "You're the author! Which move will you add?",
+    "addIt": "Add it",
+    "notThisTime": "Not this time"
+  },
   "lessons": [
     {
       "id": "beginning-middle-end",
@@ -114,6 +128,7 @@
       },
       "praise": "On page {page}, readers can picture where your story is.",
       "job": "Add one more thing about the place, like what it looks like.",
+      "move": { "emoji": "📍", "words": "More about the place", "job": "Add one more thing about the place, like what it looks like." },
       "weDo": {
         "prompt": "Let's write together! Where and when is it? Pick one.",
         "story": ["Bo the bear was very sleepy.", "Bo curled up for a long nap."],
@@ -291,6 +306,7 @@
       },
       "praise": "Your character tried on page {page}. Trying makes a story exciting!",
       "job": "Add one more try that doesn't work.",
+      "move": { "emoji": "💪", "words": "One more try", "job": "Add one more try that doesn't work." },
       "weDo": {
         "prompt": "Let's write together! The first try didn't work. Pick a second try.",
         "story": ["Kit's cat was up in a tall tree.", "Kit called, \"Come down!\" But the cat stayed."],
@@ -427,6 +443,7 @@
       },
       "praise": "Your words on page {page} help readers feel like they're there.",
       "job": "Add one detail to a page, like a sound or a smell.",
+      "move": { "emoji": "👂", "words": "A sound or a smell", "job": "Add one detail to a page, like a sound or a smell." },
       "weDo": {
         "prompt": "Let's write together! What can Dot hear, smell, or feel? Pick one.",
         "story": ["Dot went to the beach.", "Dot dug a big hole in the sand."],
@@ -471,6 +488,7 @@
       },
       "praise": "Someone talks on page {page}. Readers can hear your characters!",
       "job": "Add one thing someone says.",
+      "move": { "emoji": "💬", "words": "Someone talks", "job": "Add one thing someone says." },
       "weDo": {
         "prompt": "Let's write together! What does someone say? Pick one.",
         "story": ["Tam found a big box.", "Lu came over to look."],
@@ -515,6 +533,7 @@
       },
       "praise": "On page {page}, readers can tell how your character feels.",
       "job": "Show how your character feels at the end.",
+      "move": { "emoji": "💛", "words": "Show a feeling", "job": "Show how your character feels at the end." },
       "weDo": {
         "prompt": "Let's write together! Show how Pip feels. Pick one.",
         "story": ["Pip found a big, dark cave.", "Something inside went BOOM!"],
@@ -559,6 +578,7 @@
       },
       "praise": "On page {page}, your action words make the story move!",
       "job": "Change one action word to a stronger one.",
+      "move": { "emoji": "⚡", "words": "A stronger word", "job": "Change one action word to a stronger one." },
       "weDo": {
         "prompt": "Let's write together! How does Mo move? Pick one.",
         "story": ["Mo the mouse saw a big piece of cheese.", "The cat was asleep right next to it."],
@@ -603,6 +623,7 @@
       },
       "praise": "Page {page} grabs readers. They will want to keep reading!",
       "job": "Try a new first line: a sound, a question, or a surprise.",
+      "move": { "emoji": "🎣", "words": "A new first line", "job": "Try a new first line: a sound, a question, or a surprise." },
       "weDo": {
         "prompt": "Let's write together! Pick a first line that grabs you.",
         "story": ["Nell ran to the window.", "A big balloon was landing in the yard!"],
@@ -692,6 +713,7 @@
       },
       "praise": "Your trouble starts on page {page}. Readers will want to know what happens!",
       "job": "Make the trouble a little bigger before it gets solved.",
+      "move": { "emoji": "📈", "words": "Bigger trouble", "job": "Make the trouble a little bigger before it gets solved." },
       "weDo": {
         "prompt": "Let's write together! The trouble starts. How does it get bigger? Pick one.",
         "story": ["Pip made a sandcastle by the sea.", "Then a wave knocked one tower down."],
@@ -737,6 +759,7 @@
       },
       "praise": "Your character changed on page {page}. Readers will remember that!",
       "job": "Add one sentence about what is different now.",
+      "move": { "emoji": "🦋", "words": "What is different now", "job": "Add one sentence about what is different now." },
       "weDo": {
         "prompt": "Let's write together! How is Bo different at the end? Pick one.",
         "story": ["Bo never wanted to share.", "One day, Tam was sad and had no toys.", "Bo gave Tam a ball, and they played all day."],
@@ -782,6 +805,7 @@
       },
       "praise": "Your second character comes in on page {page}. Now there are two!",
       "job": "Add one thing your two characters say to each other.",
+      "move": { "emoji": "👫", "words": "Two characters talk", "job": "Add one thing your two characters say to each other." },
       "weDo": {
         "prompt": "Let's write together! Who comes along? Pick one.",
         "story": ["Juno wanted to build the tallest sandcastle.", "But the waves kept knocking it down."],
@@ -827,6 +851,7 @@
       },
       "praise": "Your clue is on page {page}. Readers will say, \"Oh, I see!\"",
       "job": "Add one more little clue before the surprise.",
+      "move": { "emoji": "🔍", "words": "One more clue", "job": "Add one more little clue before the surprise." },
       "weDo": {
         "prompt": "Let's write together! Pick a clue for the surprise.",
         "story": ["Pip's friends were busy all day.", "That night, Pip hopped into the pond house.", "Surprise! It was a party just for Pip!"],
@@ -858,6 +883,8 @@
       "number": 20,
       "title": "Make it bigger",
       "unit": "Bigger stories",
+      "planning": "choose",
+      "fix": "choose",
       "idea": "Use three acts, two characters, a change, or a surprise. Make a bigger story!",
       "before": "Tam found a lost puppy. Tam took it home.",
       "after": "Tam found a lost puppy. Then it ran into the woods! Lu helped Tam find it. Now Tam helps every lost pet.",
@@ -904,6 +931,8 @@
       "number": 21,
       "title": "A title that fits",
       "unit": "Author's choices",
+      "planning": "choose",
+      "fix": "choose",
       "idea": "A good title tells a little about your story, and makes readers curious.",
       "before": "My Story",
       "after": "The Day the Pond Froze",
@@ -948,6 +977,8 @@
       "number": 22,
       "title": "Tell it as \"I\"",
       "unit": "Author's choices",
+      "planning": "choose",
+      "fix": "choose",
       "idea": "Tell the story as if you are the character. Use I, me, and my.",
       "before": "Bo climbed the tall hill.",
       "after": "I climbed the tall hill. My legs were tired, but I kept going!",
@@ -961,6 +992,7 @@
       },
       "praise": "On page {page}, readers hear the story from you!",
       "job": "Add one thing you think or feel, using I.",
+      "move": { "emoji": "🙋", "words": "Something I feel", "job": "Add one thing you think or feel, using I." },
       "weDo": {
         "prompt": "Let's write together, as I! Pick one.",
         "story": ["I woke up and looked out the window.", "Snow covered everything!"],
@@ -992,6 +1024,8 @@
       "number": 23,
       "title": "A letter or a diary",
       "unit": "Author's choices",
+      "planning": "choose",
+      "fix": "choose",
       "idea": "A story can be a letter to someone. Or a diary, one day at a time.",
       "before": "Pip went to the beach and found a shell.",
       "after": "Dear Lu, Today I went to the beach. I found a pink shell for you! Love, Pip",
@@ -1036,6 +1070,8 @@
       "number": 24,
       "title": "Your own book",
       "unit": "Author's choices",
+      "planning": "choose",
+      "fix": "choose",
       "idea": "Now you are the author! Pick the moves you love, and show them off.",
       "before": "Dot had a dog. The dog ran away.",
       "after": "\"Woof!\" Dot's dog dashed off with Dot's hat. Dot chased and chased, then had a clever idea.",
