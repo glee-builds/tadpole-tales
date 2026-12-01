@@ -21,11 +21,11 @@
 //   polish.mjs                       the spelling check before the kind message
 //   teach.mjs                        Watch Tadpole (I do) and Let's write together (we do), and the lesson files without them
 //   kit.mjs                          the story kit book: the story cards, the pages made from them, planning only for the writer's parts, Need an idea?
-//   lesson-path.mjs                  the shelf's Lessons row, the Lessons screen (every lesson, ✓ ★ 🔒, Tadpole's books), a shelf that does not scroll, and opening lessons ahead on the grown-up page
+//   lesson-path.mjs                  the shelf's Lessons row, the Lessons screen (every lesson, ✓ ★ 🔒), the Practice and Tadpole's books buttons and screens, a shelf that does not scroll, and opening lessons ahead on the grown-up page
 //   own-book.mjs                     "✏️ My own book": straight to page 1, 🎨 Picture while writing, a Finish with no lesson steps
 //   ownway.mjs                       lessons 20 to 24: Plan your own way (the story-part tiles), and Pick one thing to add at Finish
 //   save-lesson-book.mjs             a lesson book is saved from Let's write together on: on the shelf before a word, back into the lesson, "Written with Tadpole" first when read
-//   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with six books and Tadpole's books on the Lessons screen, finish and Edit, the lesson row
+//   real-lessons.mjs                 the real lesson files on: a book made through the lesson card, the shelf with six books and Tadpole's books on their own screen, finish and Edit, the lesson row
 //   reading-voice.mjs                the grown-up page's Reading voice: which voice, better or basic, Try the voice, choosing one, a voice that has gone
 //   gifts.mjs                        sticker gifts: a gift at the kind message and at the end of a lesson's Together, the sticker book (#gifts), one gift per book, the shelf's Stickers button
 // To find a check, look for its label below, then for the function it runs.
@@ -83,7 +83,7 @@ try {
   await checkWith('After the last lesson: pick a lesson (card, planning) or None (planning) (phone)', tryPlanAfterLessons);
   await checkWith('Lessons screen: the shelf\'s one Lessons row opens it; every lesson, ✓ open, ★ next, 🔒 wiggles, cards open and come back (phone)', tryLessonPath);
   await checkWith('Lesson parts: 🐸 Learn and ✏️ Story pads, Learn ✓ then Story ★, "Write your story" goes straight to the story cards (phone)', tryLessonParts);
-  await checkWith('Practice pond: opens with a done story, Which one, Find it, an earlier lesson, a sticker once, back to Lessons (phone)', tryPractice);
+  await checkWith('Practice pond: opens with a done story, Which one, Find it, an earlier lesson, a sticker once, back to the pond; the shelf\'s Practice button and its number (phone)', tryPractice);
   await checkWith('Shelf: no scrolling with no books or 4 books (375x667)', tryShelfNoScroll);
   await checkWith('Grown-up page: open the next lesson, open all lessons, the Lessons screen follows (phone)', tryOpenLessonsAhead);
   await checkWith('No lesson files: no card, no planning, no Lessons row or screen, no errors (phone)', tryNoLessons);

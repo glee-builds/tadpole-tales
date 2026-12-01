@@ -15,7 +15,7 @@
 //                                   the story-part tiles, and the one question of the tile with that id
 //   lesson/<book>/<lesson>/<from>/watch     I do: "Watch Tadpole" (src/teach-screens.js)
 //   lesson/<book>/<lesson>/<from>/together  we do: "Let's write together", then on to the book (you do)
-//   example/<book>/<lesson>/<from>  the example story, then "Find it"; <from> as above, or 'direct' from Tadpole's books
+//   example/<book>/<lesson>/<from>  the example story, then "Find it"; <from> as above, or 'direct' from Tadpole's books ('#library')
 //                                   on the Lessons screen (Close goes back there)
 // The end of "Let's write together" is kept on the book (onTogether), so a lesson book is saved before its first word.
 // A lesson without `think` stops (examples.json) or a `weDo` block (lessons.json) skips that step.
@@ -143,18 +143,18 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
     return showPlanning(root, { planning, book, index, onAnswer, go, bookId });
   }
   if (!lesson) return false;
-  const lessonsScreen = from === 'shelf' || from === 'direct'; // opened from the Lessons screen: going back goes there
+  const lessonsScreen = from === 'shelf' ? 'lessons' : from === 'direct' ? 'library' : null; // opened from the Lessons screen or Tadpole's books: going back goes there
   const example = exampleOf(data, lesson);
   const card = `lesson/${bookId}/${lesson.id}/${from}`;
   if (kind === 'example') {
     if (!example) return false;
-    showExample(root, example, { onClose: () => go(from === 'direct' ? 'lessons' : card) });
+    showExample(root, example, { onClose: () => go(from === 'direct' ? 'library' : card) });
     return null;
   }
   const page = /^\d+$/.test(from) ? from : null; // opened from a page of the book
   // A new book: its story cards when the lesson has a kit, else planning.
   const newBook = () => (book && book.lesson === lesson.id && kitOf(lesson, data.cards) ? `kit/${bookId}` : `plan/${bookId}/0`);
-  const onTry = () => go(from === 'new' ? newBook() : page !== null ? `book/${bookId}/${page}` : lessonsScreen ? 'lessons' : '', true);
+  const onTry = () => go(from === 'new' ? newBook() : page !== null ? `book/${bookId}/${page}` : lessonsScreen ?? '', true);
   // I do and we do: each step goes on to the next, and the last one on to the book (you do).
   const steps = stepsFor(lesson, example);
   // The lesson's two parts (🐸 Learn, ✏️ Your story): with Learn done, a new book goes straight to the story.
@@ -183,7 +183,7 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
     learnFirst: from === 'new' && parts?.learn !== 'done', // a new book: the story comes after Learn (Watch and Together), unless Learn is done
     storyFirst: from === 'new' && parts?.learn === 'done',
     onStory: from === 'shelf' && parts?.story === 'next' && onStory ? onStory : null, // from the Lessons screen: start this lesson's story
-    onBack: () => go(page !== null ? `book/${bookId}/${page}` : lessonsScreen ? 'lessons' : ''),
+    onBack: () => go(page !== null ? `book/${bookId}/${page}` : lessonsScreen ?? ''),
     onExample: () => go(`example/${bookId}/${lesson.id}/${from}`),
     onLearn: () => toStep(stepAfter(steps, 'card')),
     onTry,

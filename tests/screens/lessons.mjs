@@ -38,7 +38,7 @@ export const tryLessons = withKits(async () => {
   const w = await width();
   if (await fitProblem()) return `the shelf with the Lessons row: ${await fitProblem()}`;
   await shot('shelf-lessons', w);
-  if (!await open('#lessons', `document.querySelector('.lessons-list .shelf-heading')?.textContent.includes("Tadpole's books")`)) return 'no "Tadpole\'s books" on the Lessons screen';
+  if (!await open('#library', `document.querySelector('.library-screen .screen-title')?.textContent.includes("Tadpole's books")`)) return 'no "Tadpole\'s books" screen';
   if (!await waitFor(`document.querySelectorAll('.example-card').length === 1`, 3)) return 'only lesson 1\'s example should be in Tadpole\'s books at the start';
   if (!(await text('.example-card')).includes("Dot's Snow Friend")) return 'Tadpole\'s books lack lesson 1\'s example story';
   await open('', HOME);
@@ -179,7 +179,7 @@ export const tryLessonPaths = withKits(async () => {
 
   // More lessons open: their examples join Tadpole's books; a sentence-kind example lights the sentence.
   await evaluate(`(async () => { ${STORE} await store.setSetting('progress', ${JSON.stringify(doneWith(KIT_LESSONS.slice(0, 2)))}); })()`);
-  await open('#lessons', SHOWS('.lessons-list'));
+  await open('#library', SHOWS('.lessons-list'));
   if (!await waitFor(`document.querySelectorAll('.example-card').length === 3`, 3)) return 'three open lessons should give three example stories';
   await tapOn('.example-card .card-edit', 1); // the lesson button of "Pip Can Hop"
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'a shelf lesson button did not open its card';
@@ -205,12 +205,12 @@ export const tryLessonPaths = withKits(async () => {
   await waitFor(SHOWS('.find-prompt'), 3);
   await tapButton('Skip');
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === 'Lesson 2'`, 3)) return 'Skip did not leave the find step';
-  // One of Tadpole's books opens straight to the story, and Close returns to the Lessons screen.
-  await open('#lessons', SHOWS('.example-card'));
+  // One of Tadpole's books opens straight to the story, and Close returns to Tadpole's books.
+  await open('#library', SHOWS('.example-card'));
   await tapOn('.example-card .book-open', 2);
   if (!await waitFor(`document.querySelector('.screen-title')?.textContent === "Lu's Snow Day" || document.querySelector('.read-page')`, 3)) return 'one of Tadpole\'s books did not open';
   await tapButton('Close');
-  if (!await waitFor(`location.hash === '#lessons' && document.querySelector('.lessons-list .shelf-heading') !== null`, 3)) return 'Close did not return to the Lessons screen';
+  if (!await waitFor(`location.hash === '#library' && document.querySelector('.library-screen .example-card') !== null`, 3)) return 'Close did not return to Tadpole\'s books';
   return '';
 });
 
@@ -309,7 +309,7 @@ async function noLessons() {
   await evaluate(`(async () => { ${STORE} await store.saveBook({ ...book.setPageText(book.newBook('made-up-none-1', 1000), 0, 'Hi', 1000), lesson: 'beginning-middle-end', plan: { who: 'Pip' } }); })()`);
   await open('', HOME);
   await waitFor(`document.querySelectorAll('.book-card').length === 1`, 3);
-  if (await evaluate(`document.querySelector('.shelf-heading, .example-card, .lessons-row') !== null`)) return 'a Lessons row or Tadpole\'s books appeared with no lessons';
+  if (await evaluate(`document.querySelector('.shelf-heading, .example-card, .lessons-row, .shelf-link') !== null`)) return 'a Lessons row, its buttons or Tadpole\'s books appeared with no lessons';
   await tapOn('.go');
   if (!await waitFor(SHOWS('.keyboard'), 3)) return 'without lessons, Make a new book should open the page screen';
   if (await evaluate(`location.hash.startsWith('#book/')`) !== true) return `the address is ${await evaluate('location.hash')}`;
@@ -317,7 +317,7 @@ async function noLessons() {
   await tapOn('.back');
   await waitFor(HOME, 3);
   // An address for a lesson screen finds no lessons and lands on the shelf.
-  for (const hash of ['#lessons', '#lesson/-/beginning-middle-end/shelf', '#plan/made-up-none-1/0', '#example/-/three-acts/direct']) {
+  for (const hash of ['#lessons', '#practice', '#library', '#lesson/-/beginning-middle-end/shelf', '#plan/made-up-none-1/0', '#example/-/three-acts/direct']) {
     await open(hash, 'true');
     if (!await waitFor(`location.hash === '' && document.querySelector('.go') !== null && !document.querySelector('.shelf').hidden`, 3)) return `${hash} did not land on the shelf`;
   }

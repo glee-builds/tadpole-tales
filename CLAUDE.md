@@ -24,7 +24,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 - **No grammar:** grammar and punctuation are never taught, checked, or corrected.
 - **No AI** in the app for now.
 - **Lesson parts:** each lesson has two parts: Part 1 🐸 Learn (Watch Tadpole, Let's write together) and Part 2 ✏️ Your story (the lesson's book), shown as two pads on each Lessons tile and on the lesson card (`lessonParts` in `src/lessons.js`). With Learn done, a new book goes straight to the story.
-- **Practice pond:** under the lessons, a practice for each lesson whose story is done (`src/practice.js`, `src/practice-screen.js`): Which one? (Before or After), Find it, and an earlier lesson's Which one? Never right or wrong.
+- **Practice pond:** its own screen ('#practice', from "🔁 Practice" beside the shelf's Lessons row, next to "🐸 Books" for Tadpole's books, '#library'), a practice for each lesson whose story is done (`src/practice.js`, `src/practice-screen.js`): Which one? (Before or After), Find it, and an earlier lesson's Which one? Never right or wrong.
 - **Sticker gifts:** three kinds, each a new sticker for the sticker book (`src/gifts.js`, the `gifts` setting, in backups). The lesson part: the first time a lesson's "Let's write together" reaches its end, one gift per lesson (`lessons`). The story: the first time a book reaches Finish's kind message, one gift per book (`books`). Practice: the first finish of each lesson's practice (`practice`). Never during writing, and no counts of books, streaks or points. Collected stickers are only for looking at.
 - **Pictures:** stickers only. No freehand drawing. Writing comes first: a page's picture is made from its words when the writer leaves the page (`src/autopicture.js`), and in a lesson book changed by hand only at the end, in Finish's "Fix up your pictures". The writer's own book ("✏️ My own book", `own: true`, no lesson) can also change a page's picture while writing, with "🎨 Picture".
 
@@ -76,7 +76,7 @@ src/teach-screens.js     the Watch Tadpole (I do) and Let's write together (we d
 src/practice.js          the Practice pond as plain functions: which practices are open, each practice's rounds
 src/practice-screen.js   one practice ('#practice/<id>'): Which one?, Find it, the end with its sticker
 src/lesson-path.js       the lesson path on the Lessons screen: every lesson, done, next and not yet open
-src/lessons-screen.js    the bookshelf's one "📖 Lessons" row, and the Lessons screen (#lessons) it opens: the path and Tadpole's books
+src/lessons-screen.js    the bookshelf's "📖 Lessons" row and the 🔁 Practice and 🐸 Books buttons beside it, and the screens they open (#lessons, #practice, #library)
 src/kit.js               the story kit book as plain functions: a lesson's kit, cards to show, picks, the pages, each page's prompt and cards
 src/kit-screen.js        the "Story cards" screen: pick 1 of 3 cards or Surprise me for each part
 src/lesson-path.css      styles for the Lessons row, the Lessons screen and the lesson path

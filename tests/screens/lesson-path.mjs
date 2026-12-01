@@ -1,10 +1,13 @@
 // lesson-path.mjs: the bookshelf's one Lessons row, the Lessons screen it opens (every lesson shown,
-// opened ones ✓, the next book's ★, the rest 🔒 "coming next", then Tadpole's books), "Open the next
+// opened ones ✓, the next book's ★, the rest 🔒 "coming next"), the 🔁 Practice and 🐸 Tadpole's books
+// buttons under it and the screens they open, "Open the next
 // lesson" / "Open all lessons" on the grown-up page, and a shelf that does not scroll with 0 or 4 books.
 // Runs with the real data/lessons.json. Each tryX returns a problem, or '' when all is well.
 
 import { evaluate, waitFor, settle, HOME, LESSONS, open, tapOn, tapButton, fitProblem, shelfScrollProblem, STORE, shot } from './lib.mjs';
 
+const POND = 'document.querySelector(".pond-screen .practice-pond") !== null';
+const LIBRARY = 'document.querySelector(".library-screen .lessons-list") !== null';
 const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)}) !== null`;
 const fresh = async () => { await open('', HOME); await evaluate(`(async () => { ${STORE} await store.startOver(); })()`); };
 const setProgress = (progress) => evaluate(`(async () => { ${STORE} await store.setSetting('progress', ${JSON.stringify(progress)}); })()`);
@@ -37,14 +40,19 @@ const row = () => evaluate(`(() => {
 })()`);
 
 /** Open the Lessons screen with `progress` and wait for the path. */
+async function pondWith(progress) {
+  await setProgress(progress);
+  return open('#practice', POND);
+}
 async function lessonsWith(progress, count) {
   await setProgress(progress);
   return open('#lessons', `${LESSONS} && document.querySelectorAll('.path-step').length === ${count}`);
 }
 
 /**
- * The shelf has one Lessons row, which opens the Lessons screen. That screen shows every lesson
- * (at the start, part way, and after the last) and Tadpole's books; locked tiles only wiggle.
+ * The shelf has one Lessons row, which opens the Lessons screen, and under it 🔁 Practice and
+ * 🐸 Tadpole's books. The Lessons screen shows every lesson (at the start, part way, and after
+ * the last); locked tiles only wiggle. Tadpole's books has its own screen.
  */
 export async function tryLessonPath() {
   await fresh();
@@ -58,6 +66,26 @@ export async function tryLessonPath() {
   if (first.title !== 'Lessons' || first.next !== `Lesson 1 of ${count} · ${lessons[0].title}` || first.done) return `the Lessons row says ${JSON.stringify(first)}`;
   if (first.height < 48) return 'the Lessons row is under 48px tall';
   if (await evaluate(SHOWS('.shelf .path-step, .shelf .example-card'))) return 'the shelf still shows lesson tiles or Tadpole\'s books';
+  // The two buttons beside the row: 48px tall, no "new" badge before any practice is open.
+  const links = await evaluate(`[...document.querySelectorAll('.shelf .shelf-link')].map((b) => ({ text: b.textContent, height: b.getBoundingClientRect().height }))`);
+  if (links.length !== 2 || !links[0].text.includes('Practice') || !links[1].text.includes('Books')) return `the buttons under the Lessons row are ${JSON.stringify(links)}`;
+  if (links.some((one) => one.height < 48)) return 'a button under the Lessons row is under 48px tall';
+  if (await evaluate(SHOWS('.shelf-link-new'))) return 'the Practice button says "new" before any practice is open';
+  // Tadpole's books: its own screen, lesson 1's story, and ← back to the shelf; the story's Close comes back to it.
+  await tapOn('.library-link');
+  if (!await waitFor(`location.hash === '#library' && ${LIBRARY} && document.querySelectorAll('.library-screen .example-card').length === 1`, 3)) return 'Tadpole\'s books did not open its screen with lesson 1\'s story';
+  if (await evaluate(`document.querySelector('.library-screen .screen-title')?.textContent`) !== '🐸 Tadpole\'s books') return 'Tadpole\'s books has no title';
+  await settle();
+  const fit = await fitProblem();
+  if (fit) return `Tadpole's books: ${fit}`;
+  await shot('tadpole-books', await evaluate('innerWidth'));
+  await tapOn('.library-screen .book-open');
+  if (!await waitFor(`location.hash.startsWith('#example/')`, 3)) return 'a book in Tadpole\'s books did not open';
+  await waitFor(SHOWS('[aria-label="Close the book"]'), 3);
+  await tapOn('[aria-label="Close the book"]');
+  if (!await waitFor(`location.hash === '#library' && ${LIBRARY}`, 3)) return 'Close on a book from Tadpole\'s books did not go back there';
+  await tapOn('.library-screen .back');
+  if (!await waitFor(`location.hash === '' && ${HOME}`, 3)) return '← on Tadpole\'s books did not go back to the shelf';
   await tapOn('.lessons-row');
   if (!await waitFor(`location.hash === '#lessons' && ${LESSONS} && document.querySelectorAll('.path-step').length === ${count}`, 3)) return `the Lessons row did not open the Lessons screen with all ${count} lessons`;
   await settle();
@@ -78,12 +106,12 @@ export async function tryLessonPath() {
     if (document.querySelector('.path-step').getBoundingClientRect().bottom > box().bottom + 0.5) return true;
     const back = document.querySelector('.back').getBoundingClientRect().top;
     list.scrollTop = list.scrollHeight;
-    const last = [...document.querySelectorAll('.path-step, .example-card')].pop().getBoundingClientRect();
+    const last = [...document.querySelectorAll('.path-step')].pop().getBoundingClientRect();
     const moved = document.querySelector('.back').getBoundingClientRect().top !== back;
     list.scrollTop = 0;
     return moved || last.bottom > box().bottom + 0.5;
   })()`)) return 'the first lesson tile is not on the screen, the last card cannot be scrolled to, or the ← moved';
-  if (!await evaluate(`[...document.querySelectorAll('.lessons-list .shelf-heading')].some((h) => h.textContent.includes("Tadpole's books")) && document.querySelectorAll('.lessons-list .example-card').length === 1`)) return 'the Lessons screen lacks "Tadpole\'s books" with lesson 1\'s story';
+  if (await evaluate(SHOWS('.lessons-list .example-card, .lessons-list .practice-pond'))) return 'the Lessons screen still shows Tadpole\'s books or the Practice pond';
   await shot('lessons-screen', await evaluate('innerWidth'));
 
   // A locked tile: a wiggle and the hint, and nothing opens.
@@ -162,7 +190,7 @@ export async function tryOpenLessonsAhead() {
   if (await evaluate(`[...document.querySelectorAll('.gu-lessons button')].some((b) => b.offsetParent !== null)`)) return 'the open buttons still show with every lesson open';
   if (!await open('#lessons', `${LESSONS} && document.querySelectorAll('.path-step').length === ${count}`)) return 'the Lessons screen did not draw the path';
   if (await states() !== 'd'.repeat(count - 1) + 'c') return `after Open all the path is "${await states()}"`;
-  if (await evaluate(`document.querySelectorAll('.example-card').length`) < 1) return 'Tadpole\'s books are gone';
+  if (!await open('#library', `document.querySelectorAll('.library-screen .example-card').length === ${count}`)) return `with every lesson open, Tadpole's books does not show ${count} books`;
   return '';
 }
 
@@ -208,11 +236,19 @@ export async function tryPractice() {
   const lessons = await lessonList();
   const count = lessons.length;
   const wide = await evaluate('innerWidth');
-  if (!await lessonsWith({}, count)) return 'the Lessons screen did not draw';
+  if (!await pondWith({})) return 'the Practice pond did not draw';
   if (await evaluate(SHOWS('.practice-tile'))) return 'a practice is open before any story is done';
   if (!await evaluate(`document.querySelector('.practice-pond .path-hint')?.textContent.includes('first lesson')`)) return 'the Practice pond does not say how a practice opens';
-  // Lessons 1 and 2 done: two practices.
-  if (!await lessonsWith(doneWith([lessons[0].id, lessons[1].id]), count)) return 'the Lessons screen did not draw with 2 done';
+  // Lessons 1 and 2 done: the shelf's Practice button says "2 new" and opens two practices.
+  await setProgress(doneWith([lessons[0].id, lessons[1].id]));
+  if (!await open('', `${HOME} && document.querySelector('.shelf-link-new') !== null`)) return 'with 2 stories done the Practice button shows no "new"';
+  if (await evaluate(`document.querySelector('.shelf-link-new').textContent + '|' + document.querySelector('.practice-link').getAttribute('aria-label')`) !== '2|Practice pond, 2 new') return 'the Practice button\'s badge does not say 2 new';
+  await settle();
+  const shelfFit = await fitProblem();
+  if (shelfFit) return `the shelf with the Practice badge: ${shelfFit}`;
+  await shot('shelf-practice-badge', wide);
+  await tapOn('.practice-link');
+  if (!await waitFor(`location.hash === '#practice' && ${POND}`, 3)) return 'the Practice button did not open the Practice pond';
   if (await evaluate(`document.querySelectorAll('.practice-tile').length`) !== 2) return 'two done lessons do not open two practices';
   await evaluate(`document.querySelector('.practice-tile').scrollIntoView()`);
   await settle();
@@ -242,10 +278,12 @@ export async function tryPractice() {
   if (problem) return `the end of a practice: ${problem}`;
   if (wide === 375) await shot('practice-end', wide);
   await tapButton('✓ Done');
-  if (!await waitFor(`location.hash === '#lessons' && ${SHOWS('.practice-done')}`, 3)) return 'Done did not come back to the Lessons screen with the practice ✓';
+  if (!await waitFor(`location.hash === '#practice' && ${SHOWS('.practice-done')}`, 3)) return 'Done did not come back to the Practice pond with the practice ✓';
+  await tapOn('.pond-screen .back');
+  if (!await waitFor(`location.hash === '' && document.querySelector('.shelf-link-new')?.textContent === '1'`, 3)) return '← did not go back to the shelf with 1 on the Practice badge';
   const gifts = await evaluate(`(async () => { ${STORE} return await store.getSetting('gifts'); })()`);
   if (JSON.stringify(gifts?.practice) !== JSON.stringify([lessons[1].id]) || gifts.stickers.length !== 1) return `the practice's gift was kept as ${JSON.stringify(gifts)}`;
-  // Again: no second gift. A practice not open yet goes back to the Lessons screen.
+  // Again: no second gift. A practice not open yet goes back to the Practice pond.
   if (!await open(`#practice/${lessons[1].id}`, SHOWS('.practice-card'))) return 'the practice did not open again';
   await tapOn('.practice-card');
   await tapButton('Next ›');
@@ -256,6 +294,6 @@ export async function tryPractice() {
   await tapButton('Next ›');
   if (!await waitFor(`document.querySelector('.say-main')?.textContent === '🎉 Practice done!'`, 3)) return 'the practice did not end a second time';
   if (await waitFor(SHOWS('.gb-gift'), 1)) return 'the same practice gave a second gift';
-  if (!await open(`#practice/${lessons[5].id}`, `location.hash === '#lessons' && ${LESSONS}`)) return 'a practice not open yet did not go back to the Lessons screen';
+  if (!await open(`#practice/${lessons[5].id}`, `location.hash === '#practice' && ${POND}`)) return 'a practice not open yet did not go back to the Practice pond';
   return '';
 }
