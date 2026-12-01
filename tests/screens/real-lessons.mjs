@@ -128,7 +128,7 @@ const shelfProblem = () => evaluate(`(() => {
   return reachable ? '' : 'the last book cannot be scrolled into view';
 })()`);
 
-/** Six books on a 375x667 shelf (its books list scrolls inside itself), and Tadpole's books on the Lessons screen. */
+/** Six books on a 375x667 shelf (its books list scrolls inside itself), and Tadpole's books on their own screen. */
 export async function tryShelfFits() {
   await fresh();
   await evaluate(`(async () => { ${STORE}
@@ -149,12 +149,11 @@ export async function tryShelfFits() {
   await shot('shelf-six-books', await width());
   const problem = await shelfProblem();
   if (problem) return `the shelf with six books: ${problem}`;
-  // Tadpole's books: on the Lessons screen, one for each of the three open lessons.
-  if (!await open('#lessons', `document.querySelectorAll('.example-card').length === 3`)) return 'the Lessons screen did not draw three lesson books';
-  if (!await evaluate(`document.querySelector('.lessons-list .shelf-heading')?.textContent.includes("Tadpole's books")`)) return 'no "Tadpole\'s books" heading on the Lessons screen';
+  // Tadpole's books: their own screen, one for each of the three open lessons.
+  if (!await open('#library', `document.querySelectorAll('.library-screen .example-card').length === 3`)) return 'Tadpole\'s books did not draw three lesson books';
   await settle();
   const fit = await fitProblem();
-  return fit ? `the Lessons screen with three lesson books: ${fit}` : '';
+  return fit ? `Tadpole's books with three lesson books: ${fit}` : '';
 }
 
 /** Finish with the lesson steps on: title, pictures (skipped), author name (asked once), cover; then Edit, Finish again, close mid-title and open again. */

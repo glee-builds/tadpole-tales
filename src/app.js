@@ -8,7 +8,9 @@
 //   '#finish/<id>'        after "Finish": title, fix up the pictures, author name, cover, then the lesson steps (finish.js)
 //   '#pick/<id>'          pick a lesson to keep in mind, once every lesson is done
 //   '#grown-ups'          the grown-up page
-//   '#lessons'            the Lessons screen: the lesson path and Tadpole's books (src/lessons-screen.js)
+//   '#lessons'            the Lessons screen: the lesson path (src/lessons-screen.js)
+//   '#practice'           the Practice pond; '#practice/<lesson id>' one practice (src/practice-screen.js)
+//   '#library'            Tadpole's books: each opened lesson's example story
 //   '#gifts', '#gifts/<page>'   the sticker book: its covers, or one page (src/gift-book.js)
 //   '#lesson/...', '#kit/...', '#plan/...', '#example/...'   the lesson screens (src/lesson-screens.js)
 
@@ -28,7 +30,7 @@ import { showFinish, startFinish } from './finish.js';
 import { loadLessonData, drawLessonRoute, lessonBar, kitFor, questionsOf, planningOf } from './lesson-screens.js';
 import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas, kitSeed } from './kit.js';
 import { isScene } from './scenes.js';
-import { lessonsRow, showLessons, showCurrent } from './lessons-screen.js';
+import { lessonsRow, shelfLinks, showLessons, showPracticePond, showLibrary, showCurrent } from './lessons-screen.js';
 import { practiceLessons, practiceRounds } from './practice.js';
 import { showPractice } from './practice-screen.js';
 import { currentLesson, pickOptions, withPickedLesson, bookFrom } from './lessons.js';
@@ -130,9 +132,10 @@ async function showShelf(token) {
   try { author = await getSetting('author'); } catch { /* the heading just says "Your books" */ }
   const lessons = await loadLessonData(); // null without lessons: no Lessons row
   const progress = lessons && await getProgress();
+  const practiced = lessons ? await practicedLessons() : [];
   if (token !== shown) return;
-  const row = lessonsRow(lessons, progress); // the path and Tadpole's books are on the Lessons screen
-  lessonsSlot.replaceChildren(...(row ? [row] : []));
+  // The Lessons row (the path), then 🔁 Practice and 🐸 Tadpole's books, each opening its own screen.
+  lessonsSlot.replaceChildren(...[lessonsRow(lessons, progress), shelfLinks(lessons, progress, practiced)].filter(Boolean));
   // Two buttons: the next lesson's book and the writer's own. Without lessons there is only one, and it makes the writer's own.
   const hasLessons = Boolean(lessons?.lessons.length);
   ownButton.hidden = !hasLessons;
@@ -618,9 +621,9 @@ async function showPracticeScreen(lessonId, token) {
   const open = data ? practiceLessons(progress, data.lessons) : [];
   const lesson = open.find((one) => one.id === lessonId);
   const rounds = lesson ? practiceRounds(lesson, open, data.examples) : [];
-  if (!rounds.length) { location.hash = data ? 'lessons' : ''; return; } // not open yet (or no lessons): back to where it can be
+  if (!rounds.length) { location.hash = data ? 'practice' : ''; return; } // not open yet (or no lessons): back to where it can be
   screen = make('main', 'screen practice-screen');
-  const back = () => { location.hash = 'lessons'; };
+  const back = () => { location.hash = 'practice'; };
   showPractice(screen, { lesson, rounds, onBack: back, onDone: back, offerGift: (slot) => lessonGift(slot, lesson.id, { practice: lesson.id }) });
   shelf.hidden = true;
   document.body.append(screen);
@@ -632,13 +635,26 @@ async function showLessonsScreen(token) {
   const data = await loadLessonData();
   const progress = data && await getProgress();
   const learned = data ? await learnedLessons() : [];
-  const practiced = data ? await practicedLessons() : [];
   if (token !== shown) return;
   screen = make('main', 'screen lessons-screen');
-  if (!showLessons(screen, { data, progress, learned, practiced, onBack: () => { location.hash = ''; } })) { screen = null; location.hash = ''; return; }
+  if (!showLessons(screen, { data, progress, learned, onBack: () => { location.hash = ''; } })) { screen = null; location.hash = ''; return; }
   shelf.hidden = true;
   document.body.append(screen);
   showCurrent(screen);
+}
+
+// ---------- The Practice pond and Tadpole's books (the two buttons under the Lessons row) ----------
+
+async function showListScreen(kind, token) {
+  const data = await loadLessonData();
+  const progress = data && await getProgress();
+  const practiced = data ? await practicedLessons() : [];
+  if (token !== shown) return;
+  screen = make('main', `screen lessons-screen ${kind === 'practice' ? 'pond-screen' : 'library-screen'}`);
+  const draw = kind === 'practice' ? showPracticePond : showLibrary;
+  if (!draw(screen, { data, progress, practiced, onBack: () => { location.hash = ''; } })) { screen = null; location.hash = ''; return; }
+  shelf.hidden = true;
+  document.body.append(screen);
 }
 
 // ---------- The sticker book ----------
@@ -681,6 +697,7 @@ async function show() {
   else if (lessonScreen && id) await showLessonRoute(parts, token);
   else if (kind === 'lessons') await showLessonsScreen(token);
   else if (kind === 'practice' && id) await showPracticeScreen(id, token);
+  else if (kind === 'practice' || kind === 'library') await showListScreen(kind, token);
   else if (kind === 'gifts') await showGiftsScreen(id, token);
   else {
     shelf.hidden = true; // until the books are read, so an old shelf is never shown

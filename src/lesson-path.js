@@ -112,7 +112,6 @@ export function practiceNodes(data, progress, practiced = []) {
   const open = practiceLessons(progress, data.lessons);
   const section = make('section', 'lesson-path practice-pond');
   section.setAttribute('aria-label', 'Practice pond');
-  section.append(make('h2', 'path-heading', '🔁 Practice pond'));
   if (open.length) {
     const list = section.appendChild(make('ol', 'path-list'));
     for (const lesson of open) {
