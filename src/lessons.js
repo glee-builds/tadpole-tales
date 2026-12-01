@@ -147,6 +147,30 @@ export function lessonPath(progress, lessons) {
 }
 
 /**
+ * Each lesson's two parts, for the Lessons screen and the lesson card: 🐸 Learn (Watch Tadpole and
+ * Let's write together) and ✏️ Your story (the lesson's book). `learned` holds the lessons whose
+ * Learn part gave its sticker (the gifts setting's `lessons`, src/gifts.js); a lesson whose book is
+ * done counts as learned too (books finished before the parts were split). Each part is
+ * 'done', 'next' (the one to do now), 'open' (can be done, not the next one) or 'locked'.
+ * Returns [{ lesson, learn, story }] in lesson order.
+ */
+export function lessonParts(progress, lessons, learned = []) {
+  const { open, done } = readIds(progress);
+  const now = firstNotDone(done, lessons);
+  return lessons.map((lesson) => {
+    if (lesson !== now && !open.has(lesson.id)) return { lesson, learn: 'locked', story: 'locked' };
+    const story = done.has(lesson.id);
+    const learn = story || learned.includes(lesson.id);
+    const isNow = lesson === now;
+    return {
+      lesson,
+      learn: learn ? 'done' : isNow ? 'next' : 'open',
+      story: story ? 'done' : isNow && learn ? 'next' : 'open',
+    };
+  });
+}
+
+/**
  * The progress with one more lesson open (the grown-up page's "Open the next lesson"):
  * the current lesson is done and the next one is current. It stops while one lesson
  * is still current (finishing its book ends the path as usual), never closes a

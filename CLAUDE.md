@@ -23,6 +23,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 - **Writing:** the writer makes up the story and writes the words themself. Spelling never interrupts writing. Offering spelling corrections is only ever at the end of a book.
 - **No grammar:** grammar and punctuation are never taught, checked, or corrected.
 - **No AI** in the app for now.
+- **Lesson parts:** each lesson has two parts: Part 1 🐸 Learn (Watch Tadpole, Let's write together) and Part 2 ✏️ Your story (the lesson's book), shown as two pads on each Lessons tile and on the lesson card (`lessonParts` in `src/lessons.js`). With Learn done, a new book goes straight to the story.
 - **Sticker gifts:** two kinds, each a new sticker for the sticker book (`src/gifts.js`, the `gifts` setting, in backups). The lesson part: the first time a lesson's "Let's write together" reaches its end, one gift per lesson (`lessons`). The story: the first time a book reaches Finish's kind message, one gift per book (`books`). Never during writing, and no counts of books, streaks or points. Collected stickers are only for looking at.
 - **Pictures:** stickers only. No freehand drawing. Writing comes first: a page's picture is made from its words when the writer leaves the page (`src/autopicture.js`), and in a lesson book changed by hand only at the end, in Finish's "Fix up your pictures". The writer's own book ("✏️ My own book", `own: true`, no lesson) can also change a page's picture while writing, with "🎨 Picture".
 
