@@ -5,7 +5,7 @@
 // Each tryX returns a problem, or '' when all is well. tests/screens.mjs runs them.
 
 import {
-  evaluate, waitFor, settle, HOME, open, tapOn, tapButton, fitProblem, shelfScrollProblem, noFields, STORE, shot,
+  evaluate, waitFor, settle, HOME, open, tapOn, tapButton, fitProblem, shelfScrollProblem, noFields, STORE, shot, press,
 } from './lib.mjs';
 
 const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)}) !== null`;
@@ -102,6 +102,56 @@ export async function tryGifts() {
   if (!await waitFor(`location.hash === '' && ${SHOWS('.book-card')}`, 3)) return 'Done with an unopened gift did not go back to the shelf';
   const after = await collection();
   if (after?.stickers.length !== 2 || after.stickers[0] === after.stickers[1] || JSON.stringify(after.books) !== '["made-up-gift","made-up-gift-2"]') return `Done before opening the gift left ${JSON.stringify(after)}`;
+  return '';
+}
+
+/** Go through lesson `id`'s Let's write together (from the Lessons screen) to its end. True when the end shows. */
+async function toTogetherEnd(id) {
+  if (!await open(`#lesson/-/${id}/shelf/together`, SHOWS('.teach-choice'))) return false;
+  await tapOn('.teach-choice');
+  await tapButton('Now you write');
+  if (!await waitFor(SHOWS('.keyboard'), 3)) return false;
+  await press('a', 'space', 'f', 'r', 'o', 'g');
+  await tapButton('✓ Done');
+  return waitFor(SHOWS('.line-own'), 3);
+}
+
+/** The lesson part's gift: at the end of Let's write together; open it; Add keeps it without leaving; once per lesson; Done keeps an unopened one. */
+export async function tryLessonGift() {
+  await fresh([]);
+  const wide = await width();
+  if (!await toTogetherEnd('beginning-middle-end')) return 'Let\'s write together did not reach its end';
+  if (!await waitFor(SHOWS('.teach-gift .gb-gift'), 3)) return 'no gift at the end of Let\'s write together';
+  if (await collection() !== null) return 'the lesson\'s gift was kept before it was opened';
+  await settle();
+  let problem = await fitProblem();
+  if (problem) return `the end of Let's write together with its gift: ${problem}`;
+  if (await evaluate(`document.querySelector('.teach-story').clientHeight < 40`)) return 'the gift leaves the story no room';
+  if (wide === 375) await shot('lesson gift wrapped', wide);
+
+  await tapOn('.gb-gift');
+  if (!await waitFor(SHOWS('.gb-gift-open .gb-art'), 2)) return 'tapping the lesson\'s gift did not open it';
+  await settle();
+  problem = await fitProblem();
+  if (problem) return `the opened lesson gift: ${problem}`;
+  if (wide === 375) await shot('lesson gift', wide);
+  await tapButton('Add to my sticker book');
+  if (!await waitFor(SHOWS('.gb-gift-kept'), 3)) return 'Add to my sticker book did not say the sticker is in the book';
+  if (await evaluate('location.hash') !== '#lesson/-/beginning-middle-end/shelf/together') return 'Add to my sticker book left the lesson';
+  const kept = await collection();
+  if (JSON.stringify(kept?.lessons) !== '["beginning-middle-end"]' || kept.stickers.length !== 1 || kept.books.length) return `the lesson's gift was kept as ${JSON.stringify(kept)}`;
+
+  // The same lesson again: no second gift.
+  if (!await toTogetherEnd('beginning-middle-end')) return 'Let\'s write together did not reach its end a second time';
+  if (await waitFor(SHOWS('.gb-gift'), 1)) return 'the same lesson gave a second gift';
+
+  // Another lesson: ✓ Done before the gift is opened still keeps it.
+  if (!await toTogetherEnd('who-is-in-it')) return 'lesson 2\'s Let\'s write together did not reach its end';
+  if (!await waitFor(SHOWS('.teach-gift .gb-gift'), 3)) return 'lesson 2 has no gift';
+  await tapButton('✓ Done');
+  if (!await waitFor(`location.hash === '#lessons'`, 3)) return `✓ Done with an unopened gift went to ${await evaluate('location.hash')}`;
+  const after = await collection();
+  if (JSON.stringify(after?.lessons) !== '["beginning-middle-end","who-is-in-it"]' || after.stickers.length !== 2 || after.stickers[0] === after.stickers[1]) return `Done before opening the lesson's gift left ${JSON.stringify(after)}`;
   return '';
 }
 

@@ -220,7 +220,7 @@ export async function tryBackup() {
   if (opened('lesson-') !== 3 || opened('done-') !== 2 || JSON.parse(progress).lastFinished !== 42 || progress.includes('lessonsOpened')) return `restoring onto a device with progress gave ${progress}`;
   // The sticker book is merged: the device's sticker stays, the backup's come back, and so does which books gave a gift.
   const gifts = await evaluate(`(async () => { ${STORE} return JSON.stringify(await store.getSetting('gifts')); })()`);
-  if (gifts !== JSON.stringify({ stickers: ['2-2', '0-0', '4-2'], shiny: [], rainbow: [], books: ['made-up-new', 'made-up-3'] })) return `after restoring the sticker book is ${gifts}`;
+  if (gifts !== JSON.stringify({ stickers: ['2-2', '0-0', '4-2'], shiny: [], rainbow: [], books: ['made-up-new', 'made-up-3'], lessons: [] })) return `after restoring the sticker book is ${gifts}`;
 
   // Restoring the same file again adds nothing.
   said = await restoreFrom(file);

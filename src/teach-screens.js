@@ -10,7 +10,8 @@
 // own voice, only when it has one). The wording comes from src/teach.js (data/*.json).
 // Nothing here says right or wrong. Watch Tadpole saves nothing; when Let's write together reaches
 // its end, the whole story (with the writer's line) goes to `onFinish`, and the app keeps it on the
-// book (book.js `together`), so the book is saved even before its first word.
+// book (book.js `together`), so the book is saved even before its first word. The first time a
+// lesson's Together reaches its end, a sticker gift waits there too (`offerGift`, src/gifts.js).
 
 import { make, button } from './ui.js';
 import { mountWriter } from './keyboard.js';
@@ -160,9 +161,11 @@ export function showWatch(root, { example, stops, onBack, onNext }) {
 /**
  * `weDo` is weDoOf(lesson). onBack goes one step back, onDone (Skip, or the last button,
  * labelled `doneLabel`) on to the book. `onFinish(together)` is called each time the end is
- * reached, with togetherOf(`lessonId`, the story's lines). Returns { remove }.
+ * reached, with togetherOf(`lessonId`, the story's lines). `offerGift(slot)` may draw the
+ * lesson's sticker gift in `slot` at the end, and returns a function that keeps it (called by
+ * the last button, so the gift is kept even if it was never opened). Returns { remove }.
  */
-export function showTogether(root, { weDo, lessonId, onBack, onDone, onFinish, doneLabel }) {
+export function showTogether(root, { weDo, lessonId, onBack, onDone, onFinish, offerGift, doneLabel }) {
   let phase = 'pick'; // then 'write', then 'end'
   let choice = null;
   let own = '';
@@ -221,7 +224,8 @@ export function showTogether(root, { weDo, lessonId, onBack, onDone, onFinish, d
     }
     if (phase === 'end') {
       onFinish?.(togetherOf(lessonId, sharedLines(weDo, choice, own)));
-      actions.append(button('pill pill-go', doneLabel, leave(onDone)));
+      const keep = offerGift?.(body.insertBefore(make('div', 'gb-gift-slot teach-gift'), actions));
+      actions.append(button('pill pill-go', doneLabel, leave(() => Promise.resolve(keep?.()).then(onDone))));
       return;
     }
     // Write: one sentence on the app's keys, then Done (or Skip while it is empty).

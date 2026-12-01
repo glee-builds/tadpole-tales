@@ -35,8 +35,10 @@ async function goOnToShelf() {
     if (await evaluate(`location.hash === ''`)) return true;
     const before = await evaluate(`document.querySelector('.finish-top h1')?.textContent ?? ''`);
     if (await evaluate(NOT_YET)) await tapButton('Not now');
-    else if (await waitFor(SHOWS('.finish-top .pill'), 10)) await tapOn('.finish-top .pill');
-    else { // say where it stuck, so a slow run can be told apart from a missing button
+    else if (await waitFor(`location.hash === '' || ${SHOWS('.finish-top .pill')}`, 10)) {
+      if (await evaluate(`location.hash === ''`)) return true; // the last step's tap went on to the shelf a little late
+      await tapOn('.finish-top .pill');
+    } else { // say where it stuck, so a slow run can be told apart from a missing button
       const where = await evaluate(`location.hash + ' | ' + (document.querySelector('.screen h1')?.textContent ?? 'no heading') + ' | buttons: ' + [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => b.textContent.trim()).join(', ')`);
       throw new Error(`finish step ${step + 1}: no .finish-top .pill to tap (${where})`);
     }

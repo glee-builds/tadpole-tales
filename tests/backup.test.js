@@ -12,7 +12,7 @@ const frog = setPageText(newBook('b-frog', 1000), 0, 'A frog sat on a log.', 200
 const moon = setPageText(addPage(newBook('b-moon', 3000), 0, 3000), 1, 'The moon said hello.', 4000);
 
 test('a backup goes out and comes back the same', () => {
-  const gifts = { stickers: ['0-0', '3-4'], shiny: [], rainbow: [], books: ['b-frog'] };
+  const gifts = { stickers: ['0-0', '3-4'], shiny: [], rainbow: [], books: ['b-frog'], lessons: ['who-is-in-it'] };
   const backup = makeBackup({ books: [frog, moon], author: 'Pip', progress: { lesson: 2 }, gifts }, NOW);
   assert.equal(backup.app, 'tadpole-tales');
   assert.equal(backup.backup, BACKUP_FORMAT);
@@ -22,7 +22,7 @@ test('a backup goes out and comes back the same', () => {
 });
 
 test('the sticker book goes out and comes back; a file without one, or a damaged one, has an empty one', () => {
-  const empty = { stickers: [], shiny: [], rainbow: [], books: [] };
+  const empty = { stickers: [], shiny: [], rainbow: [], books: [], lessons: [] };
   assert.deepEqual(readBackup(JSON.stringify(makeBackup({ books: [frog] }, NOW))).gifts, empty);
   const old = JSON.stringify({ app: 'tadpole-tales', backup: 1, books: [] }); // made before stickers
   assert.deepEqual(readBackup(old).gifts, empty);
