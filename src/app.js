@@ -32,8 +32,8 @@ import { lessonsRow, showLessons, showCurrent } from './lessons-screen.js';
 import { currentLesson, pickOptions, withPickedLesson, bookFrom } from './lessons.js';
 import { setPlanAnswer, ideaCards } from './plan.js';
 import { tellItOn, mountTellIt } from './record.js';
-import { collectionOf } from './gifts.js';
-import { showGiftBook } from './gift-book.js';
+import { collectionOf, giftFrom, keepGiftFrom } from './gifts.js';
+import { showGiftBook, drawGift } from './gift-book.js';
 
 // The service worker (sw.js) saves the app's files so it opens without
 // internet. If the phone can't run one, the app works as before, online.
@@ -524,6 +524,41 @@ async function showFinishScreen(id, token) {
 
 // ---------- The lesson screens ----------
 
+/**
+ * The lesson part's sticker gift, drawn in `slot` at the end of "Let's write together":
+ * once per lesson, ever (src/gifts.js). Tapping it opens it; "Add to my sticker book" keeps it
+ * and says so, without leaving the lesson (the lesson's book comes next). Returns a function
+ * that keeps the gift if it hasn't been kept yet (the lesson's last button calls it).
+ */
+function lessonGift(slot, lessonId) {
+  const giver = { lesson: lessonId };
+  let gift = null;
+  let keeping = null;
+  const keep = () => {
+    if (gift) {
+      const sticker = gift;
+      gift = null;
+      keeping = getSetting('gifts')
+        .then((saved) => setSetting('gifts', keepGiftFrom(saved, giver, sticker)))
+        .catch(() => { /* not kept: the lesson offers its gift again next time */ });
+    }
+    return keeping;
+  };
+  getSetting('gifts').catch(() => undefined).then((saved) => {
+    gift = slot.isConnected ? giftFrom(collectionOf(saved), giver) : null;
+    if (!gift) { slot.remove(); return; } // given already (or every sticker is rainbow): nothing is said
+    const sticker = gift;
+    drawGift(slot, sticker, {
+      onOpen: () => { keep(); }, // opened is kept, as at the end of Finish
+      onBook: async () => {
+        await keep();
+        slot.querySelector('.gb-gift-add')?.replaceWith(make('span', 'gb-gift-kept', '📒 In your sticker book!'));
+      },
+    });
+  });
+  return keep;
+}
+
 async function showLessonRoute(parts, token) {
   const [kind, bookId] = parts;
   const data = await loadLessonData();
@@ -548,6 +583,7 @@ async function showLessonRoute(parts, token) {
       changed(applyKit(picked, kit, data.cards, Date.now(), newId, isScene));
     },
     onTogether: (together) => { if (open?.book.id === bookId) changed(setTogether(open.book, together, Date.now())); },
+    lessonGift,
     go: (hash, replace) => (replace ? location.replace(`#${hash}`) : (location.hash = hash)),
   });
   if (drawn === false || !data) { screen.remove(); screen = null; location.hash = ''; return; }

@@ -43,6 +43,15 @@
 
 .gb-gift-picture { font-size: 3.6rem; }
 .gb-gift-name { font-size: 1.1rem; }
+.gb-gift-kept { padding: 6px 0; font-size: 1.05rem; }
+
+/* The lesson part's gift, at the end of "Let's write together": smaller, so the story keeps its room. */
+.teach-gift { margin: 0 4px; }
+.teach-gift .gb-gift { flex-direction: row; gap: 10px; padding: 6px 16px; }
+.teach-gift .gb-gift-box { font-size: 2.2rem; }
+.teach-gift .gb-gift-open { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; }
+.teach-gift .gb-gift-picture { font-size: 2.6rem; }
+.teach-gift .gb-gift-add { min-height: 48px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .gb-gift-box { animation: gb-wobble 1.6s ease-in-out infinite; }

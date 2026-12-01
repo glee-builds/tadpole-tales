@@ -96,11 +96,11 @@ const backButton = (onClick, label) => {
 
 /**
  * Draw the screen for a lesson address into `root`. `host` has { data, book, onAnswer(id, text),
- * onPick(lessonId), onCard(part, cardId), onKitDone(), onTogether(together), go(hash, replace) }. onKitDone makes the
+ * onPick(lessonId), onCard(part, cardId), onKitDone(), onTogether(together), lessonGift(slot, lessonId), go(hash, replace) }. onKitDone makes the
  * book's pages from its kit; onTogether keeps the end of "Let's write together" on the book (only when one is open). Returns false if the address names nothing that can be drawn,
  * else an object with remove() (or null).
  */
-export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, onCard, onKitDone, onTogether, go }) {
+export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, onCard, onKitDone, onTogether, lessonGift, go }) {
   if (kind === 'pick') {
     const options = pickOptions(progress, data.lessons);
     if (!book || !options.length) return false;
@@ -166,6 +166,7 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
       weDo: weDoOf(lesson),
       lessonId: lesson.id,
       onFinish: book && book.lesson === lesson.id ? onTogether : null, // from the Lessons screen there is no book
+      offerGift: lessonGift ? (slot) => lessonGift(slot, lesson.id) : null, // the lesson part's sticker, from any route
       doneLabel: from === 'shelf' ? '✓ Done' : '✏️ Try it in your book',
       onBack: () => toStep(stepBefore(steps, 'together')),
       onDone: onTry,
