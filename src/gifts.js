@@ -7,7 +7,9 @@
 //
 // Copied from Lily Pad (kids-puzzles: src/stickers.js) and trimmed: two repos with
 // no build step can't share files, so a fix in one is copied to the other by hand.
-// Lily Pad's sticker book is 32 pages; this one starts with its first 8.
+// Lily Pad's sticker book is 32 pages; this one has 16 (its first 8, then 8 more of Lily Pad's
+// later pages, without any sticker already in the book). 16 pages are 240 stickers: every lesson
+// gives up to three (Learn, the story, the practice), so 24 lessons fill under a third of it.
 //
 // Stickers are pictures the device already has (emoji), so there is nothing to
 // download. They are all Emoji 11.0 or older, so an older iPad shows them too
@@ -37,9 +39,17 @@ export const PAGES = [
   { name: 'Sky and Space', stickers: [['☀️', 'sun'], ['🌙', 'moon'], ['⭐', 'star'], ['🌈', 'rainbow'], ['☁️', 'cloud'], ['⚡', 'lightning'], ['❄️', 'snowflake'], ['🌍', 'Earth'], ['🌠', 'shooting star'], ['🚀', 'rocket'], ['🛰️', 'satellite'], ['☄️', 'comet'], ['🔭', 'telescope'], ['🌋', 'volcano'], ['🌊', 'wave']] },
   { name: 'On the Go', stickers: [['🚲', 'bike'], ['🛴', 'scooter'], ['🚗', 'car'], ['🚌', 'bus'], ['🚂', 'train'], ['🚜', 'tractor'], ['🚒', 'fire truck'], ['🚁', 'helicopter'], ['✈️', 'airplane'], ['🎈', 'balloon'], ['🛶', 'canoe'], ['🚤', 'speedboat'], ['🛷', 'sled'], ['🚠', 'cable car'], ['🛹', 'skateboard']] },
   { name: 'Play', stickers: [['⚽', 'soccer ball'], ['🏀', 'basketball'], ['🎯', 'bullseye'], ['🎨', 'paint'], ['🎸', 'guitar'], ['🥁', 'drum'], ['🎺', 'trumpet'], ['🧩', 'puzzle piece'], ['🎻', 'violin'], ['🎲', 'dice'], ['🧸', 'teddy bear'], ['🎪', 'circus tent'], ['🏰', 'castle'], ['👑', 'crown'], ['🏆', 'trophy']] },
+  { name: 'The Farm', stickers: [['🐮', 'cow'], ['🐷', 'pig'], ['🐑', 'sheep'], ['🐐', 'goat'], ['🐴', 'horse'], ['🦃', 'turkey'], ['🐭', 'mouse'], ['🦙', 'llama'], ['🐂', 'ox'], ['🐔', 'hen'], ['🥛', 'milk'], ['🧀', 'cheese'], ['🍯', 'honey'], ['🍞', 'bread'], ['🧺', 'basket']] },
+  { name: 'Dinosaurs and Magic', stickers: [['🦕', 'dinosaur'], ['🦖', 'T. rex'], ['🐉', 'dragon'], ['🦄', 'unicorn'], ['🧚', 'fairy'], ['🧜', 'mermaid'], ['🧙', 'wizard'], ['🧞', 'genie'], ['🦇', 'bat'], ['🐍', 'snake'], ['🗝️', 'old key'], ['💎', 'gem'], ['🔮', 'crystal ball'], ['🛡️', 'shield'], ['🧪', 'potion']] },
+  { name: 'Make and Build', stickers: [['🔨', 'hammer'], ['🔧', 'wrench'], ['🧰', 'toolbox'], ['✂️', 'scissors'], ['🖍️', 'crayon'], ['✏️', 'pencil'], ['📏', 'ruler'], ['🧵', 'thread'], ['🧶', 'yarn'], ['🧲', 'magnet'], ['🔦', 'flashlight'], ['💡', 'light bulb'], ['🧱', 'bricks'], ['📎', 'paper clip'], ['🖌️', 'paintbrush']] },
+  { name: 'Party and Fair', stickers: [['🎉', 'party popper'], ['🎁', 'gift'], ['🎀', 'ribbon'], ['🎊', 'confetti ball'], ['🎃', 'pumpkin'], ['⛄', 'snowman'], ['🎆', 'fireworks'], ['🎇', 'sparkler'], ['🕯️', 'candle'], ['🎭', 'masks'], ['🎟️', 'ticket'], ['🎠', 'carousel horse'], ['🎡', 'Ferris wheel'], ['🎢', 'roller coaster'], ['🎩', 'top hat']] },
+  { name: 'Places', stickers: [['🏔️', 'mountain'], ['🏝️', 'island'], ['🏜️', 'desert'], ['🏕️', 'camping tent'], ['🏠', 'house'], ['🏫', 'school'], ['🗼', 'tower'], ['🗽', 'statue'], ['🌉', 'bridge'], ['⛲', 'fountain'], ['🧭', 'compass'], ['🗺️', 'map'], ['🎒', 'backpack'], ['🧳', 'suitcase'], ['🏖️', 'beach']] },
+  { name: 'Clothes', stickers: [['👕', 'T-shirt'], ['👖', 'jeans'], ['🧦', 'socks'], ['🧤', 'gloves'], ['🧣', 'scarf'], ['🧢', 'cap'], ['👒', 'sun hat'], ['👟', 'sneaker'], ['👢', 'boot'], ['🥾', 'hiking boot'], ['👗', 'dress'], ['🧥', 'coat'], ['👓', 'glasses'], ['🕶️', 'sunglasses'], ['☂️', 'umbrella']] },
+  { name: 'School', stickers: [['📚', 'books'], ['📖', 'open book'], ['📓', 'notebook'], ['🖊️', 'pen'], ['📐', 'triangle ruler'], ['🧮', 'abacus'], ['🔬', 'microscope'], ['🌡️', 'thermometer'], ['🔍', 'magnifying glass'], ['📌', 'pushpin'], ['📅', 'calendar'], ['⏰', 'alarm clock'], ['🖥️', 'computer'], ['🎓', 'graduation cap'], ['🔖', 'bookmark']] },
+  { name: 'In Town', stickers: [['🏡', 'cottage'], ['🏢', 'office building'], ['🏥', 'hospital'], ['🏦', 'bank'], ['🏪', 'shop'], ['🏨', 'hotel'], ['🏭', 'factory'], ['🏛️', 'museum'], ['🏟️', 'stadium'], ['🚏', 'bus stop'], ['🏗️', 'crane'], ['🌆', 'city'], ['🛒', 'shopping cart'], ['📮', 'mailbox'], ['🛤️', 'railway track']] },
   // Pages added later go at the end, and stickers already here never move:
   // a sticker is saved by its page and place ("0-3"), so moving one would
-  // change what a writer owns (tests/gifts.test.js checks the first 8 pages).
+  // change what a writer owns (tests/gifts.test.js checks the first 16 pages).
 ];
 
 /** Every sticker as { id, picture, name, page }. The id is "page-place", both counted from 0. */

@@ -12,6 +12,7 @@ const SHOWS = (selector) => `document.querySelector(${JSON.stringify(selector)})
 const ON_KIND = `document.querySelector('.finish-card-icon')?.textContent === '🎉'`;
 const collection = () => evaluate(`(async () => { ${STORE} return (await store.getSetting('gifts')) ?? null; })()`);
 const width = () => evaluate('innerWidth');
+const PAGE_COUNT = 16; // the sticker book's pages (PAGES in src/gifts.js)
 
 /** Start over with the writer's own books (`ids`, two pages each) and an author name, so Finish has no lesson steps. */
 async function fresh(ids, gifts) {
@@ -79,7 +80,7 @@ export async function tryGifts() {
 
   // ← goes to the covers (the newest sticker's page has the gold ring), and ← again to the shelf.
   await tapOn('.gifts-screen .back');
-  if (!await waitFor(`location.hash === '#gifts' && document.querySelectorAll('.gb-cover').length === 8`, 3)) return '← on a page did not open the covers';
+  if (!await waitFor(`location.hash === '#gifts' && document.querySelectorAll('.gb-cover').length === ${PAGE_COUNT}`, 3)) return '← on a page did not open the covers';
   if (await evaluate(`[...document.querySelectorAll('.gb-cover')].findIndex((c) => c.matches('.gb-cover-new'))`) !== Number(page)) return 'the newest sticker\'s page has no gold ring';
   await settle();
   problem = await fitProblem();
@@ -166,7 +167,7 @@ export async function tryStickersButton() {
   const inTop = await evaluate(`document.querySelector('.shelf-top .gb-shelf-button')?.textContent.trim()`);
   if (inTop !== '📒 Stickers') return `the top row's button says "${inTop}"`;
   await tapOn('.gb-shelf-button');
-  if (!await waitFor(`location.hash === '#gifts' && document.querySelectorAll('.gb-cover').length === 8`, 3)) return '📒 Stickers did not open the sticker book\'s covers';
+  if (!await waitFor(`location.hash === '#gifts' && document.querySelectorAll('.gb-cover').length === ${PAGE_COUNT}`, 3)) return '📒 Stickers did not open the sticker book\'s covers';
   // An empty book: every page "0 of 15", every sticker pale, and no count of stickers or books.
   if (await evaluate(`[...document.querySelectorAll('.gb-have')].every((n) => n.textContent === '0 of 15')`) !== true) return 'an empty book does not say 0 of 15 on every page';
   if (await evaluate(SHOWS('.gb-note'))) return 'an empty book shows a note';
@@ -175,14 +176,14 @@ export async function tryStickersButton() {
 
 /** Every page of the sticker book fits: empty, half full, full with shiny and rainbow copies; a page address that isn't there shows the covers. */
 export async function tryGiftBookFits() {
-  const ids = (from, to) => Array.from({ length: 8 * 15 }, (_, i) => `${Math.floor(i / 15)}-${i % 15}`).slice(from, to);
+  const ids = (from, to) => Array.from({ length: PAGE_COUNT * 15 }, (_, i) => `${Math.floor(i / 15)}-${i % 15}`).slice(from, to);
   const books = { empty: null, half: { stickers: ids(0, 60).filter((_, i) => i % 2 === 0), shiny: [], rainbow: [], books: ['b'] },
-    full: { stickers: ids(0, 120), shiny: ids(0, 120), rainbow: ids(0, 40), books: ['b'] } };
+    full: { stickers: ids(0, PAGE_COUNT * 15), shiny: ids(0, PAGE_COUNT * 15), rainbow: ids(0, 40), books: ['b'] } };
   const wide = await width();
   for (const [name, gifts] of Object.entries(books)) {
     await fresh([], gifts);
-    for (const address of ['#gifts', ...Array.from({ length: 8 }, (_, p) => `#gifts/${p}`)]) {
-      const ready = address === '#gifts' ? `document.querySelectorAll('.gb-cover').length === 8` : SHOWS('.gb-album .gb-sticker');
+    for (const address of ['#gifts', ...Array.from({ length: PAGE_COUNT }, (_, p) => `#gifts/${p}`)]) {
+      const ready = address === '#gifts' ? `document.querySelectorAll('.gb-cover').length === ${PAGE_COUNT}` : SHOWS('.gb-album .gb-sticker');
       if (!await open(address, ready)) return `${name}: ${address} did not draw`;
       await settle();
       const problem = await fitProblem();
@@ -198,7 +199,7 @@ export async function tryGiftBookFits() {
     }
   }
   for (const address of ['#gifts/99', '#gifts/x']) {
-    if (!await open(address, `document.querySelectorAll('.gb-cover').length === 8`)) return `${address} did not show the covers`;
+    if (!await open(address, `document.querySelectorAll('.gb-cover').length === ${PAGE_COUNT}`)) return `${address} did not show the covers`;
   }
   return '';
 }

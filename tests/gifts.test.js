@@ -7,7 +7,7 @@ import {
 } from '../src/gifts.js';
 import { tooNew, bannedIn } from './emoji.js';
 
-// The first 8 pages (2026-11-29). A sticker is saved by its page and place ("0-3"), so these
+// The first 16 pages (the first 8 on 2026-11-29, the next 8 on 2026-12-01). A sticker is saved by its page and place ("0-3"), so these
 // must never move or change: new pages go at the end.
 const FIRST = [
   '🐸 🦆 🐢 🐟 🦢 🐌 🦎 🌸 🌾 🍃 🐿️ 🦝 🐊 🌼 🌿',
@@ -18,6 +18,15 @@ const FIRST = [
   '☀️ 🌙 ⭐ 🌈 ☁️ ⚡ ❄️ 🌍 🌠 🚀 🛰️ ☄️ 🔭 🌋 🌊',
   '🚲 🛴 🚗 🚌 🚂 🚜 🚒 🚁 ✈️ 🎈 🛶 🚤 🛷 🚠 🛹',
   '⚽ 🏀 🎯 🎨 🎸 🥁 🎺 🧩 🎻 🎲 🧸 🎪 🏰 👑 🏆',
+  // Pages 9 to 16 (2026-12-01).
+  '🐮 🐷 🐑 🐐 🐴 🦃 🐭 🦙 🐂 🐔 🥛 🧀 🍯 🍞 🧺',
+  '🦕 🦖 🐉 🦄 🧚 🧜 🧙 🧞 🦇 🐍 🗝️ 💎 🔮 🛡️ 🧪',
+  '🔨 🔧 🧰 ✂️ 🖍️ ✏️ 📏 🧵 🧶 🧲 🔦 💡 🧱 📎 🖌️',
+  '🎉 🎁 🎀 🎊 🎃 ⛄ 🎆 🎇 🕯️ 🎭 🎟️ 🎠 🎡 🎢 🎩',
+  '🏔️ 🏝️ 🏜️ 🏕️ 🏠 🏫 🗼 🗽 🌉 ⛲ 🧭 🗺️ 🎒 🧳 🏖️',
+  '👕 👖 🧦 🧤 🧣 🧢 👒 👟 👢 🥾 👗 🧥 👓 🕶️ ☂️',
+  '📚 📖 📓 🖊️ 📐 🧮 🔬 🌡️ 🔍 📌 📅 ⏰ 🖥️ 🎓 🔖',
+  '🏡 🏢 🏥 🏦 🏪 🏨 🏭 🏛️ 🏟️ 🚏 🏗️ 🌆 🛒 📮 🛤️',
 ];
 
 /** Give one gift for each of `count` made-up books, from `start`. */
