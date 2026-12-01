@@ -338,6 +338,15 @@ function showExample(root, example, { onClose }) {
   showReading(root, story, { onClose, action: { label: '🔍 Find it', onClick: find } });
 }
 
+/**
+ * A practice's "Find it" round (src/practice-screen.js): the find step for `example`; "‹ Story" reads
+ * the story and comes back to it, and Skip or Done goes on with `onNext`.
+ */
+export function showFindRound(root, example, onNext) {
+  const again = () => showFind(root, example, { onStory: () => showExample(root, example, { onClose: again }), onClose: onNext });
+  again();
+}
+
 /** The find step: the lesson's prompt, then any tap lights up where the idea is. Never right or wrong. */
 function showFind(root, example, { onStory, onClose }) {
   const { find } = example;

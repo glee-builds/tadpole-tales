@@ -17,11 +17,12 @@
 // shiny. Then rainbow copies (a rainbow edge) until every sticker is rainbow.
 //
 // A lesson gives a gift too, the first time its "Let's write together" reaches the end
-// (the lesson part, before the lesson's book). One gift per lesson, ever.
+// (the lesson part, before the lesson's book). One gift per lesson, ever. A lesson's practice
+// (src/practice.js) gives one too, the first time it is finished.
 //
 // What is saved (the `gifts` setting in src/store.js):
-//   { stickers: ['0-3', ...], shiny: [...], rainbow: [...], books: ['<book id>', ...], lessons: ['<lesson id>', ...] }
-// `books` holds the books that have given their gift, `lessons` the lessons that have.
+//   { stickers: ['0-3', ...], shiny: [...], rainbow: [...], books: ['<book id>', ...], lessons: ['<lesson id>', ...], practice: ['<lesson id>', ...] }
+// `books` holds the books that have given their gift, `lessons` the lessons, `practice` the lessons' practices.
 //
 // These are not the stickers in a book's pictures (src/stickers.js and data/stickers.json):
 // collected stickers are only for looking at in the sticker book.
@@ -76,7 +77,7 @@ const ORDER = shuffled(STICKERS.map((s) => s.id), 'sticker-gifts');
 export const TIERS = ['shiny', 'rainbow'];
 
 /** An empty collection: no stickers, and no book has given its gift. */
-export const emptyCollection = () => ({ stickers: [], shiny: [], rainbow: [], books: [], lessons: [] });
+export const emptyCollection = () => ({ stickers: [], shiny: [], rainbow: [], books: [], lessons: [], practice: [] });
 
 const STICKER_ID = /^\d{1,3}-\d{1,3}$/; // "page-place"; a later version's pages are kept too
 const BOOK_ID = /^[\w-]{1,100}$/;       // the same as a book's id in src/book.js; a lesson's id fits it too
@@ -96,6 +97,7 @@ export function collectionOf(value) {
     rainbow: listOf(safe.rainbow, STICKER_ID, 5000),
     books: listOf(safe.books, BOOK_ID, 20000),
     lessons: listOf(safe.lessons, BOOK_ID, 1000),
+    practice: listOf(safe.practice, BOOK_ID, 1000),
   };
 }
 
@@ -118,11 +120,12 @@ export function nextSticker(collection) {
   return null;
 }
 
-// Who gave a gift: a book (by its id, kept in `books`) or a lesson (by its id, kept in `lessons`).
-const giverList = (giver) => (giver.lesson ? 'lessons' : 'books');
-const giverId = (giver) => giver.lesson ?? giver.book;
+// Who gave a gift: a book (by its id, kept in `books`), a lesson (by its id, kept in `lessons`)
+// or a lesson's practice (by the lesson's id, kept in `practice`).
+const giverList = (giver) => (giver.practice ? 'practice' : giver.lesson ? 'lessons' : 'books');
+const giverId = (giver) => giver.practice ?? giver.lesson ?? giver.book;
 
-/** The gift `giver` ({ book: id } or { lesson: id }) gives: its sticker, or null if it gave its gift already (or every sticker is rainbow). */
+/** The gift `giver` ({ book: id }, { lesson: id } or { practice: id }) gives: its sticker, or null if it gave its gift already (or every sticker is rainbow). */
 export function giftFrom(collection, giver) {
   if (collectionOf(collection)[giverList(giver)].includes(giverId(giver))) return null;
   return nextSticker(collection);

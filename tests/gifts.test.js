@@ -112,7 +112,7 @@ test('the newest sticker is the last one given, in its copy', () => {
 test('a damaged or missing collection is read as empty, and bad entries are left out', () => {
   for (const bad of [undefined, null, 'x', 5, [], { stickers: 'no' }]) assert.deepEqual(collectionOf(bad), emptyCollection());
   assert.deepEqual(collectionOf({ stickers: ['0-1', '0-1', 7, '../x', '99-2'], shiny: ['1-1'], rainbow: [null], books: ['b-1', 'has/slash', 'b-1'] }), {
-    stickers: ['0-1', '99-2'], shiny: ['1-1'], rainbow: [], books: ['b-1'], lessons: [],
+    stickers: ['0-1', '99-2'], shiny: ['1-1'], rainbow: [], books: ['b-1'], lessons: [], practice: [],
   });
   assert.equal(known(['0-1', '99-2']), 1, 'a sticker from a newer version is kept but not counted');
 });
@@ -120,7 +120,7 @@ test('a damaged or missing collection is read as empty, and bad entries are left
 test('a backup\'s collection merges with the device\'s: nothing is lost, nothing twice', () => {
   const device = { stickers: ['0-1', '2-3'], shiny: [], rainbow: [], books: ['b-1'] };
   const backup = { stickers: ['2-3', '5-5'], shiny: ['0-1'], rainbow: [], books: ['b-1', 'b-2'] };
-  assert.deepEqual(mergeCollections(device, backup), { stickers: ['0-1', '2-3', '5-5'], shiny: ['0-1'], rainbow: [], books: ['b-1', 'b-2'], lessons: [] });
+  assert.deepEqual(mergeCollections(device, backup), { stickers: ['0-1', '2-3', '5-5'], shiny: ['0-1'], rainbow: [], books: ['b-1', 'b-2'], lessons: [], practice: [] });
   assert.deepEqual(mergeCollections({ lessons: ['who-is-in-it'] }, { lessons: ['where-and-when', 'who-is-in-it'] }).lessons, ['who-is-in-it', 'where-and-when']);
   assert.deepEqual(mergeCollections(undefined, backup), collectionOf(backup));
   assert.deepEqual(mergeCollections(device, undefined), collectionOf(device));
@@ -146,4 +146,14 @@ test('a lesson gives one gift, apart from the books', () => {
 
 test('a collection saved before lesson gifts reads with no lessons', () => {
   assert.deepEqual(collectionOf({ stickers: ['0-1'], books: ['b-1'] }).lessons, []);
+});
+
+test('a practice gives one gift, apart from its lesson', () => {
+  const learned = keepGiftFrom(emptyCollection(), { lesson: 'senses' }, giftFrom(emptyCollection(), { lesson: 'senses' }));
+  const gift = giftFrom(learned, { practice: 'senses' });
+  assert.ok(gift, 'the lesson\'s Learn sticker does not block its practice sticker');
+  const after = keepGiftFrom(learned, { practice: 'senses' }, gift);
+  assert.deepEqual(after.practice, ['senses']);
+  assert.deepEqual(after.lessons, ['senses']);
+  assert.equal(giftFrom(after, { practice: 'senses' }), null);
 });
