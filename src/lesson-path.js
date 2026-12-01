@@ -117,7 +117,7 @@ export function practiceNodes(data, progress, practiced = []) {
     const list = section.appendChild(make('ol', 'path-list'));
     for (const lesson of open) {
       const done = practiced.includes(lesson.id);
-      const tile = list.appendChild(make('li', 'path-item')).appendChild(button(`path-step practice-tile${done ? ' practice-done' : ''}`, ''));
+      const tile = list.appendChild(make('li', 'path-item')).appendChild(button(`practice-tile${done ? ' practice-done' : ''}`, ''));
       const head = tile.appendChild(make('span', 'path-head'));
       head.append(make('span', 'path-icon', done ? '✓' : '🔁'));
       const words = head.appendChild(make('span', 'path-words'));

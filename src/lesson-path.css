@@ -78,7 +78,8 @@
 
 .path-item { display: flex; }
 
-.path-step {
+.path-step,
+.practice-tile {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -152,7 +153,8 @@
 .path-current { border-color: var(--go); box-shadow: 0 3px 0 var(--go); }
 .path-current .path-icon { background: var(--go); color: var(--on-go); }
 .path-current .path-number { color: var(--text); font-weight: 800; }
-.path-step:active:not(.path-locked) { transform: translateY(2px); }
+.path-step:active:not(.path-locked),
+.practice-tile:active { transform: translateY(2px); }
 
 /* 🔒 Coming next: quiet, with a dashed edge, but still readable. */
 .path-locked { border-style: dashed; border-color: var(--edge-deep); background: var(--tint); cursor: default; }
