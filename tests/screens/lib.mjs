@@ -412,6 +412,8 @@ export async function shutDown() {
 export async function tryItInYourBook() {
   const visible = (label) => `[...document.querySelectorAll('button')].some((b) => b.offsetParent !== null && b.textContent.includes(${JSON.stringify(label)}))`;
   if (await evaluate(visible('Try it in your book'))) return tapButton('Try it in your book');
+  if (await evaluate(visible('Write your story'))) return tapButton('Write your story'); // a new book whose lesson is learned
+  if (await evaluate(visible('Now write your story'))) return tapButton('Now write your story'); // the end of Let's write together
   await tapButton('Learn it with Tadpole');
   for (let step = 0; step < 3; step++) {
     if (!await waitFor(`document.querySelector('.teach-skip') !== null || !location.hash.startsWith('#lesson/')`, 3)) return;

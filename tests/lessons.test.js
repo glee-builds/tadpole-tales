@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   currentLesson, openLessonAfterFinish, openedLessons, selfCheckFor, tipFor, jobFor, praiseFor, sentencesOf, checkFind, pickOptions, withPickedLesson,
-  lessonPath, openNextLesson, openAllLessons, mergeProgress, progressByIds, COUNTED_ORDER, bookFrom,
+  lessonPath, lessonParts, openNextLesson, openAllLessons, mergeProgress, progressByIds, COUNTED_ORDER, bookFrom,
 } from '../src/lessons.js';
 import { readBackup, makeBackup } from '../src/book.js';
 
@@ -424,4 +424,19 @@ test('bookFrom: a shelf card says which lesson a book was written for, or that i
   assert.equal(bookFrom({ lesson: 'gone' }, lessons), '', 'a lesson no longer in the list: no tag');
   assert.equal(bookFrom({}, lessons), '', 'an older book with neither: no tag');
   assert.equal(bookFrom({ lesson: 'one' }, null), '', 'no lesson files: no tag');
+});
+
+test('each lesson has two parts: Learn, then Your story', () => {
+  const [first, second, third] = lessons;
+  const parts = (progress, learned) => lessonParts(progress, lessons, learned).slice(0, 3).map((p) => `${p.learn}/${p.story}`);
+  // Nothing done: lesson 1 is next to learn; its story waits; the rest are locked.
+  assert.deepEqual(parts({}, []), ['next/open', 'locked/locked', 'locked/locked']);
+  // Lesson 1 learned: its story is next.
+  assert.deepEqual(parts({}, [first.id]), ['done/next', 'locked/locked', 'locked/locked']);
+  // Lesson 1's book finished: both done (even without the Learn sticker), lesson 2 next to learn.
+  const after = openLessonAfterFinish({}, lessons, 'b-1');
+  assert.deepEqual(parts(after, []), ['done/done', 'next/open', 'locked/locked']);
+  // A learned id for a locked lesson doesn't open it.
+  assert.deepEqual(parts(after, [third.id]), ['done/done', 'next/open', 'locked/locked']);
+  assert.equal(lessonParts(after, lessons, [])[1].lesson, second);
 });

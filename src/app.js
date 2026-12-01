@@ -158,7 +158,13 @@ function startOwnBook() {
 
 ownButton.addEventListener('click', startOwnBook);
 
-lessonButton.addEventListener('click', async () => {
+/** The learned lessons: those whose Learn part gave its sticker (the gifts setting's `lessons`). */
+async function learnedLessons() {
+  try { return collectionOf(await getSetting('gifts')).lessons; } catch { return []; }
+}
+
+/** "📖 Next lesson" (and a lesson card's "✏️ Write your story"): a new book for the current lesson. */
+async function startLessonBook() {
   const lessons = await loadLessonData();
   if (!lessons?.lessons.length) { startOwnBook(); return; } // the only button: the writer's own book
   const progress = await getProgress();
@@ -168,7 +174,9 @@ lessonButton.addEventListener('click', async () => {
   // The lesson card (while lessons remain), then planning; every lesson book is offered planning.
   const pick = !lesson && pickOptions(progress, lessons.lessons).length > 0; // after the last lesson: pick one first
   location.hash = lesson ? `lesson/${book.id}/${lesson.id}/new` : pick ? `pick/${book.id}` : `plan/${book.id}/0`;
-});
+}
+
+lessonButton.addEventListener('click', startLessonBook);
 
 // "📒 Stickers" in the shelf's top row opens the sticker book.
 shelf.querySelector('.gb-shelf-button').addEventListener('click', () => { location.hash = 'gifts'; });
@@ -566,7 +574,8 @@ async function showLessonRoute(parts, token) {
     const book = await findBook(bookId);
     if (book) open = { book, removed: [], stored: true };
   }
-  const progress = kind === 'pick' ? await getProgress() : undefined;
+  const progress = data ? await getProgress() : undefined;
+  const learned = data ? await learnedLessons() : [];
   if (token !== shown) return;
   const book = open?.book.id === bookId ? open.book : null;
   screen = make('main', `screen ${kind}-screen`);
@@ -584,6 +593,8 @@ async function showLessonRoute(parts, token) {
     },
     onTogether: (together) => { if (open?.book.id === bookId) changed(setTogether(open.book, together, Date.now())); },
     lessonGift,
+    learned,
+    onStory: startLessonBook,
     go: (hash, replace) => (replace ? location.replace(`#${hash}`) : (location.hash = hash)),
   });
   if (drawn === false || !data) { screen.remove(); screen = null; location.hash = ''; return; }
@@ -597,9 +608,10 @@ async function showLessonRoute(parts, token) {
 async function showLessonsScreen(token) {
   const data = await loadLessonData();
   const progress = data && await getProgress();
+  const learned = data ? await learnedLessons() : [];
   if (token !== shown) return;
   screen = make('main', 'screen lessons-screen');
-  if (!showLessons(screen, { data, progress, onBack: () => { location.hash = ''; } })) { screen = null; location.hash = ''; return; }
+  if (!showLessons(screen, { data, progress, learned, onBack: () => { location.hash = ''; } })) { screen = null; location.hash = ''; return; }
   shelf.hidden = true;
   document.body.append(screen);
   showCurrent(screen);

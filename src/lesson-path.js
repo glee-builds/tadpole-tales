@@ -4,15 +4,20 @@
 //   ✓ an opened lesson     tap to read its card again
 //   ★ the current lesson   the one the next book teaches; tap to read its card
 //   🔒 a lesson to come     tap: a small wiggle and "Finish a book to open the next lesson."
+// Each tile also shows the lesson's two parts as two small pads, 🐸 Learn and ✏️ Story (lessonParts):
+// ✓ done (each gave a sticker), ★ the one to do next, and nothing yet for the rest.
 // Lessons with a `unit` (a name, or a number shown as "Unit 2") are grouped under a heading per unit.
 // Which lesson is which comes from lessonPath (src/lessons.js). Styles: src/lesson-path.css.
 
 import { make, button } from './ui.js';
-import { lessonPath, currentLesson, openNextLesson, openAllLessons } from './lessons.js';
+import { lessonPath, lessonParts, currentLesson, openNextLesson, openAllLessons } from './lessons.js';
 
 const HINT = '🔒 Finish a book to open the next lesson.';
 const ICONS = { done: '✓', current: '★', locked: '🔒' };
 const SAYS = { done: 'open', current: 'next book', locked: 'coming next' }; // for a screen reader
+export const PARTS = [['learn', '🐸', 'Learn'], ['story', '✏️', 'Story']]; // a lesson's two parts, in order
+const PART_MARKS = { done: '✓', next: '★' };
+const PART_SAYS = { done: 'done', next: 'next', open: 'not yet', locked: 'not yet' };
 
 /** Play the "not yet" wiggle on `node` (styles in src/stickers.css), even if it just played. */
 function wiggle(node) {
@@ -38,10 +43,12 @@ export function byUnit(steps) {
 
 /**
  * The path for the Lessons screen's grid: one section with a tile per lesson (none without lessons),
- * grouped by unit when the lessons have units. `data` is from loadLessonData(); `progress` the saved lesson progress.
+ * grouped by unit when the lessons have units. `data` is from loadLessonData(); `progress` the saved lesson progress;
+ * `learned` the lessons whose Learn part gave its sticker (the gifts setting's `lessons`).
  */
-export function lessonPathNodes(data, progress) {
-  const steps = lessonPath(progress, data.lessons);
+export function lessonPathNodes(data, progress, learned = []) {
+  const parts = lessonParts(progress, data.lessons, learned);
+  const steps = lessonPath(progress, data.lessons).map((step, i) => ({ ...step, parts: parts[i] }));
   if (!steps.length) return [];
   const section = make('section', 'lesson-path');
   section.setAttribute('aria-label', 'Lessons');
@@ -60,13 +67,25 @@ export function lessonPathNodes(data, progress) {
 }
 
 /** One lesson's tile: open ones open their card (and come back to the Lessons screen), locked ones wiggle. */
-function pathTile({ lesson, state }, hint) {
+function pathTile({ lesson, state, parts }, hint) {
   const item = make('li', 'path-item');
   const tile = item.appendChild(button(`path-step path-${state}`, ''));
-  tile.append(make('span', 'path-icon', ICONS[state]));
-  const words = tile.appendChild(make('span', 'path-words'));
+  const head = tile.appendChild(make('span', 'path-head'));
+  head.append(make('span', 'path-icon', ICONS[state]));
+  const words = head.appendChild(make('span', 'path-words'));
   words.append(make('span', 'path-number', state === 'current' ? `Lesson ${lesson.number} · Next` : `Lesson ${lesson.number}`), make('span', 'path-title', lesson.title));
-  tile.setAttribute('aria-label', `Lesson ${lesson.number}: ${lesson.title}, ${SAYS[state]}`);
+  let said = `Lesson ${lesson.number}: ${lesson.title}, ${SAYS[state]}`;
+  if (state !== 'locked') { // the two parts, each with its mark
+    const pads = tile.appendChild(make('span', 'path-pads'));
+    for (const [part, icon, name] of PARTS) {
+      const now = parts[part];
+      const pad = pads.appendChild(make('span', `path-pad pad-${now}`));
+      pad.append(make('span', 'pad-icon', icon), make('span', 'pad-name', name));
+      if (PART_MARKS[now]) pad.append(make('span', 'pad-mark', PART_MARKS[now]));
+      said += `. ${name}: ${PART_SAYS[now]}`;
+    }
+  }
+  tile.setAttribute('aria-label', said);
   if (state === 'locked') {
     tile.setAttribute('aria-disabled', 'true');
     tile.addEventListener('click', () => {

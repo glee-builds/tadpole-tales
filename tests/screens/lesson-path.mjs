@@ -165,3 +165,39 @@ export async function tryOpenLessonsAhead() {
   if (await evaluate(`document.querySelectorAll('.example-card').length`) < 1) return 'Tadpole\'s books are gone';
   return '';
 }
+
+/** The two parts of a lesson: pads on each tile (★ next, ✓ done); with Learn done, the card offers "Write your story" and a new book goes straight to it. */
+export async function tryLessonParts() {
+  await fresh();
+  const lessons = await lessonList();
+  const count = lessons.length;
+  const pads = () => evaluate(`[...document.querySelectorAll('.path-step')].slice(0, 2).map((t) => [...t.querySelectorAll('.path-pad')].map((p) => p.textContent).join(' ')).join(' | ')`);
+  if (!await lessonsWith({}, count)) return 'the Lessons screen did not draw';
+  if (await pads() !== '🐸Learn★ ✏️Story | ') return `at the start the pads are "${await pads()}"`;
+  // Learn done (its sticker given): Learn ✓, Story ★.
+  await evaluate(`(async () => { ${STORE} await store.setSetting('gifts', { lessons: [${JSON.stringify(lessons[0].id)}] }); })()`);
+  if (!await lessonsWith({}, count)) return 'the Lessons screen did not draw a second time';
+  if (await pads() !== '🐸Learn✓ ✏️Story★ | ') return `with lesson 1 learned the pads are "${await pads()}"`;
+  await settle();
+  let problem = await fitProblem();
+  if (problem) return `the Lessons screen with pads: ${problem}`;
+  if (await evaluate(`[...document.querySelectorAll('.path-step')].some((t) => t.getBoundingClientRect().height < 48)`)) return 'a lesson tile is under 48px tall';
+  await shot('lessons-parts', await evaluate('innerWidth'));
+  // The card: Part 1 ✓, and "Write your story" starts the book.
+  await tapOn('.path-current');
+  if (!await waitFor(SHOWS('.lesson-card'), 3)) return 'the current tile did not open its card';
+  const steps = await evaluate(`[...document.querySelectorAll('.lesson-step')].map((s) => s.textContent).join('|')`);
+  if (steps !== 'Part 1 🐸 Learn ✓|Part 2 ✏️ Your story') return `the card's parts say "${steps}"`;
+  if (!await evaluate(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Learn it again'))`)) return 'a learned lesson\'s card lacks "Learn it again"';
+  await settle();
+  problem = await fitProblem();
+  if (problem) return `a learned lesson's card: ${problem}`;
+  await tapButton('Write your story');
+  if (!await waitFor(`location.hash.endsWith('/new') && ${SHOWS('.lesson-card')}`, 3)) return `"Write your story" went to ${await evaluate('location.hash')}`;
+  if (!await evaluate(`document.querySelector('.lesson-actions .pill-go')?.textContent === '✏️ Write your story'`)) return 'a new book for a learned lesson does not lead with "Write your story"';
+  problem = await fitProblem();
+  if (problem) return `a new book's card for a learned lesson: ${problem}`;
+  await tapButton('Write your story');
+  if (!await waitFor(SHOWS('.kit-rows'), 3)) return '"Write your story" on the new book\'s card did not open the story cards';
+  return '';
+}

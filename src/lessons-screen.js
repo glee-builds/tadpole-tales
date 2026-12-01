@@ -40,14 +40,14 @@ export function lessonsRow(data, progress) {
  * Draw the Lessons screen into `root`: ← back, "Lessons", then the path and "Tadpole's books" in a
  * list that scrolls inside itself. The next book's lesson is scrolled into view. Returns false without lessons.
  */
-export function showLessons(root, { data, progress, onBack }) {
+export function showLessons(root, { data, progress, learned, onBack }) {
   if (!data?.lessons.length) return false;
   const top = root.appendChild(make('div', 'screen-top'));
   const back = button('back', '←', onBack);
   back.setAttribute('aria-label', 'Back to the bookshelf');
   top.append(back, make('h1', 'screen-title', 'Lessons'), make('span', 'top-balance'));
   const list = root.appendChild(make('div', 'lessons-list'));
-  list.append(...lessonPathNodes(data, progress), ...tadpoleBooks(data, progress));
+  list.append(...lessonPathNodes(data, progress, learned), ...tadpoleBooks(data, progress));
   return true;
 }
 

@@ -53,7 +53,7 @@ export const tryLessons = withKits(async () => {
   if (await evaluate(`!document.querySelector('.back') || ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('Learn it with Tadpole')) `)) return 'the card lacks its buttons';
   if (await evaluate(`[...document.querySelectorAll('button')].some((b) => b.offsetParent !== null && b.textContent.includes('Try it in your book'))`)) return 'a new book\'s card offers "Try it in your book" before the lesson (the book comes at the end of Together)';
   if (await evaluate(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Look at an example'))`)) return 'the card still offers "Look at an example" (Watch Tadpole shows it)';
-  if (await evaluate(`[...document.querySelectorAll('.lesson-step')].map((s) => s.textContent).join('|')`) !== '👀 Watch|🤝 Together|✏️ Your book') return 'the card does not show the three steps';
+  if (await evaluate(`[...document.querySelectorAll('.lesson-step')].map((s) => s.textContent).join('|')`) !== 'Part 1 🐸 Learn|Part 2 ✏️ Your story') return 'the card does not show its two parts';
   if (await fitProblem()) return `the lesson card: ${await fitProblem()}`;
   if (!await noFields()) return 'a text field on the lesson card';
   await shot('lesson-card-lessons', w);

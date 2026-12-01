@@ -28,7 +28,7 @@ import { make, button } from './ui.js';
 import { mountWriter } from './keyboard.js';
 import { mountPicture } from './stickers.js';
 import { showReading } from './reading.js';
-import { sentencesOf, openedLessons, checkFind, pickOptions } from './lessons.js';
+import { sentencesOf, openedLessons, checkFind, pickOptions, lessonParts } from './lessons.js';
 import { PLAN_LIMIT, planOf } from './plan.js';
 import { thinkStops, weDoOf, stepsFor, stepAfter, stepBefore } from './teach.js';
 import { showWatch, showTogether } from './teach-screens.js';
@@ -96,11 +96,11 @@ const backButton = (onClick, label) => {
 
 /**
  * Draw the screen for a lesson address into `root`. `host` has { data, book, onAnswer(id, text),
- * onPick(lessonId), onCard(part, cardId), onKitDone(), onTogether(together), lessonGift(slot, lessonId), go(hash, replace) }. onKitDone makes the
+ * onPick(lessonId), onCard(part, cardId), onKitDone(), onTogether(together), lessonGift(slot, lessonId), learned (lesson ids), onStory(), go(hash, replace) }. onKitDone makes the
  * book's pages from its kit; onTogether keeps the end of "Let's write together" on the book (only when one is open). Returns false if the address names nothing that can be drawn,
  * else an object with remove() (or null).
  */
-export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, onCard, onKitDone, onTogether, lessonGift, go }) {
+export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data, book, progress, onAnswer, onPick, onCard, onKitDone, onTogether, lessonGift, learned = [], onStory, go }) {
   if (kind === 'pick') {
     const options = pickOptions(progress, data.lessons);
     if (!book || !options.length) return false;
@@ -157,6 +157,8 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
   const onTry = () => go(from === 'new' ? newBook() : page !== null ? `book/${bookId}/${page}` : lessonsScreen ? 'lessons' : '', true);
   // I do and we do: each step goes on to the next, and the last one on to the book (you do).
   const steps = stepsFor(lesson, example);
+  // The lesson's two parts (🐸 Learn, ✏️ Your story): with Learn done, a new book goes straight to the story.
+  const parts = lessonParts(progress, data.lessons, learned).find((one) => one.lesson === lesson) ?? null;
   const toStep = (to) => (to === 'card' ? go(card, true) : to ? go(`${card}/${to}`, true) : onTry());
   if (step === 'watch' && steps.includes('watch')) {
     return showWatch(root, { example, stops: thinkStops(example), onBack: () => toStep('card'), onNext: () => toStep(stepAfter(steps, 'watch')) });
@@ -167,7 +169,7 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
       lessonId: lesson.id,
       onFinish: book && book.lesson === lesson.id ? onTogether : null, // from the Lessons screen there is no book
       offerGift: lessonGift ? (slot) => lessonGift(slot, lesson.id) : null, // the lesson part's sticker, from any route
-      doneLabel: from === 'shelf' ? '✓ Done' : '✏️ Try it in your book',
+      doneLabel: from === 'shelf' ? '✓ Done' : from === 'new' ? '✏️ Now write your story' : '✏️ Try it in your book',
       onBack: () => toStep(stepBefore(steps, 'together')),
       onDone: onTry,
     });
@@ -177,7 +179,10 @@ export function drawLessonRoute(root, [kind, bookId, extra, from, step], { data,
     example: steps.includes('watch') ? null : example, // "Watch Tadpole" already shows the example
     steps,
     done: from === 'shelf' ? 'Done' : null,
-    learnFirst: from === 'new', // a new book: the book comes at the end of the lesson, after Watch and Together
+    parts,
+    learnFirst: from === 'new' && parts?.learn !== 'done', // a new book: the story comes after Learn (Watch and Together), unless Learn is done
+    storyFirst: from === 'new' && parts?.learn === 'done',
+    onStory: from === 'shelf' && parts?.story === 'next' && onStory ? onStory : null, // from the Lessons screen: start this lesson's story
     onBack: () => go(page !== null ? `book/${bookId}/${page}` : lessonsScreen ? 'lessons' : ''),
     onExample: () => go(`example/${bookId}/${lesson.id}/${from}`),
     onLearn: () => toStep(stepAfter(steps, 'card')),
@@ -200,9 +205,11 @@ function showPick(root, { options, messages, onPick, onBack }) {
 
 // ---------- The lesson card ----------
 
-const STEP_NAMES = { watch: '👀 Watch', together: '🤝 Together' };
+// A lesson's two parts, shown on its card: Part 1 🐸 Learn (Watch Tadpole and Let's write together),
+// Part 2 ✏️ Your story (the lesson's book). Each gives a sticker; a done part has a ✓.
+const PART_NAMES = { learn: '🐸 Learn', story: '✏️ Your story' };
 
-function showLessonCard(root, { lesson, example, steps = [], done, learnFirst = false, onBack, onExample, onLearn, onTry }) {
+function showLessonCard(root, { lesson, example, steps = [], done, parts, learnFirst = false, storyFirst = false, onBack, onExample, onLearn, onTry, onStory }) {
   const top = root.appendChild(make('div', 'screen-top'));
   top.append(backButton(onBack, 'Back'), make('h1', 'screen-title', `Lesson ${lesson.number}`), make('span', 'top-balance')); // the spacer keeps the title in the middle
 
@@ -219,16 +226,25 @@ function showLessonCard(root, { lesson, example, steps = [], done, learnFirst = 
     box.append(make('span', 'lesson-tag', tag), make('p', 'lesson-sentence', words));
   }
 
-  if (steps.length) { // the path: watch, together, then the writer's own book
+  if (steps.length) { // the two parts: learn (watch, together), then the writer's own story
     const path = card.appendChild(make('ol', 'lesson-steps'));
-    path.setAttribute('aria-label', 'The steps');
-    for (const name of [...steps.map((s) => STEP_NAMES[s]), '✏️ Your book']) path.append(make('li', 'lesson-step', name));
+    path.setAttribute('aria-label', 'The two parts');
+    for (const [i, part] of ['learn', 'story'].entries()) {
+      const state = parts?.[part];
+      const step = path.appendChild(make('li', `lesson-step${state === 'done' ? ' lesson-step-done' : state === 'next' ? ' lesson-step-next' : ''}`, `Part ${i + 1} ${PART_NAMES[part]}${state === 'done' ? ' ✓' : ''}`));
+      if (state === 'done') step.setAttribute('aria-label', `Part ${i + 1}, ${PART_NAMES[part].slice(3)}: done`);
+    }
   }
 
   const actions = root.appendChild(make('div', 'lesson-actions'));
   if (example) actions.append(button('pill', '👀 Look at an example', onExample));
   if (steps.length) {
-    actions.append(button('pill pill-go', '🐸 Learn it with Tadpole', onLearn));
+    if (storyFirst) { // a new book whose lesson is learned: Part 2 first, Part 1 again if wanted
+      actions.append(button('pill pill-go', '✏️ Write your story', onTry), button('pill', '🐸 Learn it again', onLearn));
+      return;
+    }
+    actions.append(button(`pill${onStory ? '' : ' pill-go'}`, parts?.learn === 'done' ? '🐸 Learn it again' : '🐸 Learn it with Tadpole', onLearn));
+    if (onStory) actions.append(button('pill pill-go', '✏️ Write your story', onStory));
     if (!learnFirst) actions.append(button('pill', done ? `✓ ${done}` : '✏️ Try it in your book', onTry)); // a new book is reached at the end of Together
     return;
   }
