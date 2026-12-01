@@ -201,3 +201,61 @@ export async function tryLessonParts() {
   if (!await waitFor(SHOWS('.kit-rows'), 3)) return '"Write your story" on the new book\'s card did not open the story cards';
   return '';
 }
+
+/** The Practice pond: none open at the start; a done lesson's practice opens, plays its rounds, gives a sticker once, and comes back. */
+export async function tryPractice() {
+  await fresh();
+  const lessons = await lessonList();
+  const count = lessons.length;
+  const wide = await evaluate('innerWidth');
+  if (!await lessonsWith({}, count)) return 'the Lessons screen did not draw';
+  if (await evaluate(SHOWS('.practice-tile'))) return 'a practice is open before any story is done';
+  if (!await evaluate(`document.querySelector('.practice-pond .path-hint')?.textContent.includes('first lesson')`)) return 'the Practice pond does not say how a practice opens';
+  // Lessons 1 and 2 done: two practices.
+  if (!await lessonsWith(doneWith([lessons[0].id, lessons[1].id]), count)) return 'the Lessons screen did not draw with 2 done';
+  if (await evaluate(`document.querySelectorAll('.practice-tile').length`) !== 2) return 'two done lessons do not open two practices';
+  await evaluate(`document.querySelector('.practice-tile').scrollIntoView()`);
+  await settle();
+  let problem = await fitProblem();
+  if (problem) return `the Practice pond: ${problem}`;
+  if (wide === 375) await shot('practice-pond', wide);
+  await tapOn('.practice-tile', 1); // lesson 2: Which one, Find it, then lesson 1's Which one
+  if (!await waitFor(`location.hash === '#practice/${lessons[1].id}' && ${SHOWS('.practice-card')}`, 3)) return 'a practice tile did not open its practice';
+  if (await evaluate(`document.querySelector('.practice-count')?.textContent`) !== '1 of 3') return 'the practice does not say "1 of 3"';
+  await settle();
+  problem = await fitProblem();
+  if (problem) return `a practice's Which one: ${problem}`;
+  if (wide === 375) await shot('practice-pick', wide);
+  await tapOn('.practice-card');
+  if (!await waitFor(SHOWS('.practice-card.found .found-badge'), 2)) return 'a tap did not show which one does it';
+  problem = await fitProblem();
+  if (problem) return `a practice's Which one, shown: ${problem}`;
+  await tapButton('Next ›');
+  if (!await waitFor(SHOWS('.find-prompt'), 3)) return 'the second round is not Find it';
+  await tapButton('Skip');
+  if (!await waitFor(`document.querySelector('.practice-count')?.textContent === '3 of 3'`, 3)) return 'Skip on Find it did not go on to round 3';
+  if (!await evaluate(`document.querySelector('.say-small')?.textContent.startsWith('Lesson 1:')`)) return 'round 3 is not lesson 1\'s idea';
+  await tapOn('.practice-card', 1);
+  await tapButton('Next ›');
+  if (!await waitFor(SHOWS('.teach-gift .gb-gift'), 3)) return 'no sticker gift at the end of the practice';
+  problem = await fitProblem();
+  if (problem) return `the end of a practice: ${problem}`;
+  if (wide === 375) await shot('practice-end', wide);
+  await tapButton('✓ Done');
+  if (!await waitFor(`location.hash === '#lessons' && ${SHOWS('.practice-done')}`, 3)) return 'Done did not come back to the Lessons screen with the practice ✓';
+  const gifts = await evaluate(`(async () => { ${STORE} return await store.getSetting('gifts'); })()`);
+  if (JSON.stringify(gifts?.practice) !== JSON.stringify([lessons[1].id]) || gifts.stickers.length !== 1) return `the practice's gift was kept as ${JSON.stringify(gifts)}`;
+  // Again: no second gift. A practice not open yet goes back to the Lessons screen.
+  if (!await open(`#practice/${lessons[1].id}`, SHOWS('.practice-card'))) return 'the practice did not open again';
+  await tapOn('.practice-card');
+  await tapButton('Next ›');
+  await waitFor(SHOWS('.find-prompt'), 3);
+  await tapButton('Skip');
+  await waitFor(`document.querySelector('.practice-count')?.textContent === '3 of 3'`, 3);
+  await tapOn('.practice-card');
+  await tapButton('Next ›');
+  if (!await waitFor(`document.querySelector('.say-main')?.textContent === '🎉 Practice done!'`, 3)) return 'the practice did not end a second time';
+  if (await waitFor(SHOWS('.gb-gift'), 1)) return 'the same practice gave a second gift';
+  if (!await open(`#practice/${lessons[5].id}`, `location.hash === '#lessons' && ${LESSONS}`)) return 'a practice not open yet did not go back to the Lessons screen';
+  return '';
+}

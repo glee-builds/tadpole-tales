@@ -29,6 +29,8 @@ import { loadLessonData, drawLessonRoute, lessonBar, kitFor, questionsOf, planni
 import { pickCard, pickTheRest, applyKit, kitStrip, ownIdeas, kitSeed } from './kit.js';
 import { isScene } from './scenes.js';
 import { lessonsRow, showLessons, showCurrent } from './lessons-screen.js';
+import { practiceLessons, practiceRounds } from './practice.js';
+import { showPractice } from './practice-screen.js';
 import { currentLesson, pickOptions, withPickedLesson, bookFrom } from './lessons.js';
 import { setPlanAnswer, ideaCards } from './plan.js';
 import { tellItOn, mountTellIt } from './record.js';
@@ -161,6 +163,11 @@ ownButton.addEventListener('click', startOwnBook);
 /** The learned lessons: those whose Learn part gave its sticker (the gifts setting's `lessons`). */
 async function learnedLessons() {
   try { return collectionOf(await getSetting('gifts')).lessons; } catch { return []; }
+}
+
+/** The practiced lessons: those whose practice gave its sticker (the gifts setting's `practice`). */
+async function practicedLessons() {
+  try { return collectionOf(await getSetting('gifts')).practice; } catch { return []; }
 }
 
 /** "📖 Next lesson" (and a lesson card's "✏️ Write your story"): a new book for the current lesson. */
@@ -534,12 +541,11 @@ async function showFinishScreen(id, token) {
 
 /**
  * The lesson part's sticker gift, drawn in `slot` at the end of "Let's write together":
- * once per lesson, ever (src/gifts.js). Tapping it opens it; "Add to my sticker book" keeps it
+ * once per lesson, ever (src/gifts.js). A practice's gift is the same, with giver { practice: id }. Tapping it opens it; "Add to my sticker book" keeps it
  * and says so, without leaving the lesson (the lesson's book comes next). Returns a function
  * that keeps the gift if it hasn't been kept yet (the lesson's last button calls it).
  */
-function lessonGift(slot, lessonId) {
-  const giver = { lesson: lessonId };
+function lessonGift(slot, lessonId, giver = { lesson: lessonId }) {
   let gift = null;
   let keeping = null;
   const keep = () => {
@@ -603,15 +609,33 @@ async function showLessonRoute(parts, token) {
   document.body.append(screen);
 }
 
+// ---------- A practice (the Practice pond) ----------
+
+async function showPracticeScreen(lessonId, token) {
+  const data = await loadLessonData();
+  const progress = data && await getProgress();
+  if (token !== shown) return;
+  const open = data ? practiceLessons(progress, data.lessons) : [];
+  const lesson = open.find((one) => one.id === lessonId);
+  const rounds = lesson ? practiceRounds(lesson, open, data.examples) : [];
+  if (!rounds.length) { location.hash = data ? 'lessons' : ''; return; } // not open yet (or no lessons): back to where it can be
+  screen = make('main', 'screen practice-screen');
+  const back = () => { location.hash = 'lessons'; };
+  showPractice(screen, { lesson, rounds, onBack: back, onDone: back, offerGift: (slot) => lessonGift(slot, lesson.id, { practice: lesson.id }) });
+  shelf.hidden = true;
+  document.body.append(screen);
+}
+
 // ---------- The Lessons screen ----------
 
 async function showLessonsScreen(token) {
   const data = await loadLessonData();
   const progress = data && await getProgress();
   const learned = data ? await learnedLessons() : [];
+  const practiced = data ? await practicedLessons() : [];
   if (token !== shown) return;
   screen = make('main', 'screen lessons-screen');
-  if (!showLessons(screen, { data, progress, learned, onBack: () => { location.hash = ''; } })) { screen = null; location.hash = ''; return; }
+  if (!showLessons(screen, { data, progress, learned, practiced, onBack: () => { location.hash = ''; } })) { screen = null; location.hash = ''; return; }
   shelf.hidden = true;
   document.body.append(screen);
   showCurrent(screen);
@@ -656,6 +680,7 @@ async function show() {
   else if (kind === 'finish' && id) await showFinishScreen(id, token);
   else if (lessonScreen && id) await showLessonRoute(parts, token);
   else if (kind === 'lessons') await showLessonsScreen(token);
+  else if (kind === 'practice' && id) await showPracticeScreen(id, token);
   else if (kind === 'gifts') await showGiftsScreen(id, token);
   else {
     shelf.hidden = true; // until the books are read, so an old shelf is never shown

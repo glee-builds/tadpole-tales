@@ -159,3 +159,29 @@
 .path-locked .path-title { color: var(--muted); }
 
 .path-hint { margin: 0; color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+/* ---------- The Practice pond ---------- */
+
+.practice-done .path-icon { background: var(--size-ink); color: var(--surface); }
+.practice-tile .path-icon { background: #e6f4f0; }
+.practice-done.practice-tile .path-icon { background: var(--size-ink); }
+
+/* One practice ('#practice/<id>', src/practice-screen.js). */
+.practice-count { flex: none; min-width: 56px; color: var(--muted); font-size: 0.9rem; font-weight: 800; text-align: right; }
+.practice-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 2px; }
+.practice-cards { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 8px 4px; }
+.practice-card {
+  position: relative;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

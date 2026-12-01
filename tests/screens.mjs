@@ -43,7 +43,7 @@ import {
 import { tryTellIt, tryTellItFits, tryDeviceCheckRecord } from './screens/tell-it.mjs';
 import { tryPolish, tryPolishNoLists, tryPolishThrows } from './screens/polish.mjs';
 import { tryPageFits } from './screens/page-fit.mjs';
-import { tryLessonPath, tryLessonParts, tryShelfNoScroll, tryOpenLessonsAhead } from './screens/lesson-path.mjs';
+import { tryLessonPath, tryLessonParts, tryPractice, tryShelfNoScroll, tryOpenLessonsAhead } from './screens/lesson-path.mjs';
 import { tryLessonBook, tryShelfFits, tryFinishAndEdit, tryTapWithLessonRow } from './screens/real-lessons.mjs';
 import { tryTeachSkips, tryTeachFits, tryTeachMissing } from './screens/teach.mjs';
 import { tryKitBooks, tryKitFits } from './screens/kit.mjs';
@@ -83,6 +83,7 @@ try {
   await checkWith('After the last lesson: pick a lesson (card, planning) or None (planning) (phone)', tryPlanAfterLessons);
   await checkWith('Lessons screen: the shelf\'s one Lessons row opens it; every lesson, ✓ open, ★ next, 🔒 wiggles, cards open and come back (phone)', tryLessonPath);
   await checkWith('Lesson parts: 🐸 Learn and ✏️ Story pads, Learn ✓ then Story ★, "Write your story" goes straight to the story cards (phone)', tryLessonParts);
+  await checkWith('Practice pond: opens with a done story, Which one, Find it, an earlier lesson, a sticker once, back to Lessons (phone)', tryPractice);
   await checkWith('Shelf: no scrolling with no books or 4 books (375x667)', tryShelfNoScroll);
   await checkWith('Grown-up page: open the next lesson, open all lessons, the Lessons screen follows (phone)', tryOpenLessonsAhead);
   await checkWith('No lesson files: no card, no planning, no Lessons row or screen, no errors (phone)', tryNoLessons);
@@ -131,6 +132,7 @@ try {
     await checkWith(`Pick one thing to add (${tablet})`, tryPickFix);
     await checkWith(`Lessons screen (${tablet})`, tryLessonPath);
     await checkWith(`Lesson parts (${tablet})`, tryLessonParts);
+    await checkWith(`Practice pond (${tablet})`, tryPractice);
     await checkWith(`Shelf: no scrolling with no books or 4 books (${tablet})`, tryShelfNoScroll);
     await checkWith(`Finish with lessons (${tablet})`, tryLessonSteps);
     await checkWith(`Finish with lessons: two pages, not yet (${tablet})`, tryNotYet);

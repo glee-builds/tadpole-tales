@@ -11,6 +11,7 @@
 
 import { make, button } from './ui.js';
 import { lessonPath, lessonParts, currentLesson, openNextLesson, openAllLessons } from './lessons.js';
+import { practiceLessons } from './practice.js';
 
 const HINT = '🔒 Finish a book to open the next lesson.';
 const ICONS = { done: '✓', current: '★', locked: '🔒' };
@@ -98,6 +99,35 @@ function pathTile({ lesson, state, parts }, hint) {
     tile.addEventListener('click', () => { location.hash = `lesson/-/${lesson.id}/shelf`; }); // 'shelf': Done comes back to #lessons
   }
   return item;
+}
+
+// ---------- The Practice pond ----------
+
+/**
+ * The Practice pond, under the path: a tile for each lesson whose story is done (practiceLessons),
+ * opening '#practice/<id>'; ✓ on one already practiced (its sticker given; `practiced` is the gifts
+ * setting's `practice`). With some lessons not done, a line says how more open.
+ */
+export function practiceNodes(data, progress, practiced = []) {
+  const open = practiceLessons(progress, data.lessons);
+  const section = make('section', 'lesson-path practice-pond');
+  section.setAttribute('aria-label', 'Practice pond');
+  section.append(make('h2', 'path-heading', '🔁 Practice pond'));
+  if (open.length) {
+    const list = section.appendChild(make('ol', 'path-list'));
+    for (const lesson of open) {
+      const done = practiced.includes(lesson.id);
+      const tile = list.appendChild(make('li', 'path-item')).appendChild(button(`path-step practice-tile${done ? ' practice-done' : ''}`, ''));
+      const head = tile.appendChild(make('span', 'path-head'));
+      head.append(make('span', 'path-icon', done ? '✓' : '🔁'));
+      const words = head.appendChild(make('span', 'path-words'));
+      words.append(make('span', 'path-number', `Lesson ${lesson.number}`), make('span', 'path-title', lesson.title));
+      tile.setAttribute('aria-label', `Practice lesson ${lesson.number}: ${lesson.title}${done ? ', done' : ''}`);
+      tile.addEventListener('click', () => { location.hash = `practice/${lesson.id}`; });
+    }
+  }
+  if (open.length < data.lessons.length) section.append(make('p', 'path-hint', open.length ? '🔁 Write a lesson\'s story to open its practice.' : '🔁 Write your first lesson\'s story to open a practice here.'));
+  return [section];
 }
 
 // ---------- The grown-up page ----------
