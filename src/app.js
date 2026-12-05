@@ -38,6 +38,7 @@ import { setPlanAnswer, ideaCards } from './plan.js';
 import { tellItOn, mountTellIt } from './record.js';
 import { collectionOf, giftFrom, keepGiftFrom } from './gifts.js';
 import { showGiftBook, drawGift } from './gift-book.js';
+import { sync, onArrived } from './synced.js';
 
 // The service worker (sw.js) saves the app's files so it opens without
 // internet. If the phone can't run one, the app works as before, online.
@@ -707,3 +708,14 @@ async function show() {
 
 addEventListener('hashchange', show);
 show();
+
+// Sync (src/synced.js): off until a grown-up turns it on. It runs when the app opens,
+// when it comes back on screen, and when the connection returns. Lessons or stickers
+// from another device draw the shelf and its screens again, never a page being written.
+sync.syncNow();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync.syncNow(); });
+addEventListener('online', () => sync.syncNow());
+onArrived(() => {
+  const [kind, id] = location.hash.slice(1).split('/');
+  if (['', 'lessons', 'library', 'gifts'].includes(kind) || (kind === 'practice' && !id)) show();
+});
