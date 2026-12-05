@@ -749,3 +749,9 @@ button { font-family: inherit; }
 
 /* The page screen has many rows; tighter gaps leave the words and keys their room at 375 x 667. */
 .page-screen { gap: 4px; padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+
+/* Sync between devices on the grown-up page: the code and the box to type one. */
+.gu-sync-code { display: inline-block; margin: 4px 0; padding: 8px 12px; border: 2px dashed var(--border); border-radius: 12px; font-size: 1.4rem; font-weight: 800; }
+.gu-sync-summary { padding: 16px 0; font-weight: 800; cursor: pointer; }
+.gu-sync-field { display: block; width: 100%; box-sizing: border-box; min-height: 48px; margin: 8px 0; padding: 0 12px; border: 2px solid var(--border); border-radius: 12px; font: inherit; font-size: 1.2rem; }
+.gu-sync-buttons { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -16,7 +16,7 @@ Shared rules for all coding projects are in `../CLAUDE.md`, and they apply here.
 - **Code:** plain HTML, CSS, and JavaScript ES modules. No framework, no build step, no npm packages.
 - **Repo:** public, named `tadpole-tales`. Writers see "Tadpole Tales".
 - **Hosting:** GitHub Pages from the root of `main`. Installable to the home screen; works offline.
-- **Data:** books are kept in IndexedDB on the device. One writer, no accounts, no network requests.
+- **Data:** books are kept in IndexedDB on the device. One writer, no accounts. The only network request is optional sync (`src/synced.js`, `src/sync.js`; off until a grown-up turns it on on the grown-up page; approved 2026-12-05): the lesson path and the sticker book go to the family's own sync service (a Cloudflare Worker in the private `pond-sync` repo, also in `connect-src` in `index.html`), keyed by a four-word code. Books, their words, recordings and the author's name never leave the device. `mergeSynced` puts two devices' copies together with `mergeProgress` and `mergeCollections`, so nothing is lost.
 - **Testing:** Node's built-in test runner (`node --test`).
 - **Devices:** a phone, and an older iPad mini (7.9-inch). The app must run on Safari 15.4. Nothing newer in CSS or JavaScript without a fallback.
 - **Always light:** the app does not follow the device's dark mode.
@@ -92,6 +92,8 @@ src/finish.js            after Finish (showFinish): title, "Fix up your pictures
 src/gifts.js             sticker gifts as plain functions: the sticker book's pages, the next gift (never a repeat; then shiny, then rainbow), one gift per book, backup merge
 src/gift-book.js         drawing the gift at the end of Finish and the sticker book screen (#gifts: covers, then a page); copied from Lily Pad
 src/gift-book.css        styles for those (prefix gb-)
+src/sync.js              sync between devices: the code, and sending to the family's sync service (copied from Duck Pond)
+src/synced.js            what Tadpole syncs (the lesson path and the sticker book), and putting two devices' copies together
 src/grownup.js           the grown-up page, one function per section: device check, Tell it switch, backup and restore, books, start over
 src/reading-voice.js     the grown-up page's "Reading voice": which voice Read to me uses (better or basic), Try the voice, choose a voice, how to download a better one
 src/record.js            Tell it: recording a page (start, stop, isSupported, the 2-minute limit), playing it back, its row on the page screen (mountTellIt)

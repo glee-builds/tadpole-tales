@@ -1,7 +1,7 @@
 // grownup.js: the grown-up page, opened by holding its button for 2 seconds.
 //
 // It has the reading voice (src/reading-voice.js), a device check (what this phone or iPad can really do), the Tell it
-// switch, opening lessons ahead (src/lesson-path.js), backup and restore, a way to delete a book, and "start over". This is not a writer
+// switch, opening lessons ahead (src/lesson-path.js), sync between devices (src/synced.js), backup and restore, a way to delete a book, and "start over". This is not a writer
 // screen, so the file picker for restoring is allowed here (and only here).
 
 import { make, button, plural } from './ui.js';
@@ -13,6 +13,8 @@ import { mergeCollections } from './gifts.js';
 import { loadLessonData } from './lesson-screens.js';
 import { drawLessonOpener } from './lesson-path.js';
 import { drawReadingVoice } from './reading-voice.js';
+import { sync } from './synced.js';
+import { cleanCode } from './sync.js';
 
 // ---------- Install first ----------
 
@@ -215,6 +217,7 @@ export function showGrownup(root, { onBack }) {
   drawDeviceCheck(root);
   const tellIt = drawTellIt(root);
   const lessons = drawLessonOpener(root, { store: { getSetting, setSetting }, load: loadLessonData, askFirst });
+  drawSync(root, () => lessons.read());
   const backup = drawBackup(root, () => { books.draw(); lessons.read(); });
   const books = drawBooks(root, backup.setFile);
 
@@ -222,9 +225,10 @@ export function showGrownup(root, { onBack }) {
   root.append(make('h2', '', 'Start over'));
   root.append(askFirst(
     'Start over…',
-    'This deletes every book and setting on this device. It can\'t be undone.',
+    'This deletes every book and setting on this device, and turns sync off here. It can\'t be undone.',
     'Yes, delete everything',
     async () => {
+      sync.turnOff(); // or the next sync would bring the lessons and stickers back
       try {
         await startOver();
         books.said.textContent = '✓ Everything was deleted.';
@@ -314,6 +318,86 @@ function drawTellIt(root) {
   if (!canRecord()) said.textContent = 'This device can\'t record sound, so Tell it stays off.';
   root.append(toggle, said);
   return { read };
+}
+
+// ---------- Sync between devices ----------
+
+/** "just now", "5 minutes ago", "today at 3:10 PM". */
+function whenText(ms) {
+  const minutes = Math.round((Date.now() - ms) / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${plural(minutes, 'minute')} ago`;
+  const then = new Date(ms);
+  const time = then.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return then.toDateString() === new Date().toDateString() ? `today at ${time}` : `${shortDate(ms)} at ${time}`;
+}
+
+/**
+ * Sync (src/synced.js): one code per writer. "Turn on sync" makes a new code; the
+ * other device types it in. Only the lessons and the sticker book go; the books
+ * stay here. `onChanged` runs after a sync that may have opened lessons.
+ */
+function drawSync(root, onChanged) {
+  root.append(make('h2', '', 'Sync between devices'));
+  const box = root.appendChild(make('div', 'gu-sync'));
+  const status = make('p', 'gu-note');
+  status.setAttribute('aria-live', 'polite');
+
+  function draw() {
+    const code = sync.code();
+    if (!code) {
+      const entry = make('details', 'gu-sync-enter');
+      const field = make('input', 'gu-sync-field');
+      Object.assign(field, { type: 'text', autocomplete: 'off', spellcheck: false, placeholder: 'four words' });
+      field.setAttribute('autocapitalize', 'none');
+      field.setAttribute('autocorrect', 'off');
+      field.setAttribute('aria-label', 'Sync code');
+      const note = make('p', 'gu-note');
+      note.setAttribute('aria-live', 'polite');
+      const use = button('pill plain-button', 'Use this code', async () => {
+        const typed = cleanCode(field.value);
+        if (!typed) { note.textContent = 'A sync code is four words, like maple otter cloud river.'; return; }
+        note.textContent = '… syncing';
+        const result = await sync.turnOn(typed);
+        if (result === 'offline') note.textContent = 'Saved, but the sync service couldn\'t be reached. It will try again when this device is online.';
+        draw();
+        onChanged();
+      });
+      entry.append(make('summary', 'gu-sync-summary', 'I have a code from another device'),
+        make('p', 'gu-note', 'The lessons and stickers on this device are added to it, never replaced.'), field, use, note);
+      box.replaceChildren(
+        make('p', 'gu-note', 'Keep the lessons and the sticker book the same on another phone or iPad, and get them back if the app is ever deleted. Only which lessons are done and the stickers are sent: never a book, its words, or a name. Books still move with a backup file (below).'),
+        button('pill plain-button', 'Turn on sync', async () => { await sync.turnOn(); draw(); onChanged(); }),
+        entry,
+      );
+      return;
+    }
+    const copy = button('pill plain-button', 'Copy the code', () => {
+      navigator.clipboard?.writeText(code.replaceAll('-', ' ')).then(() => { copy.textContent = 'Copied ✓'; }, () => {});
+    });
+    const row = make('div', 'gu-sync-buttons');
+    row.append(copy, button('pill plain-button', 'Sync now', async () => { await sync.syncNow(); onChanged(); }));
+    box.replaceChildren(
+      make('p', 'gu-note', 'Sync is on. This writer\'s code:'),
+      make('p', 'gu-sync-code', code.replaceAll('-', ' ')),
+      make('p', 'gu-note', 'On the other device, open For grown-ups, then "I have a code from another device", and type these four words. Keep them in a note: they are the key to this progress.'),
+      status,
+      row,
+      askFirst('Turn off sync here…', 'The lessons and stickers on this device stay, and so does the copy for your other devices. You can turn it on again with the same code.', 'Turn off', () => { sync.turnOff(); draw(); }),
+    );
+    drawStatus();
+  }
+
+  function drawStatus() {
+    const state = sync.state();
+    const last = sync.lastSynced();
+    status.textContent = state === 'syncing' ? '… syncing'
+      : state === 'offline' ? 'Couldn\'t reach the sync service. It tries again when this device is online.'
+      : last ? `✓ Synced ${whenText(last)}` : 'Not synced yet.';
+  }
+
+  const stop = sync.onChange(() => { if (!box.isConnected) stop(); else if (sync.code()) drawStatus(); });
+  draw();
 }
 
 /**

@@ -264,8 +264,17 @@ export async function getSetting(key) {
   return record?.value;
 }
 
-export function setSetting(key, value) {
-  return inTurn(() => run('settings', 'readwrite', (settings) => settings.put({ key, value })));
+const settingWatchers = new Set();
+
+/** Call `callback(key)` after each setting is saved (sync uses it to send changes). Returns a function that stops it. */
+export function onSettingSaved(callback) {
+  settingWatchers.add(callback);
+  return () => settingWatchers.delete(callback);
+}
+
+export async function setSetting(key, value) {
+  await inTurn(() => run('settings', 'readwrite', (settings) => settings.put({ key, value })));
+  for (const callback of settingWatchers) callback(key);
 }
 
 // ---------- Saving by itself ----------
